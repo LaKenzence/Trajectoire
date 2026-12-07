@@ -23,6 +23,7 @@ const ICONS = {
   calendar:"M5 4h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zM16 2v4M8 2v4M3 10h18",
   dumbbell:"M6 6v12M18 6v12M3 9v6M21 9v6M6 12h12",
   gear:"M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM12 2v3M12 19v3M4.9 4.9 7 7M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1 7 17M17 7l2.1-2.1",
+  share:"M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8M16 6l-4-4-4 4M12 2v13",
   save:"M5 3h11l5 5v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM7 3v5h9M7 21v-7h10v7",
   edit:"M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z",
   play:"M7 4l13 8-13 8z",
@@ -271,7 +272,7 @@ const EMOJI_IC = {
   "🔁":"loop","✈":"plane","🌍":"globe","🌏":"globe","🌐":"globe","🗺":"flag","🏁":"flag","📞":"phone","📱":"phone","💥":"bolt","🌀":"bolt","🚀":"bolt","🦈":"bolt",
   "👪":"users","👥":"users","🤜":"users","🙋":"users","👨‍👩‍👧":"users","🏋":"dumbbell","💪":"dumbbell","🦾":"dumbbell","🏠":"home","🏡":"home","🏘":"home","🏢":"home","🚪":"home","🏰":"home",
   "📅":"calendar","📆":"calendar","🥇":"medal","🥈":"medal","🥉":"medal","🏅":"medal","🎖":"medal","👑":"crown","🏛":"trophy","➖":"minus","✔":"check",
-  "📸":"camera","📹":"camera","📺":"tv","🖼":"camera","📊":"chart","📈":"chart","✏":"edit","✍":"edit","💾":"save","⏸":"pause",
+  "📸":"camera","📹":"camera","📺":"tv","🖼":"camera","📊":"chart","📈":"chart","✏":"edit","✍":"edit","💾":"save","📤":"share","⏸":"pause",
   "💰":"coins","💸":"coins","💼":"coins","🏦":"coins","🔊":"vol","🔇":"volx","⚙":"gear","🟥":"card","🟨":"card","🔓":"lock","🔒":"lock","📖":"book","🔎":"target",
   
   "🪨":"shield","🦁":"fire","🎒":"plane","👁":"eye","👀":"eye","🗿":"shield","🧊":"snow","❄":"snow","🌙":"moon","⚪":"ball","😱":"warning","🌪":"bolt","🙌":"users","🌳":"tree","🎈":"star","🧓":"elder","💔":"broken","🐈":"shield","⬇":"down","📂":"save","🤦":"meh","😘":"smile","😭":"sad","😂":"smile","😅":"smile","😏":"smile","😉":"smile","😴":"bed","😈":"fire","🙏":"handshake","😢":"sad","👏":"handshake","🥺":"sad","🤡":"meh","🌧":"cloud","🪑":"bench","🛷":"run","🤫":"chat","🤸":"run","🕺":"run","☝":"target","🏴":"flag",

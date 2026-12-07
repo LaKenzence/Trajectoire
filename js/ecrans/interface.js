@@ -184,7 +184,7 @@ function showCard(){
     ${pn.tir+pn.face+pn.cf?`<p style="margin:12px 0 4px"><b>Coups de pied arrêtés joués :</b> ${[pn.tir?`penalties ${pn.but}/${pn.tir}`:"",pn.face?`arrêts ${pn.arret}/${pn.face}`:"",pn.cf?`coups francs ${pn.cfBut}/${pn.cf}`:""].filter(Boolean).join(" · ")}</p>`:""}
     ${r?`<p style="margin:12px 0 4px"><b>Rival :</b> ${esc(r.name)} ${flag(r.country)} ${r.retired?"(retraité)":`· ${esc(r.club.name)} · niveau ${r.lvl}`}</p>`:""}
     ${pending?`<p style="margin:4px 0">⏳ ${pending} choix passé${pending>1?"s pourraient":" pourrait"} encore avoir des suites…</p>`:""}
-    <button class="btn" onclick="this.closest('.overlay').remove();albumScreen()">📖 Mon album de carrière</button><button class="btn" onclick="this.closest('.overlay').remove();statsScreen()">📊 Toutes mes stats</button><button class="btn" onclick="exportCard(this)">🖼️ Télécharger ma carte</button><button class="btn" onclick="closeOverlay(this.closest('.overlay'))">Fermer</button></div>`,"Carte joueur");
+    <button class="btn" onclick="closeOverlay(this.closest('.overlay'));albumScreen()">📖 Mon album de carrière</button><button class="btn" onclick="closeOverlay(this.closest('.overlay'));statsScreen()">📊 Toutes mes stats</button><button class="btn" onclick="exportCard(this)">🖼️ Télécharger ma carte</button><button class="btn" onclick="closeOverlay(this.closest('.overlay'))">Fermer</button></div>`,"Carte joueur");
 }
 
 /* --- Accueil --- */
