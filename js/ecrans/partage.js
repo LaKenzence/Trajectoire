@@ -6,11 +6,47 @@ const SW = 1080, SH = 1920;
 const SD = "'Barlow Condensed','Arial Narrow',sans-serif", SB = "system-ui,'Segoe UI',sans-serif";
 const slug = s=>String(s).toLowerCase().normalize("NFD").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
 // enregistre un fichier : par la capacité de téléchargement si elle existe, sinon par un lien classique
-async function saveBlob(blob,fn,btn,okLabel){
+// label : le texte du bouton à remettre si le joueur ferme la feuille de partage sans rien choisir
+async function saveBlob(blob,fn,btn,okLabel,label){
   const dl = window.claude?.use?await window.claude.use("downloads").catch(()=>null):null;
   if(dl){ try{ await dl.save({filename:fn,data:blob}); if(btn) btn.textContent = okLabel; return true; }catch(e){ if(e?.code==="declined"){ if(btn) btn.textContent = "Téléchargement annulé"; return false; } } }
+  // sur téléphone, la feuille de partage du système : Instagram, WhatsApp, Photos… plutôt qu'un fichier perdu dans Téléchargements
+  const shared = await shareBlob(blob,fn);
+  if(shared==="ok"){ if(btn) btn.textContent = "✅ Partagé"; return true; }
+  if(shared==="annule"){ if(btn&&label) btn.textContent = label; return true; }
+  // le geste du joueur a expiré pendant la préparation : une image s'affiche avec son propre bouton Partager, une vidéo se télécharge
+  if(shared==="refuse"&&blob.type.startsWith("image/")) return false;
+  return downloadBlob(blob,fn,btn,okLabel);
+}
+function downloadBlob(blob,fn,btn,okLabel){
   try{ const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = fn; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),4000); if(btn) btn.textContent = okLabel; return true; }
   catch(e){ return false; }
+}
+// partage natif d'un fichier, seulement sur un écran tactile (sur ordinateur, un vrai téléchargement est plus utile)
+// "ok" partagé · "annule" le joueur a fermé la feuille · "refuse" le navigateur a refusé · null pas de partage possible
+const touchDevice = ()=>typeof matchMedia==="function"&&matchMedia("(pointer: coarse)").matches;
+function canShareFile(blob,fn){
+  try{ return touchDevice()&&!!navigator.canShare&&navigator.canShare({files:[new File([blob],fn,{type:blob.type})]}); }
+  catch(e){ return false; }
+}
+async function shareBlob(blob,fn){
+  if(!canShareFile(blob,fn)) return null;
+  try{ await navigator.share({files:[new File([blob],fn,{type:blob.type})],title:"Trajectoire"}); return "ok"; }
+  catch(e){ return e?.name==="AbortError"?"annule":"refuse"; }
+}
+// l'image prête, dans une fenêtre : partager (téléphone), enregistrer, ou appui long en dernier recours
+function showImage(src,blob,fn,alt){
+  const share = blob&&canShareFile(blob,fn);
+  const div = openOverlay(`<div class="img-sheet"><img src="${src}" alt="${esc(alt||t("Carte joueur de {0}",[p.name]))}">
+    ${share?`<button class="btn primary" data-act="share">📤 Partager</button>`:""}${blob?`<button class="btn${share?"":" primary"}" data-act="save">⬇️ Enregistrer l'image</button>`:""}
+    <p class="muted">${blob?"Ou appui long sur l'image pour l'enregistrer.":"Clic droit ou appui long sur l'image pour l'enregistrer."}</p>
+    <button class="btn" data-act="close">Fermer</button></div>`,alt||"Image");
+  div.addEventListener("click",async e=>{
+    const b = /** @type {HTMLElement} */ (e.target)?.closest?.("[data-act]"), act = b?.getAttribute("data-act");
+    if(act==="close") closeOverlay(div);
+    else if(act==="save") downloadBlob(blob,fn,b,"✅ Image enregistrée");
+    else if(act==="share"){ const r = await shareBlob(blob,fn); if(r==="ok") b.textContent = "✅ Partagé"; else if(r==="refuse") downloadBlob(blob,fn,b,"✅ Image enregistrée"); }
+  });
 }
 // texte sur plusieurs lignes, centré, renvoie le bas du bloc
 function wrapText(g,txt,x,y,maxW,lh){
@@ -65,7 +101,7 @@ async function exportStory(btn){
   const label = btn.textContent; btn.textContent = "Préparation de l'image…";
   try{
     const cv = await drawStory(), blob = await new Promise(r=>cv.toBlob(r,"image/png"));
-    if(!blob||!(await saveBlob(blob,`trajectoire-story-${slug(p.name)}.png`,btn,"✅ Image enregistrée"))){ btn.textContent = label; showImage(cv.toDataURL("image/png")); }
+    if(!blob||!(await saveBlob(blob,`trajectoire-story-${slug(p.name)}.png`,btn,"✅ Image enregistrée",label))){ btn.textContent = label; showImage(cv.toDataURL("image/png"),blob,`trajectoire-story-${slug(p.name)}.png`,t("Story de carrière de {0}",[p.name])); }
   }catch(e){ btn.textContent = label; }
 }
 
@@ -115,5 +151,12 @@ async function exportFilm(btn){
   });
   rec.stop(); await done;
   const blob = new Blob(chunks,{type:mime.split(";")[0]}), ext = mime.includes("mp4")?"mp4":"webm";
-  if(!(await saveBlob(blob,`trajectoire-film-${slug(p.name)}.${ext}`,btn,"✅ Vidéo enregistrée"))) btn.textContent = label;
+  const fn = `trajectoire-film-${slug(p.name)}.${ext}`;
+  // trente secondes d'enregistrement : le geste qui a lancé l'export a expiré, le partage demande une nouvelle touche
+  if(!window.claude?.use&&canShareFile(blob,fn)){
+    btn.textContent = "📤 Partager la vidéo";
+    btn.onclick = async()=>{ const r = await shareBlob(blob,fn); if(r==="ok") btn.textContent = "✅ Partagé"; else if(r==="refuse") downloadBlob(blob,fn,btn,"✅ Vidéo enregistrée"); };
+    return;
+  }
+  if(!(await saveBlob(blob,fn,btn,"✅ Vidéo enregistrée",label))) btn.textContent = label;
 }

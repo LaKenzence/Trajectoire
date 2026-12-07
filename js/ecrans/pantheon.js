@@ -299,22 +299,12 @@ async function drawCard(){
 }
 async function exportCard(btn){
   const label = btn.textContent; btn.textContent = "Préparation de l'image…";
-  const cv = await drawCard();
-  const blob = await new Promise(r=>cv.toBlob(r,"image/png"));
-  const dl = window.claude?.use?await window.claude.use("downloads").catch(()=>null):null;
-  const fn = `trajectoire-${p.name.toLowerCase().normalize("NFD").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")}.png`;
-  if(dl&&blob){
-    try{ await dl.save({filename:fn,data:blob}); btn.textContent = "✅ Carte enregistrée"; }
-    catch(e){ btn.textContent = e?.code==="declined"?"Téléchargement annulé":label; if(e?.code!=="declined") showImage(cv.toDataURL("image/png")); }
-    return;
-  }
-  btn.textContent = label; showImage(cv.toDataURL("image/png"));
-}
-function showImage(src){
-  const div = document.createElement("div");
-  div.className = "overlay"; div.onclick = e=>{ if(e.target===div) div.remove(); };
-  div.innerHTML = `<div style="max-width:min(380px,100%);text-align:center"><img src="${src}" alt="Carte joueur de ${esc(p.name)}" style="width:100%;border-radius:18px;box-shadow:0 20px 60px rgba(0,0,0,.5)"><p style="color:#fff">Clic droit ou appui long sur l'image pour l'enregistrer.</p><button class="btn" onclick="this.closest('.overlay').remove()">Fermer</button></div>`;
-  document.body.appendChild(div);
+  try{
+    const cv = await drawCard(), blob = await new Promise(r=>cv.toBlob(r,"image/png"));
+    const fn = `trajectoire-${slug(p.name)}.png`;
+    // même chemin que la story : capacité de téléchargement, partage du téléphone, sinon vrai téléchargement
+    if(!blob||!(await saveBlob(blob,fn,btn,"✅ Carte enregistrée",label))){ btn.textContent = label; showImage(cv.toDataURL("image/png"),blob,fn); }
+  }catch(e){ btn.textContent = label; }
 }
 
 /* ============ Mes stats en cours de carrière ============ */

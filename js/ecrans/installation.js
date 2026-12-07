@@ -4,7 +4,21 @@
 let installApp = null;
 (()=>{
   if(typeof document==="undefined"||!document.querySelector?.('link[rel="manifest"]')) return;
-  if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
+  if("serviceWorker" in navigator){
+    addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
+    // le jeu se sert d'abord depuis le cache : une mise à jour arrive pendant la partie et ne s'appliquait qu'au lancement
+    // suivant, sans que le joueur le sache. Quand la nouvelle version prend la main, on propose de recharger (partie sauvegardée).
+    if(navigator.serviceWorker.controller) navigator.serviceWorker.addEventListener("controllerchange",()=>{
+      if(document.querySelector(".maj")) return;
+      const bar = document.createElement("div");
+      bar.className = "maj"; bar.setAttribute("role","status");
+      bar.innerHTML = `<span>✨ Une nouvelle version de Trajectoire est prête.</span><button class="btn primary" type="button">Recharger</button><button class="btn" type="button" aria-label="Plus tard">✕</button>`;
+      const [go,later] = bar.querySelectorAll("button");
+      go.addEventListener("click",()=>{ if(typeof save==="function") save(); location.reload(); });
+      later.addEventListener("click",()=>bar.remove());
+      document.body.appendChild(bar);
+    });
+  }
   const standalone = matchMedia("(display-mode: standalone)").matches||/** @type {any} */ (navigator).standalone;
   if(standalone) return;
   // l'accueil se redessine pour montrer ou cacher le bouton
