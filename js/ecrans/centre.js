@@ -34,23 +34,13 @@ const CF_WHO = {
   nino:{n:"Nino",r:"9 ans",col:"#e67e22"},
   ferri:{n:"Dario Ferri",r:"Capitaine de l'équipe pro",col:"#7a1f2b"}
 };
-// ce que chacun porte : l'imperméable de Vasseur, le costume trop bleu de Kessler, le gilet et les lunettes de la
-// grand-mère… Appliqué au moment de dessiner, donc aussi pour les parties commencées avant
-function cfWear(who){
-  if(who==="vasseur") return {wear:"coat",old:1};
-  if(who==="kessler") return {wear:"suit"};
-  if(who==="ferri") return {wear:"hoodie"};
-  if(who==="sacha") return {wear:"hoodie"};
-  if(who==="par") return ({gm:{wear:"cardigan",glasses:1,old:1,hairC:5},mere:{wear:"cardigan"},pere:{wear:"coat"},frere:{wear:"hoodie"},soeur:{wear:"hoodie"}})[cfC().par]||{};
-  return {};
-}
-// les portraits (img/perso/, JPEG de 320 px) : on déclare ici ceux qui existent ; les autres gardent l'avatar dessiné
+// les portraits (img/perso/, JPEG de 320 px) : on déclare ici ceux qui existent ; les autres prennent un visage de img/visages/
 const CF_PORTRAITS = new Set(["vasseur","kessler","sacha","nino","ferri","proche-gm","proche-mere","proche-pere","proche-frere","proche-soeur"]);
 function cfPortrait(who){ const k = who==="par"?"proche-"+cfC().par:who; return CF_PORTRAITS.has(k)?`img/perso/${k}.jpg`:null; }
 function cfSay(who,text){
-  const w = CF_WHO[who], look = {...(cfC().looks[who]||randomLook()),...cfWear(who)}, pic = cfPortrait(who);
+  const w = CF_WHO[who], pic = cfPortrait(who);
   const name = who==="par"?cfPar().appel:w.n, role = who==="par"?cfCap(cfPar().n):w.r;
-  return `<div class="cf-say cf-${who}">${pic?`<img class="cf-portrait" src="${pic}" alt="" width="60" height="60" decoding="async">`:avatarSvg(look,46,w.col)}<div><b>${esc(name)}<small>${esc(role)}</small></b><p>${T(text)}</p></div></div>`;
+  return `<div class="cf-say cf-${who}">${pic?`<img class="cf-portrait" src="${pic}" alt="" width="60" height="60" decoding="async">`:npcAvatar("coequipier",w.n||who,46,w.col)}<div><b>${esc(name)}<small>${esc(role)}</small></b><p>${T(text)}</p></div></div>`;
 }
 const cfNar = (...ps)=>ps.filter(Boolean).map(x=>`<p class="cf-nar">${T(x)}</p>`).join("");
 const cfImg = (src,alt)=>`<div class="cf-img" role="img" aria-label="${esc(alt)}" style="background-image:url('${src}')"></div>`;

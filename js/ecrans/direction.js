@@ -46,7 +46,7 @@ function bossLine(club,sit,x){
 // la bulle du dirigeant, avec son portrait
 function bossSay(club,sit,x){
   const B = boss(club), k = clubColors(club);
-  return `<div class="cf-say boss-say">${avatarSvg(lookFromName(B.n),46,k.a)}<div><b>${esc(B.n)}<small>${cap1(B.role)} ${esc(duC(club))} · ${BOSS_KINDS[B.kind].n}</small></b><p>${esc(bossLine(club,sit,x))}</p></div></div>`;
+  return `<div class="cf-say boss-say">${npcAvatar("dirigeant",B.n,46,k.a)}<div><b>${esc(B.n)}<small>${cap1(B.role)} ${esc(duC(club))} · ${BOSS_KINDS[B.kind].n}</small></b><p>${esc(bossLine(club,sit,x))}</p></div></div>`;
 }
 // les souvenirs : une offre laissée de côté, un départ, une offre retirée
 function bossRemember(kind,club,extra){

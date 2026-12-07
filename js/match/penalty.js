@@ -214,6 +214,8 @@ const Penalty = (() => {
     el.querySelector(".pen-eyebrow").textContent = o.title;
     el.querySelector(".pen-sub").textContent = sub;
     el.querySelector(".pen-help").textContent = help;
+    // sur téléphone l’aide tient en deux lignes ; la toucher la déplie
+    el.querySelector(".pen-help").addEventListener("click", function () { this.classList.toggle("open"); });
     document.body.appendChild(el);
     S.el = el; S.cv = el.querySelector("canvas"); S.ctx = S.cv.getContext("2d");
     S.v3 = typeof Stade3D !== "undefined" && Stade3D.ok() ? Stade3D.attach(el.querySelector(".pen-stage"), o) : null;
@@ -690,7 +692,8 @@ const Penalty = (() => {
     if (k.youDive && k.mine !== false) { S.mine.faced++; if (!scored) S.mine.saves++; }
     const text = { goal: ours ? "BUT !" : "BUT ADVERSE", saved: ours ? "ARRÊTÉ…" : "ARRÊTÉ !", post: "POTEAU !", bar: "LA BARRE !", over: "AU-DESSUS !", wide: "À CÔTÉ !", wall: "DANS LE MUR !" }[out];
     const good = ours ? scored : !scored;
-    S.flash = { text, color: good ? "#f5c542" : "#ff6b6b", start: S.now };
+    S.flash = { text, color: good ? "#f5c542" : "#ff6b6b", start: S.now, dom: true };
+    miniImpact(S.el, good, text);
     // un but secoue la caméra ; un geste réussi fait jaillir des paillettes là où le ballon a fini ; le téléphone vibre
     if (scored) S.shake = 1;
     if (good && !reduceMotion) for (let i = 0; i < 70; i++) { const a = rnd(0, Math.PI * 2), v = rnd(0.08, 0.42); S.parts.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 0.18, life: rnd(700, 1300), age: 0, c: Math.random() < 0.6 ? "#f5c542" : Math.random() < 0.5 ? "#ffffff" : "#9a7bff" }); }
@@ -820,7 +823,7 @@ const Penalty = (() => {
       ctx.font = '800 14px "Barlow Condensed", Impact, sans-serif';
       ctx.textAlign = "center"; ctx.fillText("PUISSANCE", x + w / 2, y + h + 22);
     }
-    if (S.flash) {
+    if (S.flash && !S.flash.dom) {
       const age = (now - S.flash.start) / 1000, sc = reduceMotion ? 1 : 1 + Math.max(0, 0.35 - age) * 1.2;
       ctx.save();
       ctx.globalAlpha = cl(1.6 - age, 0, 1);

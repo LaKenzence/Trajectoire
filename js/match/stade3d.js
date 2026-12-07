@@ -382,7 +382,7 @@ const Stade3D = (() => {
     if (PP && !Q.lite) {
       try {
         const comp = new PP.EffectComposer(renderer), rp = new PP.RenderPass(scene, camera);
-        const bloom = new PP.UnrealBloomPass(new T.Vector2(W, H), .55, .55, .8);
+        const bloom = new PP.UnrealBloomPass(new T.Vector2(W, H), .8, .6, .72);
         comp.addPass(rp); comp.addPass(bloom); comp.addPass(new PP.OutputPass());
         R.comp = comp; R.rp = rp;
       } catch (e) { R.comp = null; }
@@ -897,5 +897,41 @@ const Stade3D = (() => {
   }
 
   // debug : le modèle et la scène (pour les essais dans la console)
-  return { load, whenReady, ok, attach, attachDuel, debug: () => ({ M, R, T, SU }) };
+  // ---------- portraits : le footballeur 3D en buste, rendu une fois en image pour les avatars du jeu ----------
+  // o : { skin, hair (couleurs #rrggbb), bald, shirt } ; renvoie une image (data URL) ou null si la 3D n'est pas prête
+  let PR = null;
+  function portrait(o) {
+    if (state !== "ready" || !M) return null;
+    if (!PR) {
+      const cv = document.createElement("canvas"); cv.width = cv.height = 192;
+      const rd = new T.WebGLRenderer({ canvas: cv, alpha: true, antialias: true, preserveDrawingBuffer: true });
+      rd.outputColorSpace = T.SRGBColorSpace; rd.toneMapping = T.ACESFilmicToneMapping;
+      const sc = new T.Scene();
+      sc.add(new T.HemisphereLight(0xdfe4ff, 0x2a2050, 1.1));
+      // lumière de studio : une principale chaude, un contre-jour violet (les couleurs du jeu) et une douce de face
+      const key = new T.DirectionalLight(0xfff1dc, 2.4); key.position.set(1.2, 2.2, 2.5); sc.add(key);
+      const rim = new T.DirectionalLight(0x9b8cff, 1.6); rim.position.set(-2, 1.5, -1.5); sc.add(rim);
+      const fill = new T.DirectionalLight(0xffffff, 1.1); fill.position.set(0, 1.6, 3); sc.add(fill);
+      const root = SU.clone(M.scene); sc.add(root);
+      const meshes = []; root.traverse(m => { if (m.isMesh) { m.material = m.material.clone(); meshes.push(m); } });
+      const mx = new T.AnimationMixer(root); mx.clipAction(M.inPlace.attente).play(); mx.setTime(.5); root.updateMatrixWorld(true);
+      const head = new T.Vector3().setFromMatrixPosition(root.getObjectByName("mixamorig5Head").matrixWorld);
+      const cam = new T.PerspectiveCamera(24, 1, .05, 20); cam.position.set(head.x, head.y + .03, head.z + 1.25); cam.lookAt(head.x, head.y - .02, head.z);
+      PR = { rd, sc, cam, meshes, hairMap: (meshes.find(m => m.material.name === "Hair") || {}).material?.map || null };
+    }
+    const sum = c => rgb(c).reduce((a, b) => a + b, 0);
+    for (const m of PR.meshes) {
+      const n = m.material.name;
+      if (n === "Body") { const c = tint(o.skin, BASE_SKIN); if (sum(o.skin) < 330) c.multiplyScalar(1.3); m.material.color.copy(c); } // les peaux foncées prennent un peu plus de lumière
+      else if (n === "Hair") {
+        // la texture des cheveux est sombre : teintée, elle ne donne jamais du blond ; les cheveux clairs prennent la couleur pure
+        const light = sum(o.hair) > 200;
+        m.material.map = light ? null : PR.hairMap; m.material.color.copy(light ? new T.Color(o.hair).multiplyScalar(.8) : tint(o.hair, BASE_HAIR)); m.material.needsUpdate = true;
+        m.visible = !o.bald;
+      } else if (n === "Shirt") m.material.color.set(hslComma(o.shirt || "#5b3fd6"));
+    }
+    PR.rd.render(PR.sc, PR.cam);
+    try { const u = PR.rd.domElement.toDataURL("image/webp", .86); return u.startsWith("data:image/webp") ? u : PR.rd.domElement.toDataURL("image/png"); } catch (e) { return null; }
+  }
+  return { load, whenReady, ok, attach, attachDuel, portrait, debug: () => ({ M, R, T, SU }) };
 })();

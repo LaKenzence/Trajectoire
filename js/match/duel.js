@@ -65,6 +65,8 @@ const Duel = (() => {
     el.querySelector(".pen-eyebrow").textContent = o.title;
     el.querySelector(".pen-sub").textContent = o.sub || "";
     el.querySelector(".pen-help").textContent = HELP[o.kind];
+    // sur téléphone l’aide tient en deux lignes ; la toucher la déplie
+    el.querySelector(".pen-help").addEventListener("click", function () { this.classList.toggle("open"); });
     document.body.appendChild(el);
     D.el = el; D.cv = el.querySelector("canvas"); D.ctx = D.cv.getContext("2d");
     D.v3 = typeof Stade3D !== "undefined" && Stade3D.ok() ? Stade3D.attachDuel(el.querySelector(".pen-stage"), { ...o, number: o.number }, CAST[o.kind]) : null;
@@ -95,7 +97,8 @@ const Duel = (() => {
   function end(success, text) {
     if (D.state === "end") return;
     D.state = "end"; D.result = success; D.endAt = D.now;
-    D.flash = { text, color: success ? "#f5c542" : "#ff6b6b", start: D.now };
+    D.flash = { text, color: success ? "#f5c542" : "#ff6b6b", start: D.now, dom: !D.skipped };
+    if (!D.skipped) miniImpact(D.el, success, text);
     // geste réussi : paillettes autour de toi et légère secousse ; le téléphone vibre dans les deux cas
     D.shake = success ? 0.8 : 0.4;
     if (success && !reduceMotion && D.me) for (let i = 0; i < 50; i++) { const a = rnd(0, Math.PI * 2), v = rnd(0.06, 0.3); (D.parts = D.parts || []).push({ x: D.me.x, y: D.me.y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: rnd(600, 1100), age: 0, c: Math.random() < 0.6 ? "#f5c542" : "#ffffff" }); }
@@ -103,7 +106,7 @@ const Duel = (() => {
     hint(success ? "Réussi !" : "Raté…");
     snd(success ? "goal" : "concede");
     const session = D;
-    setTimeout(() => { if (D !== session) return; const r = D.resolve, skipped = !!D.skipped; close(); r({ success, skipped }); }, 1300);
+    setTimeout(() => { if (D !== session) return; const r = D.resolve, skipped = !!D.skipped; close(); r({ success, skipped }); }, success && !D.skipped ? 2000 : 1400);
   }
   function skip() { if (D && D.state !== "end") D.skipped = true, end(Math.random() < 0.45 + D.opts.skill * 0.3, "SIMULÉ"); }
 
@@ -325,7 +328,7 @@ const Duel = (() => {
     if (k === "frappe" && D.state === "play") drawGoalAim(c);
     if ((k === "transversale" || k === "frappe") && D.state === "play") timer(c);
     if (k === "passe" && D.state === "play") { c.fillStyle = "rgba(8,13,24,.7)"; c.fillRect(300, 390, 200, 14); c.fillStyle = "#ff6b6b"; c.fillRect(300, 390, 200 * cl(1 - t / D.limit, 0, 1), 14); }
-    if (D.flash) {
+    if (D.flash && !D.flash.dom) {
       const age = (D.now - D.flash.start) / 1000, sc = reduceMotion ? 1 : 1 + Math.max(0, 0.3 - age);
       c.save(); c.globalAlpha = cl(1.6 - age, 0, 1); c.translate(400, 210); c.scale(sc, sc);
       c.font = '800 64px "Barlow Condensed", Impact, sans-serif'; c.textAlign = "center"; c.textBaseline = "middle";
@@ -518,7 +521,7 @@ const Duel = (() => {
     if (k === "transversale" && D.state === "play") drawGauge(c);
     if (k === "frappe" && D.state === "play") drawGoalAim(c);
     if ((k === "transversale" || k === "frappe") && D.state === "play") timer(c);
-    if (D.flash) {
+    if (D.flash && !D.flash.dom) {
       const age = (D.now - D.flash.start) / 1000, sc = reduceMotion ? 1 : 1 + Math.max(0, 0.3 - age);
       c.save(); c.globalAlpha = cl(1.6 - age, 0, 1); c.translate(400, 90); c.scale(sc, sc);
       c.font = '800 64px "Barlow Condensed", Impact, sans-serif'; c.textAlign = "center"; c.textBaseline = "middle";
@@ -527,7 +530,13 @@ const Duel = (() => {
     }
   }
 
-  function frame(ts) { if (!D) return; D.prev = D.now; D.now = ts; update(); if (!D) return; render(); D.raf = requestAnimationFrame(frame); }
+  function frame(ts) {
+    if (!D) return;
+    const real = Math.min(50, ts - (D.lastTs || ts)); D.lastTs = ts;
+    const slow = !reduceMotion && D.state === "end" && D.result && !D.skipped && D.now - D.endAt < 550 ? 0.33 : 1;
+    D.prev = D.now; D.now += real * slow;
+    update(); if (!D) return; render(); D.raf = requestAnimationFrame(frame);
+  }
 
   // debug : l’état du geste en cours (pour les essais dans la console)
   return { play, active: () => !!D, debug: () => D };

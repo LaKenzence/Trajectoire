@@ -259,7 +259,9 @@ function liveAch(){
 /* ============ Carte joueur en image ============ */
 function roundRect(g,x,y,w,h,r){ g.beginPath(); g.moveTo(x+r,y); g.arcTo(x+w,y,x+w,y+h,r); g.arcTo(x+w,y+h,x,y+h,r); g.arcTo(x,y+h,x,y,r); g.arcTo(x,y,x+w,y,r); g.closePath(); }
 function svgImage(svg){
-  return new Promise(res=>{ const i = new Image(); i.onload = ()=>res(i); i.onerror = ()=>res(null); i.src = "data:image/svg+xml;charset=utf-8,"+encodeURIComponent(svg.replace("<svg ","<svg xmlns=\"http://www.w3.org/2000/svg\" ")); });
+  // un portrait 3D arrive déjà en image (<img src="data:…">) : on charge directement son adresse
+  const pic = /^<img [^>]*src="([^"]+)"/.exec(svg);
+  return new Promise(res=>{ const i = new Image(); i.onload = ()=>res(i); i.onerror = ()=>res(null); i.src = pic?pic[1]:"data:image/svg+xml;charset=utf-8,"+encodeURIComponent(svg.replace("<svg ","<svg xmlns=\"http://www.w3.org/2000/svg\" ")); });
 }
 async function drawCard(){
   const W = 600, H = 860, cv = document.createElement("canvas"); cv.width = W; cv.height = H;

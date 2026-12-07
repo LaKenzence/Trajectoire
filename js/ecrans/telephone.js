@@ -158,18 +158,18 @@ CONTACTS.vasseur = {n:()=>"Rémi Vasseur",i:()=>"📋"};
 // une conversation par contact ; les coéquipiers nommés ont chacun la leur
 const convKey = m=>m.who?"w:"+m.who:m.from;
 const convName = k=>k.startsWith("w:")?k.slice(2):(CONTACTS[k]||CONTACTS.dm).n();
-// le visage d'un contact : le portrait des gens du centre, un avatar dessiné d'après le nom, ou une icône
+// le visage d'un contact : le portrait des gens du centre, une photo de img/visages/ d'après le rôle et le nom, ou une icône
 function contactFace(k,sz){
   const img = src=>`<img class="ph-face" src="${src}" alt="" width="${sz}" height="${sz}" decoding="async">`;
   const ico = i=>`<span class="ph-face ph-ico" style="width:${sz}px;height:${sz}px;font-size:${Math.round(sz*.5)}px">${i}</span>`;
-  const drawn = n=>`<span class="ph-face" style="width:${sz}px;height:${sz}px">${avatarSvg(lookFromName(String(n)),sz,"#3b3f6b")}</span>`;
+  const drawn = (n,role="coequipier")=>`<span class="ph-face" style="width:${sz}px;height:${sz}px">${npcAvatar(role,String(n),sz)}</span>`;
   const pic = who=>p.cf&&typeof cfPortrait==="function"?cfPortrait(who):null;
   if(k.startsWith("w:")) return drawn(k.slice(2));
   if(k==="proche"||k==="famille"){ const s = pic("par"); return s?img(s):ico("👪"); }
   if(k==="vasseur"){ const s = pic("vasseur"); return s?img(s):ico("📋"); }
   if(k==="rival"){ const s = p.rival?.cf?pic("sacha"):null; return s?img(s):p.rival?drawn(p.rival.name):ico("⚔️"); }
-  if(k==="agent"){ const s = p.agent==="requin"&&p.cf?.mem?.agent==="oui"?pic("kessler"):null; return s?img(s):p.agent==="aucun"?ico("🙋"):drawn(agentOf().n+"·"+p.name); }
-  if(k==="coach") return p.rel?.coach?drawn(p.rel.coach.name):ico("📋");
+  if(k==="agent"){ const s = p.agent==="requin"&&p.cf?.mem?.agent==="oui"?pic("kessler"):null; return s?img(s):p.agent==="aucun"?ico("🙋"):drawn(agentOf().n+"·"+p.name,"agent"); }
+  if(k==="coach") return p.rel?.coach?drawn(p.rel.coach.name,"coach"):ico("📋");
   if(k==="pote") return p.rel?.mate?drawn(p.rel.mate):ico("🤜");
   if(k==="club") return `<span class="ph-face ph-ico" style="width:${sz}px;height:${sz}px">${crest(p.club,Math.round(sz*.72))}</span>`;
   return ico((CONTACTS[k]||CONTACTS.dm).i());
@@ -268,7 +268,7 @@ function feedFace(f){
   if(f.kind==="rival") return contactFace("rival",36);
   if(f.kind==="club") return contactFace("club",36);
   if(f.kind==="journal") return `<span class="ph-face ph-ico" style="width:36px;height:36px;font-size:18px">📰</span>`;
-  return `<span class="ph-face" style="width:36px;height:36px">${avatarSvg(lookFromName(f.who),36,"#3b3f6b")}</span>`;
+  return `<span class="ph-face" style="width:36px;height:36px">${npcAvatar("fan",f.who,36)}</span>`;
 }
 function phoneFeed(){
   const P = phone();

@@ -182,6 +182,6 @@ function crewFilmFrame(){
     :x.mem.crampons?"« Mes vieux crampons ont fait une plus belle carrière avec toi qu'avec moi. »":x.mem.seances==="oui"?"« Vingt minutes par jour. Tu n'en as pas manqué une. »"
     :x.mem.envol?"« Grand frère. Je t'ai toujours appelé comme ça, dans ma tête. »":x.mem.aide==="oui"?"« Le soir de ce dîner, j'ai décidé de ne pas rentrer chez moi. »"
     :x.mem.repas==="oui"?"« Le dîner chez moi. C'est là que tout a commencé entre nous. »":"« Partager un vestiaire avec toi, c'était quelque chose. »";
-  const say = `<div class="cf-say">${avatarSvg(lookFromName(x.n),46,clubColors(x.club).a)}<div><b>${esc(x.n)}<small>${esc(CREW_ROLES[x.role]?.n||"Coéquipier")} ${esc(auC(x.club))}</small></b><p>${esc(quote)}</p></div></div>`;
+  const say = `<div class="cf-say">${npcAvatar("coequipier",x.n,46,clubColors(x.club).a)}<div><b>${esc(x.n)}<small>${esc(CREW_ROLES[x.role]?.n||"Coéquipier")} ${esc(auC(x.club))}</small></b><p>${esc(quote)}</p></div></div>`;
   return filmFrame("Le vestiaire","Certains coéquipiers restent pour la vie.",say);
 }

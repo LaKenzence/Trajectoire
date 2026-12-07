@@ -417,3 +417,15 @@ function showUne(u){
   el.querySelector(".une-go").addEventListener("click",close);
   /** @type {HTMLElement} */ (el.querySelector(".une-go")).focus({preventScroll:true});
 }
+
+// impact d'un geste dans un mini-jeu : l'image claque (éclair, petit coup de zoom ou secousse, gros texte qui tombe)
+function miniImpact(root,good,text){
+  const st = root&&root.querySelector(".pen-stage"); if(!st) return;
+  const rm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  st.querySelector(".mini-fx")?.remove();
+  const fx = document.createElement("div"); fx.className = "mini-fx "+(good?"good":"bad"); fx.setAttribute("aria-hidden","true");
+  fx.innerHTML = '<i class="mini-flash"></i>'+(text?'<b class="mini-slam">'+esc(text)+'</b>':"");
+  st.appendChild(fx);
+  if(!rm){ st.classList.remove("fx-punch","fx-shake"); void st.offsetWidth; st.classList.add(good?"fx-punch":"fx-shake"); }
+  setTimeout(()=>fx.remove(),1500);
+}
