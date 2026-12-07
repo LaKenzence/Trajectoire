@@ -193,6 +193,7 @@ function settingsScreen(){
   $("#app").innerHTML = `<div class="fade" style="padding-top:20px">
     <div class="muted">⚙️ Options du jeu</div><h1>Réglages</h1>
     <div class="card">
+      <div class="lang-pick no-tr" role="group" aria-label="Langue · Language"><span class="muted">🌐 Langue · Language</span><div class="lang-btns">${Object.keys(LANGUES).map(l=>`<button class="btn${l===LANG?" primary":""}" aria-pressed="${l===LANG}" onclick="chooseLang('${l}')">${LANGUES[l]}</button>`).join("")}</div></div>
       <button class="btn" onclick="cycleFont(this)">${fontLabel()}</button>
       <button class="btn" onclick="cycleMinis(this)">${MINIS_LABELS[minisMode]}</button>
       <button class="btn" onclick="namesScreen()">✏️ Renommer les clubs et les championnats</button>
@@ -203,6 +204,8 @@ function settingsScreen(){
     <button class="btn ghost" onclick="home()">← Retour à l'accueil</button></div>`;
   window.scrollTo(0,0);
 }
+// la langue du jeu : gardée dans le navigateur, l'écran des réglages se redessine aussitôt dans la nouvelle langue
+function chooseLang(l){ setLang(l); settingsScreen(); }
 // la pelouse de l’accueil, vue depuis la tribune : des bandes qui fuient vers le rond central
 function heroPitch(){
   const strips = Array.from({length:10},(_,i)=>{ const x0 = 70+26*i, x1 = -60+52*i; return `<polygon points="${x0},0 ${x0+26},0 ${x1+52},170 ${x1},170" fill="${i%2?"#2a774a":"#318a56"}"/>`; }).join("");

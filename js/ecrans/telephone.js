@@ -193,7 +193,8 @@ const phoneUnread = ()=>{
   for(const m of P.msgs) if(m.read===false&&m.y<p.year-(m.replies&&m.answered==null?2:1)) m.read = true; // la saison qui vient de finir reste non lue
   P.unread = P.msgs.filter(m=>m.read===false).length; return P.unread;
 };
-const short = (t,n)=>{ const s = String(t); return s.length>n?s.slice(0,n-1).trimEnd()+"…":s; };
+const short = (t,n)=>{ const s = String(tr(t)); // traduit avant de couper (aperçu des messages)
+  return s.length>n?s.slice(0,n-1).trimEnd()+"…":s; };
 // les souvenirs : les grands moments de la carrière, chacun avec sa photo
 function souvenirs(){
   const out = [];

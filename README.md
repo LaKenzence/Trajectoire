@@ -22,11 +22,23 @@ npm run check      # vérification de types de tous les scripts : noms inconnus,
 npm test           # carrières complètes jouées par un bot : plantages, « undefined »/« NaN » à l'écran, jauges hors bornes
 npm run equilibrage  # rapport chiffré sur 200 carrières, poste par poste (niveau, trophées, Ballons d'Étoile, répétitions…)
 npm run equilibrage:rapide  # 30 carrières, pour un coup d'œil après un changement
+node tools/i18n.js rapport          # part du texte traduite en anglais, fichier par fichier
+node tools/i18n.js extraire js/ecrans/coequipiers.js   # les textes de ce fichier encore sans traduction
+node tools/i18n.js manques 6        # 6 carrières jouées en anglais : textes affichés restés en français
 ```
 
 Les carrières d'une série s'enchaînent comme chez un même joueur (Panthéon et carnet gardés) : la ligne « Déjà vus à la carrière d'avant » mesure la part des événements d'une carrière déjà sortis à la précédente.
 
 `npm run equilibrage -- 400 5001` simule 400 carrières à partir de la graine 5001. `npm run equilibrage -- 200 1 --graines 3` réunit trois séries de graines différentes : un écart qui tient sur plusieurs graines n'est pas du bruit. Les tests et le rapport sont reproductibles : un problème signalé avec sa graine se rejoue à l'identique.
+
+## Langues
+
+Le jeu est écrit en français, la langue de référence ; l'anglais se choisit dans Options (la langue du navigateur est prise au premier lancement). Les écrans continuent d'écrire en français : `js/noyau/langue.js` traduit chaque texte affiché avant qu'il soit peint, grâce aux dictionnaires `js/langues/en.js` (interface) et `js/langues/en-recit.js` (récits), où la clé est le texte français. Ce qui manque reste en français.
+
+- Clé à trous : `"Saison {n:0}"` (un nombre), `"Signer {au:0}"` (un nom précédé de son article français, « au Racing », « à l'Olympique » : la traduction ne garde que le nom), `{du:0}`, `{de:0}`, `{le:0}`, `{Le:0}`, `{en:0}`, ou `{0}` pour n'importe quel texte, traduit à son tour s'il est connu.
+- Les morceaux séparés par « · » et les phrases d'un paragraphe se traduisent aussi un par un ; un paragraphe n'est traduit que si toutes ses phrases le sont.
+- Dans le code, `t("Texte {0}", [x])` sert là où rien ne s'affiche dans la page.
+- Ajouter une langue : une ligne dans `LANGUES` (`js/noyau/langue.js`), un fichier `js/langues/es.js` chargé dans `trajectoire.html` avec des `dico("es", {…})`, puis `node tools/i18n.js rapport es`.
 
 ## Organisation
 
@@ -38,6 +50,7 @@ Les carrières d'une série s'enchaînent comme chez un même joueur (Panthéon 
 | `img/` | Photos des scènes et de l'accueil (Pexels, licence libre, sans club ni joueur réel) |
 | `anim/` | Animations Lottie : trophée, confettis, étoile (LottieFiles, Lottie Simple License) ; lottie-web est chargé depuis cdnjs à la première animation |
 | **`js/noyau/`** | |
+| `langue.js` | Langues (chargé en premier) : `t(texte, params)`, langue gardée dans `trajectoire_langue` ou devinée du navigateur, traduction au vol de tout ce qui s'affiche (écrans, fenêtres, canvas des mini-jeux). Le texte français sert de clé ; voir « Langues » plus bas |
 | `donnees.js` | Postes, profils, pays et clubs fictifs, utilitaires, sauvegardes par emplacement |
 | `demarrage.js` | Raccourcis clavier et lancement du jeu (toujours chargé en dernier) |
 | **`js/contenu/`** | Ce qui raconte la carrière : à enrichir sans toucher aux écrans |

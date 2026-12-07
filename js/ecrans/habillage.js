@@ -298,7 +298,7 @@ function deEmoji(root){
   for(const n of nodes){
     const par = n.parentElement;
     // typographie française : les guillemets et la ponctuation haute ne restent jamais seuls en bout de ligne
-    if(n.nodeValue&&par&&!par.closest("script,style,textarea,input,svg,canvas")){
+    if(LANG==="fr"&&n.nodeValue&&par&&!par.closest("script,style,textarea,input,svg,canvas")){
       // espaces insécables (U+00A0, U+202F) et virgule décimale : « note 6,49 »
       const fixed = n.nodeValue.replace(/« /g,"«\u00A0").replace(/ »/g,"\u00A0»").replace(/ ([:;!?])(?=\s|$|[»)])/g,"\u202F$1").replace(/(\d)\.(\d)/g,"$1,$2");
       if(fixed!==n.nodeValue) n.nodeValue = fixed;

@@ -115,6 +115,8 @@ function playCareer(seed, opts = {}) {
   let seen = game.renders.length;
   const scanRenders = step => {
     for (; seen < game.renders.length; seen++) {
+      // opts.ecran : voit passer chaque écran rendu (outil des langues : textes affichés sans traduction)
+      if (opts.ecran) opts.ecran(game.renders[seen]);
       const h = game.renders[seen].replace(/<[^>]+>/g, " ");
       const m = h.match(/.{0,60}\b(undefined|NaN|\[object Object\])\b.{0,60}/);
       if (m) note("affichage", `${step} : …${m[0].replace(/\s+/g, " ").trim()}…`);

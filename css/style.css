@@ -507,3 +507,10 @@ details.names[open] summary{margin-bottom:8px}
 .pen-stage.has-3d{position:relative}
 .pen-stage .pen-3d{position:absolute;inset:0;width:100%!important;height:100%!important;display:block;pointer-events:none}
 .pen-stage.has-3d canvas:not(.pen-3d){position:relative;z-index:1;background:transparent}
+
+/* Choix de la langue (réglages) */
+.lang-pick{display:flex;flex-direction:column;gap:6px;margin-bottom:10px}
+.lang-pick .lang-btns{display:flex;gap:8px}
+.lang-pick .lang-btns .btn{flex:1;margin:0}
+/* bandeau « terminé » du direct, en anglais (le texte français est dans theme.css) */
+html[lang="en"] .broadcast.done::before{content:"FULL TIME"}
