@@ -22,4 +22,5 @@ document.addEventListener("keydown",e=>{
   }
 });
 
-home();
+// un lien de défi entre amis ouvre directement le défi ; sinon, l'accueil
+if(typeof friendFromLink!=="function"||!friendFromLink()) home();

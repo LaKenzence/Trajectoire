@@ -327,7 +327,7 @@ if(typeof MutationObserver!=="undefined"&&typeof document!=="undefined"&&documen
   deEmoji(document.body);
 }
 
-/* ============ Avant un mini-jeu : la consigne, puis « Je suis prêt » et un décompte ============ */
+/* ============ Avant un mini-jeu, la première fois seulement : la consigne, puis « Je suis prêt » ============ */
 const MINI_BRIEF = {
   shoot:{icon:"ball",title:"Penalty pour toi",steps:["Pose le doigt (ou la souris) sur le ballon, glisse vers le coin visé et lâche.","La vitesse du geste donne la puissance, un geste plus long monte le ballon. Trop fort, il s'envole.","Sans glisser : choisis 1 Placé, 2 En force ou 3 Panenka, puis un clic pour viser et un clic pour la puissance."]},
   save:{icon:"shield",title:"Penalty contre toi",steps:["Tu es dans les cages. Pendant l'élan, regarde de quel côté penche le tireur.","Dès qu'il frappe, touche (ou clique) là où part le ballon. Au clavier : ← ↑ →.","Plus tu touches près du ballon, plus tu as de chances de l'arrêter. Il peut feinter !"]},
@@ -352,27 +352,26 @@ function miniBrief(kind,title,sub,opts){
   if(!b||typeof document==="undefined"||!document.body) return Promise.resolve(true);
   // le stade 3D se charge pendant qu’on lit la consigne
   if(typeof Stade3D!=="undefined"&&["shoot","save","fk","fksave","shootout"].includes(kind)) Stade3D.load();
+  // déjà joué une fois en carrière : le choix « À JOUER » suffit, on entre directement dans le mini-jeu
+  // (sa consigne courte et son bouton « Simuler » restent affichés dessous)
+  const played = typeof loadMiniStats==="function"&&(loadMiniStats()[kind]?.n||0)>=1;
+  if(played&&opts?.eyebrow!=="Entraînement") return Promise.resolve(true);
   return new Promise(res=>{
     const el = document.createElement("div");
     el.className = "brief"; el.setAttribute("role","dialog"); el.setAttribute("aria-modal","true"); el.setAttribute("aria-label",title||b.title);
-    // déjà joué trois fois : la consigne se replie (on la rouvre d'un clic) et le compte à rebours est plus court
+    // à l'entraînement, déjà joué trois fois : la consigne se replie (on la rouvre d'un clic)
     const known = typeof loadMiniStats==="function"&&(loadMiniStats()[kind]?.n||0)>=3;
-    const howto = `${typeof miniDemo==="function"?miniDemo(kind):""}<ol class="brief-steps">${b.steps.map(s=>`<li>${esc(s)}</li>`).join("")}</ol>`;
+    const howto = `${typeof miniDemo==="function"?miniDemo(kind):""}<ol class="brief-steps">${b.steps.map(s=>`<li>${esc(touchTxt(s))}</li>`).join("")}</ol>`;
     el.innerHTML = `<div class="brief-card"><span class="brief-ic">${ic(b.icon)}</span><p class="brief-eyebrow">${esc(opts?.eyebrow||"Mini-jeu")}</p><h2>${esc(title||b.title)}</h2>${sub?`<p class="muted">${esc(sub)}</p>`:""}
       ${known?`<details class="brief-fold"><summary>Revoir la consigne</summary>${howto}</details>`:howto}
       <button class="btn primary brief-go" type="button">Je suis prêt</button><button class="btn ghost brief-sim" type="button">${esc(opts?.simLabel||"Laisser le jeu simuler")}</button>
-      <div class="brief-count" aria-live="assertive"></div></div>`;
+</div>`;
     document.body.appendChild(el);
     if(typeof miniDemoStart==="function") miniDemoStart(el);
     const done = v=>{ removeEventListener("keydown",key,true); el.remove(); res(v); };
-    const go = ()=>{
-      el.querySelector(".brief-go").setAttribute("disabled",""); el.querySelector(".brief-sim").setAttribute("disabled","");
-      if(matchMedia("(prefers-reduced-motion: reduce)").matches) return done(true);
-      const c = /** @type {HTMLElement} */ (el.querySelector(".brief-count")); el.classList.add("counting");
-      let n = 3; const tick = ()=>{ if(n===0) return done(true); c.textContent = String(n); c.classList.remove("pop"); void c.offsetWidth; c.classList.add("pop"); if(typeof sfx==="function") sfx("click"); n--; setTimeout(tick,known?420:650); };
-      tick();
-    };
-    const key = e=>{ if(el.classList.contains("counting")) return; if(e.key==="Enter"||e.code==="Space"){ e.preventDefault(); e.stopPropagation(); go(); } else if(e.key==="Escape"){ e.preventDefault(); e.stopPropagation(); done(false); } };
+    // pas de décompte : le mini-jeu a sa propre mise en place (« Lis la trajectoire… »)
+    const go = ()=>{ if(typeof sfx==="function") sfx("click"); done(true); };
+    const key = e=>{ if(e.key==="Enter"||e.code==="Space"){ e.preventDefault(); e.stopPropagation(); go(); } else if(e.key==="Escape"){ e.preventDefault(); e.stopPropagation(); done(false); } };
     addEventListener("keydown",key,true);
     el.querySelector(".brief-go").addEventListener("click",go);
     el.querySelector(".brief-sim").addEventListener("click",()=>done(false));
@@ -409,13 +408,14 @@ function showUne(u){
   el.className = "une-ov"; el.setAttribute("role","dialog"); el.setAttribute("aria-modal","true"); el.setAttribute("aria-label","La une du Quotidien du Ballon");
   el.innerHTML = `<div class="une"><div class="une-mast"><span>Le Quotidien du Ballon</span><span>${esc(u.date)}</span></div>
     <p class="une-k">${esc(u.k)}</p><h2>${u.h}</h2><div class="une-img" style="background-image:url('img/${u.img}.webp')"></div>
-    <p class="une-s">${u.s}</p><button class="btn primary une-go" type="button">Tourner la page</button></div>`;
+    <p class="une-s">${u.s}</p><button class="btn primary une-go" type="button">Tourner la page</button>${typeof exportMoment==="function"?`<button class="btn une-share" type="button">📤 Partager ce moment</button>`:""}</div>`;
   document.body.appendChild(el);
   if(typeof sfx==="function") sfx("click");
   const close = ()=>{ removeEventListener("keydown",key,true); el.remove(); };
   const key = e=>{ if(e.key==="Enter"||e.key==="Escape"||e.code==="Space"){ e.preventDefault(); e.stopPropagation(); close(); } };
   addEventListener("keydown",key,true);
   el.querySelector(".une-go").addEventListener("click",close);
+  el.querySelector(".une-share")?.addEventListener("click",e=>exportMoment(/** @type {HTMLElement} */ (e.currentTarget),u));
   /** @type {HTMLElement} */ (el.querySelector(".une-go")).focus({preventScroll:true});
 }
 
