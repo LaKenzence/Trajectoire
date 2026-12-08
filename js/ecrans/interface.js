@@ -49,7 +49,7 @@ function bestOpt(os){
 }
 const bestTag = (i,b)=>i===b?' · <span class="best-opt">meilleur pari</span>':"";
 function riskHtml(q){ const r = q>=.6?1:q>=.4?2:3; return `<span class="risk r${r}"><i aria-hidden="true"><b></b><b></b><b></b></i>${["Plutôt sûr","Risqué","Très risqué"][r-1]}</span>`; }
-function bar(label,v,col){return `<div class="bar">${label} <b style="color:var(--text)">${Math.round(v)}</b><div class="t"><div class="f" style="width:${clamp(v,0,100)}%;background:${col}"></div></div></div>`}
+function bar(label,v,col){return `<div class="bar" data-bar="${esc(label)}" data-v="${Math.round(v)}">${label} <b style="color:var(--text)">${Math.round(v)}</b><div class="t"><div class="f" style="width:${clamp(v,0,100)}%;background:${col}"></div></div></div>`}
 function hud(){
   if(!p) return "";
   return `<div class="hud"><div class="hud-row">
@@ -454,7 +454,9 @@ function choose(i){
     const pr = (typeof c.risk.p==="function"?c.risk.p():c.risk.p)*(p.hard?.85:1)+(has(EVENT_TALENT[e.id])?.15:0);
     const res = (ui.forced!=null?ui.forced:chance(pr))?c.risk.good:c.risk.bad; ui.forced = null;
     txt = res.txt; deltas = applyFx(res);
-  } else { txt = c.why; deltas = applyFx(c.fx); }
+    // pari réussi ou raté : le résultat s'affiche en or ou en rouge (voir sensations.js)
+    ui.toastMood = res===c.risk.good?"win":"lose";
+  } else { txt = c.why; deltas = applyFx(c.fx); ui.toastMood = null; }
   const nMoments = p.moments.length;
   markSeen(e,evText(e));
   p.used[e.id] = (p.used[e.id]||0)+1;
@@ -554,7 +556,7 @@ function shirt(c,num,size){
 const shirtNumber = ()=>p.flags?.numParent&&p.dynasty?.length?DEFAULT_NUM[p.dynasty.at(-1).pos]:p.flags?.numOwn?7+hashStr(p.name)%20:DEFAULT_NUM[p.pos];
 
 /* ============ Bandeau de résultat (moins de clics) ============ */
-function takeToast(){ const t = ui.toast; ui.toast = null; return t?`<div class="toast" role="status">${t}</div>`:""; }
+function takeToast(){ const t = ui.toast, m = ui.toastMood; ui.toast = null; ui.toastMood = null; return t?`<div class="toast${m?" toast-"+m:""}" role="status">${t}</div>`:""; }
 
 /* ============ Courbe de progression (carte joueur) ============ */
 function progressChart(){

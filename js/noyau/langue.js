@@ -228,6 +228,13 @@ function t(s, params){
   if(params) out = trRemplir(out, Array.isArray(params)||typeof params!=="object"?[].concat(params):params);
   return out;
 }
+// sur un écran tactile, « Espace ou clic » devient « touche l'écran » (le texte est d'abord traduit)
+function touchTxt(s){
+  const out = t(s);
+  if(typeof matchMedia!=="function"||!matchMedia("(pointer: coarse)").matches) return out;
+  return out.replace(/Espace ou clic/g,"touche l'écran").replace(/clique (là )?où/g,"touche $1où").replace(/clique \(ou Espace\)/g,"touche").replace(/trois clics \(ou Espace\)/gi,m=>m[0]==="T"?"Trois touches":"trois touches")
+    .replace(/Space or click/g,"tap the screen").replace(/\bclick (where|wherever)/g,"tap $1").replace(/click \(or Space\)/g,"tap").replace(/three clicks \(or Space\)/gi,m=>m[0]==="T"?"Three taps":"three taps");
+}
 function setLang(l){
   if(!LANGUES[l]) return;
   LANG = l; trCache = new Map();
