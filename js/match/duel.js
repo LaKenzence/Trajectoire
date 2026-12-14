@@ -70,9 +70,32 @@ const Duel = (() => {
     document.body.appendChild(el);
     D.el = el; D.cv = el.querySelector("canvas"); D.ctx = D.cv.getContext("2d");
     D.v3 = typeof Stade3D !== "undefined" && Stade3D.ok() ? Stade3D.attachDuel(el.querySelector(".pen-stage"), { ...o, number: o.number }, CAST[o.kind]) : null;
-    D.dpr = Math.min(2, window.devicePixelRatio || 1); D.cv.width = W * D.dpr; D.cv.height = H * D.dpr;
+    D.dpr = Math.min(2, window.devicePixelRatio || 1); D.vw = W; D.vh = H; D.cv.width = W * D.dpr; D.cv.height = H * D.dpr;
+    // en 3D, le geste se joue en plein écran : la scène prend toute la place, à la forme de l'écran (portrait compris),
+    // et la caméra cadre elle-même l'action. L'ouverture est filmée comme au cinéma : bandes noires et titre qui claque.
+    if (D.v3) {
+      el.classList.add("immersive", "cine");
+      const intro = document.createElement("div"); intro.className = "duel-intro"; intro.setAttribute("aria-hidden", "true");
+      intro.innerHTML = `<b></b><span></span>`;
+      intro.querySelector("b").textContent = o.title; intro.querySelector("span").textContent = o.sub || "";
+      el.querySelector(".pen-stage").appendChild(intro);
+      D.fit = () => {
+        if (!D) return;
+        const r = el.querySelector(".pen-stage").getBoundingClientRect();
+        if (!r.width || !r.height) return;
+        const vh = Math.round(cl(W * r.height / r.width, 300, 1500));
+        if (vh === D.vh && D.cv.width === W * D.dpr) return;
+        D.vh = vh; D.cv.width = W * D.dpr; D.cv.height = vh * D.dpr; D.cv.style.aspectRatio = W + "/" + vh;
+        D.v3.size(W, vh);
+      };
+      // la hauteur (en unités de la scène) prise en haut par le titre et la consigne posés sur l'image
+      D.topPad = () => { const r = el.querySelector(".pen-stage").getBoundingClientRect(), b = el.querySelector(".pen-hint").getBoundingClientRect(); return r.width ? Math.max(0, (b.bottom - r.top + 6) * W / r.width) : 0; };
+      D.fit(); addEventListener("resize", D.fit);
+      // la mise en page peut finir après la première image (polices, barre d'adresse du téléphone) : on recadre alors
+      if (typeof ResizeObserver === "function") { D.ro = new ResizeObserver(() => D.fit && D.fit()); D.ro.observe(el.querySelector(".pen-stage")); }
+    }
     // au doigt : glisser vers le haut ou le bas fait le crochet ; un simple appui joue selon la moitié touchée (ou tacle, sort, passe)
-    D.cv.addEventListener("pointerdown", e => { D.down = { y: e.clientY, half: (e.clientY - D.cv.getBoundingClientRect().top) / D.cv.getBoundingClientRect().height * H < H / 2 ? "up" : "down" }; });
+    D.cv.addEventListener("pointerdown", e => { D.down = { y: e.clientY, half: (e.clientY - D.cv.getBoundingClientRect().top) / D.cv.getBoundingClientRect().height < 0.5 ? "up" : "down" }; });
     D.cv.addEventListener("pointerup", e => {
       if (!D || !D.down) return;
       const dy = e.clientY - D.down.y, half = D.down.half; D.down = null;
@@ -92,11 +115,12 @@ const Duel = (() => {
     hint({ dribble: "Balle au pied… prépare ton dribble !", tacle: "Il arrive sur toi…", aerien: "Le centre arrive…", passe: "Lève la tête, cherche l'ouverture…", tete: "Le tireur de corner lève le bras…", tete_def: "Le centre arrive…", transversale: "Repère ton ailier, de l'autre côté…", frappe: "Personne ne sort ? Arme ta frappe…" }[o.kind]);
   }
   function hint(t) { if (D) D.el.querySelector(".pen-hint").textContent = t; }
-  function close() { if (!D) return; cancelAnimationFrame(D.raf); removeEventListener("keydown", D.onKey, true); if (D.v3) D.v3.detach(); D.el.remove(); D = null; }
+  function close() { if (!D) return; cancelAnimationFrame(D.raf); removeEventListener("keydown", D.onKey, true); if (D.fit) removeEventListener("resize", D.fit); if (D.ro) D.ro.disconnect(); if (D.v3) D.v3.detach(); D.el.remove(); D = null; }
 
   function end(success, text) {
     if (D.state === "end") return;
     D.state = "end"; D.result = success; D.endAt = D.now;
+    if (D.v3 && !D.skipped && !reduceMotion) D.el.classList.add("cine", success ? "cine-win" : "cine-lose");
     D.flash = { text, color: success ? "#f5c542" : "#ff6b6b", start: D.now, dom: !D.skipped };
     if (!D.skipped) miniImpact(D.el, success, text);
     // geste réussi : paillettes autour de toi et légère secousse ; le téléphone vibre dans les deux cas
@@ -180,7 +204,7 @@ const Duel = (() => {
   // ---------- boucle ----------
   function update() {
     const k = D.opts.kind, t = D.now - D.t0;
-    if (D.state === "intro" && t > 950) { D.state = "play"; D.t0 = D.now; hint({ dribble: "Attends le bon moment…", tacle: "Attends-le…", aerien: "Lis la trajectoire…", passe: "Cherche la ligne verte !", tete: "Suis le ballon jusqu'au cercle…", tete_def: "Suis le ballon jusqu'au cercle…", transversale: "Frappe dans la zone verte !", frappe: "Vise un poteau !" }[k]); return; }
+    if (D.state === "intro" && t > (D.v3 ? (D.introGo ? 1250 : 1e9) : 950)) { D.state = "play"; D.t0 = D.now; D.el.classList.remove("cine"); hint({ dribble: "Attends le bon moment…", tacle: "Attends-le…", aerien: "Lis la trajectoire…", passe: "Cherche la ligne verte !", tete: "Suis le ballon jusqu'au cercle…", tete_def: "Suis le ballon jusqu'au cercle…", transversale: "Frappe dans la zone verte !", frappe: "Vise un poteau !" }[k]); return; }
     if (D.state !== "play") return;
     if (D.flash && D.now - D.flash.start > 800) D.flash = null; // l'avertissement « trop tôt » s'efface
     const dt = Math.min(50, D.now - (D.prev || D.now)); // vitesse indépendante de la fréquence de l'écran
@@ -468,7 +492,9 @@ const Duel = (() => {
       // une frappe de loin : la caméra suit d'abord le ballon jusqu'au but, puis revient sur toi
       if (k === "frappe" && A.gk && e < .8) star = A.gk;
     }
-    D.v3.drawDuel({ now: D.now, actors: A, ball: ballP, focus: star ? { x: star.x, k: cl(e / .8, 0, 1) } : null, camX, dist: { passe: 19, aerien: 13.5, tete: 13.5, tete_def: 13.5, transversale: 26, frappe: 31 }[k] || 12.5, shake: D.shake || 0, intro: D.state === "intro" });
+    // les joueurs que la caméra doit garder à l'image (elle recule ou se rapproche d'elle-même)
+    const keep = { dribble: () => [D.me.x - 50, (D.defs[D.stage] || D.defs[D.defs.length - 1]).x + 40], tacle: () => [D.me.x - 50, A.att.x + 40], aerien: () => [D.me.x - 40, D.att.x + 40, ballP ? ballP.x : D.att.x], passe: () => [D.me.x - 30, PASS_MATE + 40], tete: () => [A.me.x - 30, D.gk.x], tete_def: () => [A.me.x - 40, D.att.x + 40, ballP ? ballP.x : D.att.x], frappe: () => [D.me.x, SHOT_GOAL], transversale: () => [D.me.x, D.mate.x] }[k];
+    D.v3.drawDuel({ now: D.now, actors: A, ball: ballP, frame: keep ? keep() : null, sideWide: k === "frappe" || k === "transversale", target: k === "transversale" ? { x: A.mate.x, y: A.mate.y } : null, me: keep ? A.me.x : null, rev: k === "aerien" || k === "tete_def", meY: A.me ? A.me.y : 210, focus: star ? { x: star.x, y: star.y, k: cl(e / .8, 0, 1) } : null, camX, dist: { passe: 19, aerien: 13.5, tete: 13.5, tete_def: 13.5, transversale: 26, frappe: 31 }[k] || 12.5, shake: D.shake || 0, intro: D.state === "intro" });
     D.shake = Math.max(0, (D.shake || 0) - 0.03);
     overlay3d();
   }
@@ -517,13 +543,16 @@ const Duel = (() => {
       for (const q of D.parts) { q.x += q.vx * dt; q.y += q.vy * dt; const s = P(q.x, q.y, 1.2); c.globalAlpha = 1 - q.age / q.life; c.fillStyle = q.c; c.fillRect(s.x - 2, s.y - 2, 4, 4); }
       c.globalAlpha = 1;
     }
+    // l'interface du geste : les jauges en bas de l'image, le but à viser sous le titre (la scène peut être plus haute que 420)
+    c.save(); c.translate(0, D.vh - H - (D.vh > H ? 14 : 0));
     if (k === "passe" && D.state === "play") { c.fillStyle = "rgba(8,13,24,.7)"; c.fillRect(300, 390, 200, 14); c.fillStyle = "#ff6b6b"; c.fillRect(300, 390, 200 * cl(1 - t / D.limit, 0, 1), 14); }
     if (k === "transversale" && D.state === "play") drawGauge(c);
-    if (k === "frappe" && D.state === "play") drawGoalAim(c);
     if ((k === "transversale" || k === "frappe") && D.state === "play") timer(c);
+    c.restore();
+    if (k === "frappe" && D.state === "play") { c.save(); c.translate(0, D.topPad ? Math.max(0, D.topPad() - 8) : 0); drawGoalAim(c); c.restore(); }
     if (D.flash && !D.flash.dom) {
       const age = (D.now - D.flash.start) / 1000, sc = reduceMotion ? 1 : 1 + Math.max(0, 0.3 - age);
-      c.save(); c.globalAlpha = cl(1.6 - age, 0, 1); c.translate(400, 90); c.scale(sc, sc);
+      c.save(); c.globalAlpha = cl(1.6 - age, 0, 1); c.translate(400, Math.max(90, D.vh * .32)); c.scale(sc, sc);
       c.font = '800 64px "Barlow Condensed", Impact, sans-serif'; c.textAlign = "center"; c.textBaseline = "middle";
       c.lineWidth = 8; c.strokeStyle = "rgba(8,13,24,.85)"; c.strokeText(D.flash.text, 0, 0); c.fillStyle = D.flash.color; c.fillText(D.flash.text, 0, 0);
       c.restore();
@@ -535,7 +564,10 @@ const Duel = (() => {
     const real = Math.min(50, ts - (D.lastTs || ts)); D.lastTs = ts;
     const slow = !reduceMotion && D.state === "end" && D.result && !D.skipped && D.now - D.endAt < 550 ? 0.33 : 1;
     D.prev = D.now; D.now += real * slow;
-    update(); if (!D) return; render(); D.raf = requestAnimationFrame(frame);
+    update(); if (!D) return; render();
+    // le titre d'ouverture ne part qu'une fois la première image 3D affichée (sinon il passerait pendant le chargement)
+    if (D.v3 && !D.introGo && (D.frames = (D.frames || 0) + 1) > 2) { D.introGo = true; D.t0 = D.now; D.el.querySelector(".duel-intro")?.classList.add("go"); }
+    D.raf = requestAnimationFrame(frame);
   }
 
   // debug : l’état du geste en cours (pour les essais dans la console)

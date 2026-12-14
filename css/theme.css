@@ -766,3 +766,115 @@ body{overflow-x:hidden}
   *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
   .confetti{display:none}
 }
+
+/* ============ mini-jeux en plein écran (duels en 3D) ============
+   La scène prend tout l'écran, à sa forme (portrait compris) ; le titre et la consigne sont posés sur l'image,
+   l'aide et « Simuler » restent en bas. Ouverture et fin filmées comme au cinéma : bandes noires et titre qui claque. */
+.penmode.immersive{padding:0;overflow:hidden;background:#04060d}
+.penmode.immersive .pen-wrap{width:100%;max-width:none;min-width:0;height:100%;margin:0;gap:0;position:relative}
+.penmode.immersive .pen-stage{flex:1 1 auto;min-height:0;aspect-ratio:auto!important;position:relative;border:0;border-radius:0;background:#04060d}
+.penmode.immersive .pen-stage canvas,.penmode.immersive .pen-stage.has-3d canvas:not(.pen-3d),.penmode.immersive .pen-stage .pen-3d{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;aspect-ratio:auto!important;transform:none!important}
+.penmode.immersive .pen-top{position:absolute;z-index:6;top:0;left:0;right:0;padding:max(14px,env(safe-area-inset-top,0px)) 18px 26px;background:linear-gradient(180deg,rgba(3,4,14,.86),rgba(3,4,14,.5) 60%,transparent);pointer-events:none}
+.penmode.immersive .pen-eyebrow{font-size:clamp(1.5rem,6vw,2.4rem);font-style:italic;color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.5),0 0 24px rgba(109,77,255,.6)}
+.penmode.immersive .pen-sub{color:#d9dcff;text-shadow:0 1px 2px rgba(0,0,0,.8)}
+.penmode.immersive .pen-hint{position:absolute;z-index:6;left:0;right:0;top:calc(max(14px,env(safe-area-inset-top,0px)) + clamp(3.6rem,14vw,4.6rem));padding:0 16px;pointer-events:none;color:#ffd84a;text-shadow:0 2px 0 #140c2c,0 0 18px rgba(0,0,0,.9);font-size:clamp(1.1rem,4.6vw,1.6rem);transition:opacity .25s}
+.penmode.immersive .pen-foot{position:relative;z-index:6;padding:10px 16px max(12px,env(safe-area-inset-bottom,0px));background:#04060d;border-top:1px solid rgba(255,255,255,.06)}
+.penmode.immersive .pen-skip{background:rgba(255,255,255,.06)}
+.penmode.immersive .pen-stage.has-3d::after{background:radial-gradient(ellipse at 50% 50%,transparent 55%,rgba(0,0,10,.5) 100%)}
+/* bandes de cinéma */
+.penmode.immersive .pen-stage::before{content:"";position:absolute;inset:0;z-index:4;pointer-events:none;
+  background:linear-gradient(#000,#000) top/100% 0 no-repeat,linear-gradient(#000,#000) bottom/100% 0 no-repeat;transition:background-size .45s cubic-bezier(.2,.8,.2,1)}
+.penmode.immersive.cine .pen-stage::before{background-size:100% 11%,100% 11%}
+.penmode.immersive.cine .pen-hint{opacity:0}
+.penmode.immersive.cine-win .pen-stage::before{background-size:100% 9%,100% 9%}
+/* le titre du geste, qui claque à l'ouverture */
+.duel-intro{position:absolute;inset:0;z-index:5;display:grid;place-content:center;justify-items:center;gap:6px;pointer-events:none;text-align:center;opacity:0}
+.penmode.immersive.cine:not(.cine-win):not(.cine-lose) .duel-intro.go{animation:duelIntro 1.25s cubic-bezier(.2,.8,.2,1) both}
+.duel-intro b{font:900 italic clamp(3rem,16vw,6.5rem)/.9 var(--display);text-transform:uppercase;letter-spacing:-.01em;color:#fff;
+  -webkit-text-stroke:2px #140c2c;text-shadow:0 6px 0 #140c2c,0 0 50px rgba(109,77,255,.95),0 0 120px rgba(109,77,255,.6)}
+.duel-intro span{font:800 clamp(.9rem,3.6vw,1.15rem) var(--display);letter-spacing:.22em;text-transform:uppercase;color:#ffd84a;text-shadow:0 2px 0 #140c2c}
+.duel-intro::before{content:"";position:absolute;left:-10%;right:-10%;top:50%;height:clamp(90px,30vw,180px);transform:translateY(-50%) skewY(-4deg);
+  background:linear-gradient(90deg,transparent,rgba(109,77,255,.55) 20%,rgba(109,77,255,.55) 80%,transparent);z-index:-1}
+@keyframes duelIntro{0%{opacity:0;transform:scale(1.9) skewX(-8deg);filter:blur(6px)}14%{opacity:1;transform:scale(1) skewX(-8deg);filter:none}
+  22%{transform:scale(1.04) skewX(-8deg)}30%{transform:scale(1) skewX(-8deg)}78%{opacity:1;transform:scale(1.02) skewX(-8deg)}100%{opacity:0;transform:scale(1.12) translateX(14%) skewX(-8deg);filter:blur(3px)}}
+@media (prefers-reduced-motion:reduce){.penmode.immersive.cine:not(.cine-win):not(.cine-lose) .duel-intro.go{animation:none;opacity:0}}
+
+/* ============ écrans racontés : chaque bloc arrive l'un après l'autre (storyReveal) ============ */
+.fade.reveal>.rv{animation:storyIn .55s cubic-bezier(.2,.8,.2,1) both;animation-delay:var(--rv,0s)}
+.fade.reveal>.rv:is(h1,h2,.cf-title){animation-name:titleIn;animation-duration:.6s}
+.fade.reveal.revealed>.rv,.fade.reveal.revealed>.rv .btn{animation:none}
+@keyframes storyIn{from{opacity:0;transform:translateY(14px);filter:blur(3px)}to{opacity:1;transform:none;filter:none}}
+@keyframes titleIn{0%{opacity:0;transform:translateX(-18px) skewX(-6deg);letter-spacing:.08em}60%{opacity:1}100%{opacity:1;transform:none;letter-spacing:normal}}
+/* les photos de scène respirent : un lent travelling avant, comme au cinéma */
+.cf-img{position:relative;overflow:hidden;isolation:isolate}
+@media (prefers-reduced-motion:no-preference){
+  .cf-img{animation:kenBurns 18s ease-out both}
+}
+@keyframes kenBurns{from{background-size:112% auto;background-position:50% 40%}to{background-size:126% auto;background-position:50% 60%}}
+/* une réplique arrive comme un message : la bulle se pose */
+.fade.reveal>.rv.cf-say>div{animation:bubbleIn .5s cubic-bezier(.2,1.3,.4,1) both;animation-delay:calc(var(--rv,0s) + .08s);transform-origin:0 50%}
+.fade.reveal.revealed>.rv.cf-say>div{animation:none}
+@keyframes bubbleIn{from{opacity:0;transform:scale(.85)}to{opacity:1;transform:none}}
+
+/* ============ penalty, tirs au but et coup franc en plein écran ============
+   Le dessin garde ses 800 × 560 : il remplit la hauteur libre, centré, rogné sur les côtés au besoin (le but reste
+   entier : en portrait, jamais plus de 1,85 fois la largeur de l'écran). Les boutons de tir restent sous la scène. */
+.penmode.pen-set.immersive .pen-stage{display:flex;align-items:center;justify-content:center;background:radial-gradient(ellipse at 50% 40%,#101a3a,#04060d 70%)}
+.penmode.pen-set.immersive .pen-stage canvas,.penmode.pen-set.immersive .pen-stage.has-3d canvas:not(.pen-3d),.penmode.pen-set.immersive .pen-stage .pen-3d{
+  inset:auto!important;top:50%!important;left:50%!important;height:min(100%,130vw)!important;width:auto!important;aspect-ratio:800/560!important;transform:translate(-50%,-50%)!important}
+.penmode.pen-set.immersive .pen-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.penmode.pen-set.immersive .pen-board{pointer-events:none;background:rgba(3,4,14,.6);padding:6px 10px;border-radius:10px}
+.penmode.pen-set.immersive .pen-hint{position:relative;top:auto;padding:8px 16px 2px;background:#04060d}
+.penmode.pen-set.immersive .pen-styles{padding:6px 12px 0;background:#04060d}
+.penmode.pen-set.immersive .pen-styles button{padding:8px 10px}
+@media (max-width:480px){.penmode.pen-set.immersive .pen-styles.pen-shot{grid-template-columns:repeat(3,1fr)}.penmode.pen-set.immersive .pen-styles small{display:none}}
+
+/* ============ match en direct : dynamique et buts qui claquent ============ */
+.momentum{display:flex;align-items:center;gap:10px;margin:8px 4px 2px;font:700 .68rem var(--display);letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.mom-bar{flex:1;height:6px;border-radius:6px;background:linear-gradient(90deg,transparent,rgba(255,90,110,.55));overflow:hidden;position:relative}
+.mom-bar i{display:block;height:100%;border-radius:6px;background:linear-gradient(90deg,var(--primary),var(--primary2));box-shadow:0 0 12px rgba(154,123,255,.8);transition:width 1.2s cubic-bezier(.2,.8,.2,1)}
+.goal-burst{position:fixed;inset:0;z-index:60;pointer-events:none;display:grid;place-content:center;justify-items:center;gap:8px;text-align:center;padding:20px}
+.goal-burst .gb-flash{position:absolute;inset:0;background:radial-gradient(circle at 50% 45%,rgba(255,236,170,.75),rgba(255,200,60,.25) 40%,transparent 70%);animation:miniFlash .9s ease-out forwards}
+.goal-burst.them .gb-flash{background:radial-gradient(circle at 50% 50%,transparent 30%,rgba(255,30,60,.45))}
+.goal-burst b{position:relative;font:900 italic clamp(4rem,22vw,9rem)/.9 var(--display);color:#ffd84a;-webkit-text-stroke:3px #140c2c;text-shadow:0 8px 0 #140c2c,0 0 60px rgba(255,200,60,.9);animation:goalSlam 1.9s cubic-bezier(.2,.8,.2,1) both}
+.goal-burst.them b{font-size:clamp(2.2rem,11vw,4.5rem);color:#ff5d6c;text-shadow:0 6px 0 #140c2c,0 0 40px rgba(255,60,80,.6);animation-duration:1.3s}
+.goal-burst span{position:relative;max-width:min(520px,90vw);font:800 clamp(.95rem,4vw,1.3rem) var(--display);letter-spacing:.04em;text-transform:uppercase;color:#fff;text-shadow:0 2px 6px rgba(0,0,0,.9);animation:goalSub 1.9s ease both}
+@keyframes goalSlam{0%{opacity:0;transform:scale(3) rotate(-8deg)}12%{opacity:1;transform:scale(.94) rotate(-5deg)}20%{transform:scale(1.06) rotate(-5deg)}28%{transform:scale(1) rotate(-5deg)}80%{opacity:1;transform:scale(1.04) rotate(-5deg)}100%{opacity:0;transform:scale(1.4) rotate(-5deg)}}
+@keyframes goalSub{0%,15%{opacity:0;transform:translateY(12px)}30%,80%{opacity:1;transform:none}100%{opacity:0}}
+
+/* ============ petites vies : photos d'événement qui respirent, choix qui s'enfoncent, effets qui sautent ============ */
+@media (prefers-reduced-motion:no-preference){
+  .scene-photo{animation:photoDrift 16s ease-out both;transform-origin:50% 60%}
+  .delta span{animation:chipPop .5s cubic-bezier(.2,1.5,.4,1) both}
+  .delta span:nth-child(2){animation-delay:.08s}.delta span:nth-child(3){animation-delay:.16s}.delta span:nth-child(4){animation-delay:.24s}.delta span:nth-child(n+5){animation-delay:.32s}
+  .delta span.up{box-shadow:0 0 0 0 rgba(62,224,143,.6);animation:chipPop .5s cubic-bezier(.2,1.5,.4,1) both,chipGlowUp 1.2s ease-out .3s}
+  .delta span.down{animation:chipPop .5s cubic-bezier(.2,1.5,.4,1) both,chipShake .4s ease .35s}
+}
+@keyframes photoDrift{from{transform:scale(1.14) translateY(-3%)}to{transform:scale(1.02) translateY(0)}}
+@keyframes chipPop{from{opacity:0;transform:scale(.4)}to{opacity:1;transform:none}}
+@keyframes chipGlowUp{0%{box-shadow:0 0 0 0 rgba(62,224,143,.7)}100%{box-shadow:0 0 0 10px rgba(62,224,143,0)}}
+@keyframes chipShake{0%,100%{transform:none}30%{transform:translateX(-3px)}60%{transform:translateX(3px)}}
+.btn{transition:transform .12s ease,box-shadow .2s ease,background .2s ease}
+.btn:active{transform:scale(.97) translateY(1px)}
+.btn:not(.primary):not(.ghost):hover .cic{transform:rotate(-6deg) scale(1.08)}
+.cic{transition:transform .2s cubic-bezier(.2,1.5,.4,1)}
+/* l'accueil vit : un balayage de projecteur passe sur la photo, des poussières de lumière montent dans le stade */
+.hero{position:relative;overflow:hidden;isolation:isolate}
+@media (prefers-reduced-motion:no-preference){
+  .hero::before{content:"";position:absolute;inset:-20% -60%;z-index:0;pointer-events:none;
+    background:linear-gradient(105deg,transparent 42%,rgba(255,240,200,.16) 48%,rgba(255,240,200,.04) 52%,transparent 58%);animation:heroSweep 7s ease-in-out infinite}
+  .hero::after{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;opacity:.7;
+    background-image:radial-gradient(1.5px 1.5px at 12% 80%,#fff8,transparent),radial-gradient(1px 1px at 30% 65%,#fff9,transparent),radial-gradient(2px 2px at 52% 88%,#ffe6a8aa,transparent),radial-gradient(1px 1px at 70% 72%,#fff8,transparent),radial-gradient(1.5px 1.5px at 86% 60%,#fff7,transparent),radial-gradient(1px 1px at 44% 70%,#fff6,transparent);
+    background-size:100% 100%;animation:heroDust 9s linear infinite}
+  .hero>.hero-top,.hero>.hero-cta{position:relative;z-index:1}
+}
+@keyframes heroSweep{0%,20%{transform:translateX(-40%)}60%,100%{transform:translateX(40%)}}
+@keyframes heroDust{from{transform:translateY(0);opacity:0}15%{opacity:.8}to{transform:translateY(-40%);opacity:0}}
+/* la reprise : la saison s'annonce en grand */
+.season-head{position:relative;margin:4px 0 12px;padding:14px 18px;border-radius:var(--radius);overflow:hidden;
+  background:linear-gradient(120deg,rgba(109,77,255,.35),rgba(109,77,255,.05) 60%),url(../img/tribunes.webp) center 40%/cover no-repeat,var(--panel);box-shadow:var(--lift)}
+.season-head::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(8,10,34,.85),rgba(8,10,34,.35));z-index:0}
+.season-head>*{position:relative;z-index:1;display:block}
+.season-head span{font:800 .72rem var(--display);letter-spacing:.24em;text-transform:uppercase;color:var(--gold)}
+.season-head b{font:900 italic clamp(2.2rem,11vw,3.2rem)/1 var(--display);color:#fff;text-shadow:0 0 30px rgba(109,77,255,.7)}
+.season-head em{font-style:normal;color:#d9dcff;font-size:.9rem;margin-top:4px}

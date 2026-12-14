@@ -413,6 +413,7 @@ function centreRender(html,label){
   $("#app").innerHTML = `<div class="cf${rain?" cf-rain":""}"><div class="cf-top"><button class="linkbtn" onclick="home()">← Accueil</button><span>${label||"Le centre de formation"}</span></div><div class="fade" tabindex="-1">${typeof takeToast==="function"?takeToast():""}${html}</div></div>`;
   window.scrollTo(0,0);
   /** @type {HTMLElement} */ (document.querySelector("#app .fade"))?.focus?.({preventScroll:true});
+  if(typeof storyReveal==="function") storyReveal();
 }
 const cfBtns = (chs,fn)=>chs.map((x,i)=>`<button class="btn${x.primary?" primary":""}" onclick="${fn}(${i})">${x.primary?T(x.t):`${choiceLead(T(x.t),i)}<span class="cf-bt">${T(x.t)}${x.kind?' <span class="chip">À jouer</span>':""}</span>`}${x.sub?`<small>${x.sub}</small>`:""}</button>`).join("");
 const cfRes = c=>c.res?`<div class="cf-res">${T(c.res)}</div>`:"";
@@ -761,7 +762,7 @@ const CF_EVENTS = [
     txt:()=>"Au bord du terrain d'entraînement, un ado attend, un vieux ballon dégonflé sous le bras. Ton gribouillis est encore lisible. « Pour Nino, futur pro. Tu te souviens ? J'ai quinze ans. Je suis au centre. »",
     ch:[{t:"Le prendre sous ton aile",fx:{protege:1,moral:()=>{ if(p.protege){ p.protege.name = "Nino "+pick(LAST); p.protege.age = 15; } return 6; }},why:"Il ne te lâche plus d'une semelle. Tu reconnais quelqu'un, à seize ans, sous la pluie."},
         {t:"Lui signer un nouveau ballon",fx:{moral:3,rep:1},why:"« Pour Nino, toujours futur pro. » Il rit."}]},
-  {id:"cfVasseur",scene:"echo",weight:4,cond:()=>cfOnce("cfVasseur")&&p.age>=26,
+  {id:"cfVasseur",scene:"echo",weight:4,cond:()=>cfOnce("cfVasseur")&&p.age>=26&&!(p.used||{}).cfCarnet,
     txt:()=>`Après un match, un homme en imperméable t'attend près du car. Rémi Vasseur, plus vieux, le même carnet sous le bras. ${cfPro(p.cf)?"« Je passais. Je voulais te voir jouer en vrai, une fois. »":"« Je me suis trompé sur toi. Ça m'arrive rarement. Je voulais te le dire en face. »"}${({venu:" « Le gamin du banc de touche, sous la pluie. Il a signé pro la semaine dernière. Il a demandé ton numéro. »",video:" « Le gamin de ta vidéo a tenu bon. Il la regarde encore avant les matchs. »",non:" « Le gamin de l'autre fois a arrêté. Ce n'est pas ta faute. » Sa voix dit le contraire."})[cfM().vasseurAide]||""}`,
     ch:[{t:"Lui demander ce qu'il avait écrit, le jour de l'essai",fx:{moral:5},why:"Il ouvre le carnet à la première page et te le tend. Tu lis. Tu ne dis rien pendant un long moment."},
         {t:"L'inviter à dîner",fx:{moral:6,form:-1},why:"Il parle de tout le monde : de Sacha, de tes années au centre, des gamins d'aujourd'hui. Jamais de lui."},
@@ -814,6 +815,85 @@ CF_EVENTS.push(
       {t:"« Je ne peux pas, désolé. »",fx:{form:2,moral:-3,trust:()=>{ p.cf.mem.vasseurAide = "non"; return 0; }},why:"« Je comprends. » Il raccroche. Tu sais qu'il ne rappellera pas."}
     ]}
 );
+/* ---- Le fil, plus tard : les gens du centre reviennent au milieu et à la fin de la carrière ----
+   Le centre ne s'arrête pas à 18 ans. Quatre scènes écrites, à des moments fixes de la carrière (ou selon l'âge),
+   qui se souviennent de ce que tu as fait à 16 ans et dans les premières saisons : Nino qui devient pro, le carnet de
+   Vasseur, l'adieu de Sacha, et {par} le jour où tout s'arrête. */
+const cfSeasonsPro = ()=>p.seasons.length-(p.cf?.s0??0);
+const cfNinoTxt = ()=>{
+  const m = cfM(), mine = (p.used||{}).cfNino;
+  if(mine) return `Ton protégé a vingt ans. Ce soir, il joue son premier match chez les pros. Contre ${esc(p.club.name)}. Contre toi. Dans le couloir, il ne sait pas s'il doit te serrer la main ou te sauter dans les bras.`+cfSay("nino","« Tu m'as appris à ne jamais regarder le banc. Ce soir, je vais regarder que toi. Désolé d'avance. »");
+  if(m.nino==="oubli") return `Sur la feuille de match de l'adversaire, un nom qui ne te dit rien : Nino. Vingt ans, premier match chez les pros. À l'échauffement, il ne te quitte pas des yeux. Puis tu le vois : un vieux ballon dégonflé, posé au pied de son banc, comme un porte-bonheur. Le tiroir. La lettre. Ça te revient d'un coup.`;
+  return `Un message d'un numéro inconnu : « C'est Nino. Celui du ballon dégonflé. Je signe pro demain. Mon premier contrat. Je voulais que tu sois le premier à le savoir. » En pièce jointe, une photo floue : un gamin de neuf ans sous la pluie, un gribouillis sur un ballon. Ton gribouillis.`;
+};
+CF_EVENTS.push(
+  {id:"cfNinoPro",scene:"vestiaire",weight:4,arc:[8,1],cond:()=>cfOnce("cfNinoPro")&&!!cfM().nino&&cfSeasonsPro()>=8&&!p.retired,
+    txt:()=>cfNinoTxt(),
+    ch:[
+      {get t(){ return (p.used||{}).cfNino?"Le prendre dans tes bras, devant tout le stade":cfM().nino==="oubli"?"Aller le voir avant le coup d'envoi":"L'appeler, tout de suite"; },
+        fx:{moral:6,rep:1,moment:()=>"Nino, le gamin du ballon dégonflé, devient pro"},
+        get why(){ return (p.used||{}).cfNino?"Les photographes ne comprennent pas pourquoi deux adversaires se tiennent par la nuque avant un match. Vous, si.":cfM().nino==="oubli"?"« Je t'ai écrit, une fois. Tu n'as jamais répondu. » Un temps. « C'est pas grave. Je suis là quand même. » Il retourne s'échauffer. Tu ne sais pas quoi faire de tes mains.":"Il décroche à la première sonnerie. Vous ne dites presque rien. Au bout d'un moment, tu l'entends pleurer, et tu fais semblant de ne pas entendre."; }},
+      {get t(){ return cfM().nino==="oubli"?"Faire comme si tu ne l'avais pas reconnu":"Lui envoyer tes premiers crampons de pro"; },
+        fx:{get moral(){ return cfM().nino==="oubli"?-4:4; },form:2},
+        get why(){ return cfM().nino==="oubli"?"Il marque à la 70e minute. Il ne célèbre pas. Il te regarde, simplement, et retourne au rond central.":"Usés jusqu'à la corde, comme ceux de Sacha à seize ans. Il te répond par une photo : il les a accrochés au-dessus de son lit, à côté du ballon dégonflé."; }}
+    ]},
+  {id:"cfFerriCafe",scene:"vestiaire",weight:4,arc:[5,1],cond:()=>cfOnce("cfFerriCafe")&&!!cfM().ferri&&cfSeasonsPro()>=5&&!p.retired,
+    txt:()=>{
+      const f = cfM().ferri;
+      return "Dario Ferri, l'ancien capitaine du Racing, a ouvert un café en face du vieux stade. Des écharpes au plafond, des photos jaunies au mur. Sur l'une d'elles, au fond, un gamin de seize ans en survêtement porte un plateau. C'est toi."
+        +cfSay("ferri",f==="cafe"?"« Assieds-toi. Aujourd'hui, c'est moi qui sers le café. Ça fait des années que j'attends ça. »"
+          :f==="non"?"« Tiens, celui qui ne servait pas le café ! Tu sais que j'ai raconté cette histoire à tous les gamins du centre ? Assieds-toi, va. »"
+          :"« On se connaît, non ? Attends… Le petit qui faisait semblant de ne pas entendre. Tu entends mieux, maintenant ? »");
+    },
+    ch:[
+      {t:"T'asseoir et l'écouter raconter",fx:{moral:5},
+        why:"Il raconte ses finales, ses blessures, le jour où il a failli tout arrêter. Il ne parle jamais de ses buts. Quand tu repars, il fait nuit, et tu n'as pas regardé ton téléphone une seule fois."},
+      {t:"Lui demander comment on porte un brassard",fx:{rep:2,form:1},
+        why:"Il réfléchit longtemps. « Tu le portes pour celui qui joue le plus mal ce jour-là. Jamais pour toi. » Il essuie une tasse déjà sèche. « Le reste, c'est du tissu. »"},
+      {t:"Prendre un café à emporter, tu es pressé",fx:{form:1,moral:-1},
+        why:"Il te le sert sans un mot. Sur le gobelet, au feutre, il a écrit : « Bon. » Tu ne sais pas si c'est un compliment."}
+    ]},
+  {id:"cfCarnet",scene:"echo",weight:4,arc:[11,0],img:()=>"img/gare-pluie.webp",cond:()=>cfOnce("cfCarnet")&&cfSeasonsPro()>=11&&p.age>=28&&!p.retired,
+    txt:()=>T("Un matin d'hiver, un appel de {par}. Une voix que tu ne lui connais pas.")+cfSay("par","« Rémi Vasseur est mort cette nuit. Le club a appelé ici, ils n'avaient que notre numéro. Celui de ta fiche d'inscription, à seize ans. »")
+      +`L'enterrement a lieu sous la pluie, évidemment. Au fond du cimetière, une trentaine d'anciens du centre, des pros, des pas-pros, des gamins qui ont tout arrêté. ${cfM().vasseurAide==="venu"?"Le garçon que tu étais allé voir sur le banc de touche est là, en survêtement du Racing. Il a dix-neuf ans. Il te salue d'un signe de tête.":cfM().vasseurAide==="non"?"Quelqu'un te glisse à l'oreille que Vasseur avait gardé ton numéro dans son portefeuille. Il ne l'a jamais rappelé.":"Personne ne parle. Tout le monde a l'air d'attendre qu'il dise « Bien. Et moins bien. »"} À la sortie, sa fille te tend un vieux carnet à la couverture gondolée.`
+      +cfSay("par","« Il avait écrit ton nom dessus. Juste ton nom. Elle a dit qu'il en avait un pour chacun. »"),
+    ch:[
+      {t:"L'ouvrir à la première page, là, sous la pluie",fx:{moral:7,moment:()=>"Lit enfin ce que Vasseur avait écrit le jour de l'essai"},
+        get why(){ return `Ton nom, la date, « pluie ». Et en dessous, une seule ligne, soulignée deux fois : « ${cfM().penOk===false?"Il a raté. Il a regardé le ballon jusqu'au bout. Celui-là.":"Il a pris le ballon sans demander. Celui-là."} » Plus bas, d'une encre plus récente, une autre écriture tremblée : « Je ne m'étais pas trompé. »`; }},
+      {t:"Le donner au centre, pour les gamins d'aujourd'hui",fx:{moral:4,rep:2},
+        why:"Il est sous une vitrine, maintenant, dans le couloir qui mène aux terrains. Les gamins passent devant tous les matins sans le regarder. Un jour, l'un d'eux s'arrêtera."},
+      {t:"Le garder fermé. Certaines choses doivent le rester",fx:{form:3,moral:2},
+        why:"Il est dans ton sac de match. Tu ne l'ouvres pas. Mais les soirs de grand match, tu poses la main dessus, dans le vestiaire, avant d'entrer."}
+    ]},
+  {id:"cfSachaAdieu",scene:"rival",weight:6,cond:()=>cfOnce("cfSachaAdieu")&&!!p.rival?.cf&&p.age>=31&&!p.retired,
+    txt:()=>{
+      const s = p.cf.sacha||0;
+      return `Sacha arrête. L'annonce tombe un lundi, dans un communiqué de trois lignes. Le soir, ton téléphone vibre.`
+        +cfSay("sacha",s>=1?"« Match d'adieu samedi, au vieux stade municipal. Le synthétique est toujours aussi pourri. J'ai besoin de quelqu'un en face qui ne me fera pas de cadeau. Tu viens ? »"
+          :s<=-1?"« Je ne sais pas pourquoi je t'écris. Peut-être parce que pendant quinze ans, je me suis levé le matin pour te battre. Maintenant je n'ai plus de raison de me lever tôt. C'est tout. »"
+          :"« Seize ans, quarante gamins, trois places. On en a eu deux. Je voulais te dire que je n'ai jamais su lequel de nous deux la méritait le plus. Toujours pas. »");
+    },
+    ch:[
+      {get t(){ return (p.cf.sacha||0)>=1?"Y aller, et ne lui faire aucun cadeau":"Prendre la voiture et aller le voir"; },
+        fx:{moral:7,rival:-3,moment:()=>"Le dernier face-à-face avec Sacha, là où tout a commencé"},
+        get why(){ return (p.cf.sacha||0)>=1?"88e minute, 3-3. Penalty pour son équipe. Sacha pose le ballon, te regarde, et le donne au plus jeune joueur sur le terrain. « Comme ça, on est quittes. » Le gamin le rate. Tout le monde rit, même l'arbitre.":"Il t'ouvre la porte en jogging, surpris. Vous regardez un vieux match du Racing U19 sur une clé USB qu'il a gardée. Ni l'un ni l'autre ne dit rien quand arrive le penalty."; }},
+      {t:"Lui écrire ce que tu n'as jamais dit",fx:{moral:5},
+        why:"Tu écris longtemps. Tu effaces presque tout. Il reste : « Sans toi, je me serais arrêté à seize ans. » La réponse arrive deux jours plus tard : « Pareil. Idiot. »"},
+      {t:"Ne rien faire. Sacha est déjà de l'histoire ancienne",fx:{form:2,moral:-3},
+        why:"Samedi, tu t'entraînes. En rentrant, tu passes devant le vieux stade municipal sans t'arrêter. Il y a encore de la lumière."}
+    ]},
+  {id:"cfParapluie",scene:"perso",weight:6,img:()=>"img/essai-pluie.webp",cond:()=>cfOnce("cfParapluie")&&p.age>=33&&!p.retired&&!!p.cf.par,
+    txt:()=>T("{Par} a vieilli d'un coup, cette année. Au téléphone, {pr} parle plus lentement. Dimanche, en passant chez {mpar}, tu tombes sur le vieux parapluie du jour de l'essai, plié dans l'entrée, les baleines tordues. {Pr} ne l'a jamais jeté.")
+      +cfSay("par","« Il a plu pendant tous tes matchs importants, tu sais. J'ai vérifié. Alors je le prends à chaque fois. Au cas où. »"),
+    ch:[
+      {t:"L'emmener en tribune d'honneur pour ton prochain grand match",fx:{moral:8,money:-4,moment:()=>T("Joue un grand match avec {par} en tribune, sous le vieux parapluie")},
+        get why(){ return T("Il ne pleut pas. {Pr} ouvre quand même le parapluie à la 88e minute. Tout le stade se demande pourquoi. Toi, tu sais."); }},
+      {t:"Lui en acheter un neuf, un beau",fx:{moral:3},
+        get why(){ return T("{Pr} te remercie, le range soigneusement dans l'armoire, et ressort avec l'ancien la semaine suivante. Certaines choses ne se remplacent pas."); }},
+      {t:"Lui demander de te raconter le jour de l'essai",fx:{moral:6,form:1},
+        get why(){ return T("{Pr} raconte la pluie, l'homme au carnet, le penalty. Ce n'est pas tout à fait comme dans ton souvenir. {Pr} se souvient surtout de toi, avant le match, qui avais peur et ne voulais pas le montrer.")+" "+T("« Tu avais peur. Et tu y es allé quand même. C'est tout ce que j'ai retenu. »"); }}
+    ]}
+);
 // la scène du fil due à ce moment de la saison (une par moment au plus), ou rien
 function cfArcNext(){
   if(!p.cf||p.retired||p.daily||p.friend) return null;
@@ -829,7 +909,7 @@ CONTACTS.proche = {n:()=>p.cf?cfPar().appel:"Famille",i:()=>"👪"};
 function cfPhoneSeason(L){
   if(!p.cf||p.retired) return;
   const c = p.cf, first = p.seasons.length===1, rival = p.rival&&p.rival.cf&&!p.rival.retired;
-  const who = first?"proche":pick(["proche","proche",rival?"sacha":"proche",p.age>=21&&L.tr.length?"vasseur":"proche"]);
+  const who = first?"proche":pick(["proche","proche",rival?"sacha":"proche",p.age>=21&&L.tr.length&&!(p.used||{}).cfCarnet?"vasseur":"proche"]);
   if(who==="proche"){
     const t = first?"Ton nom était dans le journal. Je l'ai découpé. Il est sur le frigo, à côté de la photo de l'essai, sous la pluie."
       :L.tr.length?"J'ai tout regardé. J'ai crié si fort que les voisins sont venus voir ce qui se passait. 🏆"

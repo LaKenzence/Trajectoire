@@ -158,7 +158,7 @@ function startSeason(){
 }
 function goalScreen(){
   if(!p.goalOpts) p.goalOpts = goalOptions();
-  render(`<div class="muted">Saison ${p.year}-${String(p.year+1).slice(2)} · avant la reprise</div>
+  render(`<div class="season-head"><span>Saison</span><b>${p.year}-${String(p.year+1).slice(2)}</b><em>${esc(p.club.name)} · ${p.age} ans · avant la reprise</em></div>
     ${tip("goal")}<div class="card decide"><h2>🎯 Ton objectif de la saison</h2>
     <p class="story">Atteint, il rapporte de la réputation, du moral et un point de talent. Le choisir lance la saison.</p>
     ${p.goalOpts.map((g,i)=>`<button class="btn" onclick="setGoal(${i})">${choiceLead(g.t,i,"target")}<span class="ctext">${esc(g.t)}</span></button>`).join("")}</div>

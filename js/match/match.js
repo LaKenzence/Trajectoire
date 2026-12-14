@@ -17,6 +17,8 @@ function setupMatch(){
   else if(type==="derby"&&typeof chapterMatch==="function"){ const ch = chapterMatch(lg); if(ch){ m.opp = {...ch.opp}; m.title = ch.t; m.chap = ch.id; m.log.push(ch.log); } }
   // un petit club en finale : l'épopée que personne n'attendait
   if(type==="final"&&cupRank(c)>=6){ m.underdog = true; m.log.push(`✨ Personne ne vous attendait là : ${leC(esc(c.name))} a sorti ${cupRank(c)>=8?"trois":"deux"} favoris pour s'offrir cette finale. Tout le pays s'est pris d'affection pour le petit poucet.`); }
+  // le centre ne te quitte jamais tout à fait : une finale, et tu repenses au dimanche de pluie
+  if(type!=="derby"&&type!=="rival"&&p.cf&&p.cf.mem&&chance(.6)){ const e = p.cf.mem.essai; m.log.push(e==="but"?"💭 Dans le tunnel, l'odeur de la pelouse mouillée te ramène à Port-Marée. Seize ans, un penalty, le filet qui tremble. Tout a commencé là.":e==="rate"?"💭 Dans le tunnel, tu repenses au penalty raté sous la pluie, à seize ans. Ce jour-là, tu croyais que tout était fini. Ce soir, tu joues une finale.":"💭 Dans le tunnel, tu repenses au ballon que tu n'as pas tiré, un dimanche de pluie. Ce soir, s'il le faut, tu le prendras."); }
   m.tpl = freshOrder(matchActions().length); // les situations les moins récemment vues d'abord
   if(p.lvl<c.str-9&&p.age>=18){ m.step=2; m.log.push("🪑 Tu commences sur le banc. Le coach te lance à l'heure de jeu."); }
   if(typeof crewMatchSetup==="function") crewMatchSetup(m);
@@ -142,12 +144,18 @@ function matchScreen(){
   <div class="card">${matchTitleHtml(m.title)}${m.weather?`<p class="muted" style="text-align:center;margin:-4px 0 6px;font-size:.85rem">🏟️ ${m.crowd.toLocaleString("fr-FR")} spectateurs · ${m.weather}</p>`:""}
     ${(()=>{ const usName = m.type==="monde"?COUNTRIES[p.country].name:p.club.name;
       const clock = m.simDone?"FIN":m.awaitTactic?"MT":`${m.mins[Math.min(m.step,m.mins.length-1)]}'`;
-      return `<div class="broadcast${clock==="FIN"?" done":""}" aria-label="Score : ${esc(usName)} ${m.us}, ${esc(m.opp.name)} ${m.them}"><div class="bc-team">${crest(usName,30)}<span>${esc(usName)}</span></div><div class="bc-score"><b>${m.us}</b><i>–</i><b>${m.them}</b><span class="bc-clock">${clock}</span></div><div class="bc-team r"><span>${esc(m.opp.name)}</span>${crest(m.opp,30)}</div></div>`; })()}
+      return `<div class="broadcast${clock==="FIN"?" done":""}" aria-label="Score : ${esc(usName)} ${m.us}, ${esc(m.opp.name)} ${m.them}"><div class="bc-team">${crest(usName,30)}<span>${esc(usName)}</span></div><div class="bc-score"><b>${m.us}</b><i>–</i><b>${m.them}</b><span class="bc-clock">${clock}</span></div><div class="bc-team r"><span>${esc(m.opp.name)}</span>${crest(m.opp,30)}</div></div>${momentumHtml(m)}`; })()}
     ${pitchSvg(m)}
     ${m.log.length?`<ul class="mlog">${m.log.map((l,i)=>mlogLi(l,i,m)).join("")}</ul>`:""}
     <div class="decide">${body||`<button class="btn primary" onclick="finishMatch()">Terminer le match →</button>`}</div></div>`);
   if(typeof liveTicker==="function") liveTicker(m);
   animateBall();
+}
+// la dynamique du match : qui pousse, d'après tes actions réussies ou ratées et le score (purement visuel)
+function momentumHtml(m){
+  const v = Math.round(clamp(50+(m.perf||0)*9+(m.us-m.them)*7,10,90)), was = m.mom??50;
+  m.mom = v;
+  return `<div class="momentum" role="img" aria-label="Dynamique du match : ${v} % pour ton équipe" data-to="${v}"><span>Dynamique</span><div class="mom-bar"><i style="width:${was}%"></i></div></div>`;
 }
 // une ligne du fil du match : nos buts en vert, les leurs en rouge ; la ligne qui double le résultat affiché est masquée
 function mlogLi(l,i,m){
