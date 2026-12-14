@@ -738,6 +738,11 @@ const Stade3D = (() => {
       const dir = (Math.sign(mz - me.z) || 1) * (v.rev ? -1 : 1), f = v.focus ? dW(v.focus.x, v.focus.y ?? 210) : me;
       const at = { x: lerp(me.x, f.x, fk), z: lerp(me.z, f.z, fk) }, back = (v.rev ? 9.5 : 7.2) * (1 - .3 * fk);
       const want = { px: at.x * .7 - s * 1.4, py: (v.rev ? 4.6 : 3.4) - .8 * fk, pz: at.z - dir * back, lx: at.x * .5, ly: .9, lz: at.z + dir * (9 - 5 * fk) };
+      // une cible en diagonale (la transversale vers l'ailier) : la caméra s'aligne sur la ligne de passe
+      if (v.target) {
+        const tw = dW(v.target.x, v.target.y), dx = tw.x - at.x, dz = tw.z - at.z, n = Math.hypot(dx, dz) || 1, ux = dx / n, uz = dz / n;
+        Object.assign(want, { px: at.x - ux * back - uz * 1.2, pz: at.z - uz * back + ux * 1.2, py: 4.2 - .8 * fk, lx: at.x + ux * 11, lz: at.z + uz * 11 });
+      }
       if (v.intro && !reduceMotion) { const e = ease((t - V.introAt) / 1300); want.py = lerp(15, want.py, e); want.pz = lerp(at.z - dir * 22, want.pz, e); want.px = lerp(-s * 10, want.px, e); }
       const k = reduceMotion || !V.bh ? 1 : .12;
       V.bh = V.bh || {}; for (const q in want) V.bh[q] = V.bh[q] == null ? want[q] : lerp(V.bh[q], want[q], k);

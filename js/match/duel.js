@@ -493,8 +493,8 @@ const Duel = (() => {
       if (k === "frappe" && A.gk && e < .8) star = A.gk;
     }
     // les joueurs que la caméra doit garder à l'image (elle recule ou se rapproche d'elle-même)
-    const keep = { dribble: () => [D.me.x - 50, (D.defs[D.stage] || D.defs[D.defs.length - 1]).x + 40], tacle: () => [D.me.x - 50, A.att.x + 40], aerien: () => [D.me.x - 40, D.att.x + 40, ballP ? ballP.x : D.att.x], passe: () => [D.me.x - 30, PASS_MATE + 40], tete: () => [A.me.x - 30, D.gk.x], tete_def: () => [A.me.x - 40, D.att.x + 40, ballP ? ballP.x : D.att.x], frappe: () => [D.me.x, SHOT_GOAL] }[k];
-    D.v3.drawDuel({ now: D.now, actors: A, ball: ballP, frame: keep ? keep() : null, sideWide: k === "frappe", me: keep ? A.me.x : null, rev: k === "aerien" || k === "tete_def", meY: A.me ? A.me.y : 210, focus: star ? { x: star.x, y: star.y, k: cl(e / .8, 0, 1) } : null, camX, dist: { passe: 19, aerien: 13.5, tete: 13.5, tete_def: 13.5, transversale: 26, frappe: 31 }[k] || 12.5, shake: D.shake || 0, intro: D.state === "intro" });
+    const keep = { dribble: () => [D.me.x - 50, (D.defs[D.stage] || D.defs[D.defs.length - 1]).x + 40], tacle: () => [D.me.x - 50, A.att.x + 40], aerien: () => [D.me.x - 40, D.att.x + 40, ballP ? ballP.x : D.att.x], passe: () => [D.me.x - 30, PASS_MATE + 40], tete: () => [A.me.x - 30, D.gk.x], tete_def: () => [A.me.x - 40, D.att.x + 40, ballP ? ballP.x : D.att.x], frappe: () => [D.me.x, SHOT_GOAL], transversale: () => [D.me.x, D.mate.x] }[k];
+    D.v3.drawDuel({ now: D.now, actors: A, ball: ballP, frame: keep ? keep() : null, sideWide: k === "frappe" || k === "transversale", target: k === "transversale" ? { x: A.mate.x, y: A.mate.y } : null, me: keep ? A.me.x : null, rev: k === "aerien" || k === "tete_def", meY: A.me ? A.me.y : 210, focus: star ? { x: star.x, y: star.y, k: cl(e / .8, 0, 1) } : null, camX, dist: { passe: 19, aerien: 13.5, tete: 13.5, tete_def: 13.5, transversale: 26, frappe: 31 }[k] || 12.5, shake: D.shake || 0, intro: D.state === "intro" });
     D.shake = Math.max(0, (D.shake || 0) - 0.03);
     overlay3d();
   }
