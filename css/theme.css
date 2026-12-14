@@ -828,3 +828,16 @@ body{overflow-x:hidden}
 .penmode.pen-set.immersive .pen-styles{padding:6px 12px 0;background:#04060d}
 .penmode.pen-set.immersive .pen-styles button{padding:8px 10px}
 @media (max-width:480px){.penmode.pen-set.immersive .pen-styles.pen-shot{grid-template-columns:repeat(3,1fr)}.penmode.pen-set.immersive .pen-styles small{display:none}}
+
+/* ============ match en direct : dynamique et buts qui claquent ============ */
+.momentum{display:flex;align-items:center;gap:10px;margin:8px 4px 2px;font:700 .68rem var(--display);letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.mom-bar{flex:1;height:6px;border-radius:6px;background:linear-gradient(90deg,transparent,rgba(255,90,110,.55));overflow:hidden;position:relative}
+.mom-bar i{display:block;height:100%;border-radius:6px;background:linear-gradient(90deg,var(--primary),var(--primary2));box-shadow:0 0 12px rgba(154,123,255,.8);transition:width 1.2s cubic-bezier(.2,.8,.2,1)}
+.goal-burst{position:fixed;inset:0;z-index:60;pointer-events:none;display:grid;place-content:center;justify-items:center;gap:8px;text-align:center;padding:20px}
+.goal-burst .gb-flash{position:absolute;inset:0;background:radial-gradient(circle at 50% 45%,rgba(255,236,170,.75),rgba(255,200,60,.25) 40%,transparent 70%);animation:miniFlash .9s ease-out forwards}
+.goal-burst.them .gb-flash{background:radial-gradient(circle at 50% 50%,transparent 30%,rgba(255,30,60,.45))}
+.goal-burst b{position:relative;font:900 italic clamp(4rem,22vw,9rem)/.9 var(--display);color:#ffd84a;-webkit-text-stroke:3px #140c2c;text-shadow:0 8px 0 #140c2c,0 0 60px rgba(255,200,60,.9);animation:goalSlam 1.9s cubic-bezier(.2,.8,.2,1) both}
+.goal-burst.them b{font-size:clamp(2.2rem,11vw,4.5rem);color:#ff5d6c;text-shadow:0 6px 0 #140c2c,0 0 40px rgba(255,60,80,.6);animation-duration:1.3s}
+.goal-burst span{position:relative;max-width:min(520px,90vw);font:800 clamp(.95rem,4vw,1.3rem) var(--display);letter-spacing:.04em;text-transform:uppercase;color:#fff;text-shadow:0 2px 6px rgba(0,0,0,.9);animation:goalSub 1.9s ease both}
+@keyframes goalSlam{0%{opacity:0;transform:scale(3) rotate(-8deg)}12%{opacity:1;transform:scale(.94) rotate(-5deg)}20%{transform:scale(1.06) rotate(-5deg)}28%{transform:scale(1) rotate(-5deg)}80%{opacity:1;transform:scale(1.04) rotate(-5deg)}100%{opacity:0;transform:scale(1.4) rotate(-5deg)}}
+@keyframes goalSub{0%,15%{opacity:0;transform:translateY(12px)}30%,80%{opacity:1;transform:none}100%{opacity:0}}

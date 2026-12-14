@@ -995,3 +995,16 @@ dico("en", {
 "{0} raconte la pluie, l'homme au carnet, le penalty. Ce n'est pas tout à fait comme dans ton souvenir. {1} se souvient surtout de toi, avant le match, qui avais peur et ne voulais pas le montrer":"{0} talks about the rain, the man with the notebook, the penalty. It isn't quite how you remember it. What {1} mostly remembers is you, before the match, scared and not wanting to show it",
 "« Tu avais peur. Et tu y es allé quand même. C'est tout ce que j'ai retenu":"“You were scared. And you went anyway. That's all I remember"
 });
+dico("en", {
+"Dario Ferri, l'ancien capitaine du Racing, a ouvert un café en face du vieux stade. Des écharpes au plafond, des photos jaunies au mur. Sur l'une d'elles, au fond, un gamin de seize ans en survêtement porte un plateau. C'est toi.{0}":"Dario Ferri, Racing's old captain, has opened a café across from the old stadium. Scarves on the ceiling, yellowed photos on the walls. In one of them, at the back, a sixteen-year-old in a tracksuit is carrying a tray. It's you.{0}",
+"Dario Ferri, l'ancien capitaine du Racing, a ouvert un café en face du vieux stade. Des écharpes au plafond, des photos jaunies au mur. Sur l'une d'elles, au fond, un gamin de seize ans en survêtement porte un plateau. C'est toi":"Dario Ferri, Racing's old captain, has opened a café across from the old stadium. Scarves on the ceiling, yellowed photos on the walls. In one of them, at the back, a sixteen-year-old in a tracksuit is carrying a tray. It's you",
+"« Assieds-toi. Aujourd'hui, c'est moi qui sers le café. Ça fait des années que j'attends ça":"“Sit down. Today, I'm the one serving the coffee. I've been waiting years for this",
+"« Tiens, celui qui ne servait pas le café ! Tu sais que j'ai raconté cette histoire à tous les gamins du centre ? Assieds-toi, va":"“Well, if it isn't the one who wouldn't fetch the coffee! You know I've told that story to every kid in the academy? Go on, sit down",
+"« On se connaît, non ? Attends… Le petit qui faisait semblant de ne pas entendre. Tu entends mieux, maintenant":"“We've met, haven't we? Wait… The kid who pretended not to hear. Hearing any better these days",
+"T'asseoir et l'écouter raconter":"Sit down and listen to his stories",
+"Il raconte ses finales, ses blessures, le jour où il a failli tout arrêter. Il ne parle jamais de ses buts. Quand tu repars, il fait nuit, et tu n'as pas regardé ton téléphone une seule fois":"He talks about his finals, his injuries, the day he nearly gave it all up. He never mentions his goals. When you leave, it's dark, and you haven't looked at your phone once",
+"Lui demander comment on porte un brassard":"Ask him how you wear the armband",
+"Il réfléchit longtemps. « Tu le portes pour celui qui joue le plus mal ce jour-là. Jamais pour toi. » Il essuie une tasse déjà sèche. « Le reste, c'est du tissu":"He thinks for a long time. “You wear it for whoever's playing worst that day. Never for yourself.” He dries a cup that's already dry. “The rest is just fabric",
+"Prendre un café à emporter, tu es pressé":"Grab a coffee to go, you're in a hurry",
+"Il te le sert sans un mot. Sur le gobelet, au feutre, il a écrit : « Bon. » Tu ne sais pas si c'est un compliment":"He serves it without a word. On the cup, in marker, he's written: “Good.” You're not sure it's a compliment"
+});

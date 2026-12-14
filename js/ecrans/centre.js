@@ -837,6 +837,22 @@ CF_EVENTS.push(
         fx:{get moral(){ return cfM().nino==="oubli"?-4:4; },form:2},
         get why(){ return cfM().nino==="oubli"?"Il marque à la 70e minute. Il ne célèbre pas. Il te regarde, simplement, et retourne au rond central.":"Usés jusqu'à la corde, comme ceux de Sacha à seize ans. Il te répond par une photo : il les a accrochés au-dessus de son lit, à côté du ballon dégonflé."; }}
     ]},
+  {id:"cfFerriCafe",scene:"vestiaire",weight:4,arc:[5,1],cond:()=>cfOnce("cfFerriCafe")&&!!cfM().ferri&&cfSeasonsPro()>=5&&!p.retired,
+    txt:()=>{
+      const f = cfM().ferri;
+      return "Dario Ferri, l'ancien capitaine du Racing, a ouvert un café en face du vieux stade. Des écharpes au plafond, des photos jaunies au mur. Sur l'une d'elles, au fond, un gamin de seize ans en survêtement porte un plateau. C'est toi."
+        +cfSay("ferri",f==="cafe"?"« Assieds-toi. Aujourd'hui, c'est moi qui sers le café. Ça fait des années que j'attends ça. »"
+          :f==="non"?"« Tiens, celui qui ne servait pas le café ! Tu sais que j'ai raconté cette histoire à tous les gamins du centre ? Assieds-toi, va. »"
+          :"« On se connaît, non ? Attends… Le petit qui faisait semblant de ne pas entendre. Tu entends mieux, maintenant ? »");
+    },
+    ch:[
+      {t:"T'asseoir et l'écouter raconter",fx:{moral:5},
+        why:"Il raconte ses finales, ses blessures, le jour où il a failli tout arrêter. Il ne parle jamais de ses buts. Quand tu repars, il fait nuit, et tu n'as pas regardé ton téléphone une seule fois."},
+      {t:"Lui demander comment on porte un brassard",fx:{rep:2,form:1},
+        why:"Il réfléchit longtemps. « Tu le portes pour celui qui joue le plus mal ce jour-là. Jamais pour toi. » Il essuie une tasse déjà sèche. « Le reste, c'est du tissu. »"},
+      {t:"Prendre un café à emporter, tu es pressé",fx:{form:1,moral:-1},
+        why:"Il te le sert sans un mot. Sur le gobelet, au feutre, il a écrit : « Bon. » Tu ne sais pas si c'est un compliment."}
+    ]},
   {id:"cfCarnet",scene:"echo",weight:4,arc:[11,0],img:()=>"img/gare-pluie.webp",cond:()=>cfOnce("cfCarnet")&&cfSeasonsPro()>=11&&p.age>=28&&!p.retired,
     txt:()=>T("Un matin d'hiver, un appel de {par}. Une voix que tu ne lui connais pas.")+cfSay("par","« Rémi Vasseur est mort cette nuit. Le club a appelé ici, ils n'avaient que notre numéro. Celui de ta fiche d'inscription, à seize ans. »")
       +`L'enterrement a lieu sous la pluie, évidemment. Au fond du cimetière, une trentaine d'anciens du centre, des pros, des pas-pros, des gamins qui ont tout arrêté. ${cfM().vasseurAide==="venu"?"Le garçon que tu étais allé voir sur le banc de touche est là, en survêtement du Racing. Il a dix-neuf ans. Il te salue d'un signe de tête.":cfM().vasseurAide==="non"?"Quelqu'un te glisse à l'oreille que Vasseur avait gardé ton numéro dans son portefeuille. Il ne l'a jamais rappelé.":"Personne ne parle. Tout le monde a l'air d'attendre qu'il dise « Bien. Et moins bien. »"} À la sortie, sa fille te tend un vieux carnet à la couverture gondolée.`

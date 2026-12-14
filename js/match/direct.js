@@ -15,6 +15,9 @@ const lineMin = l=>{ const r = /(\d+)'/.exec(String(l)); return r?+r[1]:null; };
 const isUsGoal = l=>/^⚽/.test(String(l)), isThemGoal = l=>/^🔴/.test(String(l));
 function liveTicker(m){
   if(!m||m.short) return;
+  // la barre de dynamique glisse de l'ancienne valeur à la nouvelle
+  const mom = /** @type {HTMLElement|null} */ (document.querySelector?.(".momentum"));
+  if(mom) requestAnimationFrame(()=>{ const i = /** @type {HTMLElement|null} */ (mom.querySelector(".mom-bar i")); if(i) i.style.width = mom.dataset.to+"%"; });
   const target = liveTarget(m), L = m.live = m.live||{min:0,n:0};
   if(!liveOn()){ L.min = target; L.n = m.log.length; return; }
   const items = [...document.querySelectorAll(".mlog li")], fresh = [];
@@ -27,8 +30,8 @@ function liveTicker(m){
   const paint = min=>{ if(clock&&!m.awaitTactic&&!m.simDone) clock.textContent = `${min}'`; if(sc[0]) sc[0].textContent = String(us); if(sc[1]) sc[1].textContent = String(them); };
   const reveal = f=>{
     f.el.classList.remove("live-hide"); f.el.classList.add("live-in");
-    if(isUsGoal(f.line)){ us++; flashScore("us"); if(typeof sfx==="function"){ sfx("goal"); setTimeout(()=>sfx("chant"),900); } }
-    else if(isThemGoal(f.line)){ them++; flashScore("them"); if(typeof sfx==="function") sfx("concede"); }
+    if(isUsGoal(f.line)){ us++; flashScore("us"); goalBurst(true,f.line); if(typeof sfx==="function"){ sfx("goal"); setTimeout(()=>sfx("chant"),900); } }
+    else if(isThemGoal(f.line)){ them++; flashScore("them"); goalBurst(false,f.line); if(typeof sfx==="function") sfx("concede"); }
   };
   if(target-from<=0||!fresh.some(f=>f.min!=null&&f.min>from)){
     // rien à faire défiler : on montre tout de suite (le résultat d'une action, une réplique)
@@ -67,4 +70,18 @@ function liveDecisive(m){
   decide.prepend(k);
   if(typeof sfx==="function"){ sfx("heart"); setTimeout(()=>sfx("heart"),1100); }
   if(typeof crowdHush==="function"){ crowdHush(true); setTimeout(()=>crowdHush(false),2600); }
+}
+
+// un but en direct : le mot claque en plein écran (avec le buteur), la pelouse s'illumine ; un but encaissé, un voile rouge
+function goalBurst(ours,line){
+  if(!liveOn()) return;
+  document.querySelector(".goal-burst")?.remove();
+  const el = document.createElement("div"); el.className = "goal-burst "+(ours?"us":"them"); el.setAttribute("aria-hidden","true");
+  const who = String(line).replace(/^\S+\s*\d+'\s*/,"").replace(/<[^>]*>/g,"");
+  el.innerHTML = `<i class="gb-flash"></i><b>${ours?"BUT !":"BUT ENCAISSÉ"}</b><span></span>`;
+  /** @type {HTMLElement} */ (el.querySelector("span")).textContent = who;
+  document.body.appendChild(el);
+  if(ours&&typeof confetti==="function") try{ confetti(); }catch(e){}
+  if(navigator.vibrate&&navigator.userActivation?.hasBeenActive) try{ navigator.vibrate(ours?[40,60,120]:180); }catch(e){}
+  setTimeout(()=>el.remove(),ours?1900:1300);
 }
