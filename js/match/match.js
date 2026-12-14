@@ -17,6 +17,8 @@ function setupMatch(){
   else if(type==="derby"&&typeof chapterMatch==="function"){ const ch = chapterMatch(lg); if(ch){ m.opp = {...ch.opp}; m.title = ch.t; m.chap = ch.id; m.log.push(ch.log); } }
   // un petit club en finale : l'épopée que personne n'attendait
   if(type==="final"&&cupRank(c)>=6){ m.underdog = true; m.log.push(`✨ Personne ne vous attendait là : ${leC(esc(c.name))} a sorti ${cupRank(c)>=8?"trois":"deux"} favoris pour s'offrir cette finale. Tout le pays s'est pris d'affection pour le petit poucet.`); }
+  // le centre ne te quitte jamais tout à fait : une finale, et tu repenses au dimanche de pluie
+  if(type!=="derby"&&type!=="rival"&&p.cf&&p.cf.mem&&chance(.6)){ const e = p.cf.mem.essai; m.log.push(e==="but"?"💭 Dans le tunnel, l'odeur de la pelouse mouillée te ramène à Port-Marée. Seize ans, un penalty, le filet qui tremble. Tout a commencé là.":e==="rate"?"💭 Dans le tunnel, tu repenses au penalty raté sous la pluie, à seize ans. Ce jour-là, tu croyais que tout était fini. Ce soir, tu joues une finale.":"💭 Dans le tunnel, tu repenses au ballon que tu n'as pas tiré, un dimanche de pluie. Ce soir, s'il le faut, tu le prendras."); }
   m.tpl = freshOrder(matchActions().length); // les situations les moins récemment vues d'abord
   if(p.lvl<c.str-9&&p.age>=18){ m.step=2; m.log.push("🪑 Tu commences sur le banc. Le coach te lance à l'heure de jeu."); }
   if(typeof crewMatchSetup==="function") crewMatchSetup(m);

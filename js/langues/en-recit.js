@@ -1008,3 +1008,11 @@ dico("en", {
 "Prendre un café à emporter, tu es pressé":"Grab a coffee to go, you're in a hurry",
 "Il te le sert sans un mot. Sur le gobelet, au feutre, il a écrit : « Bon. » Tu ne sais pas si c'est un compliment":"He serves it without a word. On the cup, in marker, he's written: “Good.” You're not sure it's a compliment"
 });
+dico("en", {
+"Dans le tunnel, l'odeur de la pelouse mouillée te ramène à Port-Marée. Seize ans, un penalty, le filet qui tremble. Tout a commencé là":"In the tunnel, the smell of wet grass takes you back to Port-Marée. Sixteen years old, a penalty, the net rippling. That's where it all began",
+"Dans le tunnel, tu repenses au penalty raté sous la pluie, à seize ans. Ce jour-là, tu croyais que tout était fini. Ce soir, tu joues une finale":"In the tunnel, you think back to the penalty you missed in the rain, at sixteen. That day, you thought it was all over. Tonight, you're playing a final",
+"Dans le tunnel, tu repenses au ballon que tu n'as pas tiré, un dimanche de pluie. Ce soir, s'il le faut, tu le prendras":"In the tunnel, you think back to the ball you didn't take, one rainy Sunday. Tonight, if it comes to it, you'll take it",
+"Dynamique du match : {0} % pour ton équipe":"Match momentum: {0}% for your team",
+"Dynamique":"Momentum",
+"BUT ENCAISSÉ":"GOAL CONCEDED"
+});
