@@ -870,3 +870,11 @@ body{overflow-x:hidden}
 }
 @keyframes heroSweep{0%,20%{transform:translateX(-40%)}60%,100%{transform:translateX(40%)}}
 @keyframes heroDust{from{transform:translateY(0);opacity:0}15%{opacity:.8}to{transform:translateY(-40%);opacity:0}}
+/* la reprise : la saison s'annonce en grand */
+.season-head{position:relative;margin:4px 0 12px;padding:14px 18px;border-radius:var(--radius);overflow:hidden;
+  background:linear-gradient(120deg,rgba(109,77,255,.35),rgba(109,77,255,.05) 60%),url(../img/tribunes.webp) center 40%/cover no-repeat,var(--panel);box-shadow:var(--lift)}
+.season-head::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(8,10,34,.85),rgba(8,10,34,.35));z-index:0}
+.season-head>*{position:relative;z-index:1;display:block}
+.season-head span{font:800 .72rem var(--display);letter-spacing:.24em;text-transform:uppercase;color:var(--gold)}
+.season-head b{font:900 italic clamp(2.2rem,11vw,3.2rem)/1 var(--display);color:#fff;text-shadow:0 0 30px rgba(109,77,255,.7)}
+.season-head em{font-style:normal;color:#d9dcff;font-size:.9rem;margin-top:4px}
