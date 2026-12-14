@@ -766,3 +766,52 @@ body{overflow-x:hidden}
   *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
   .confetti{display:none}
 }
+
+/* ============ mini-jeux en plein écran (duels en 3D) ============
+   La scène prend tout l'écran, à sa forme (portrait compris) ; le titre et la consigne sont posés sur l'image,
+   l'aide et « Simuler » restent en bas. Ouverture et fin filmées comme au cinéma : bandes noires et titre qui claque. */
+.penmode.immersive{padding:0;overflow:hidden;background:#04060d}
+.penmode.immersive .pen-wrap{width:100%;max-width:none;min-width:0;height:100%;margin:0;gap:0;position:relative}
+.penmode.immersive .pen-stage{flex:1 1 auto;min-height:0;aspect-ratio:auto!important;position:relative;border:0;border-radius:0;background:#04060d}
+.penmode.immersive .pen-stage canvas,.penmode.immersive .pen-stage.has-3d canvas:not(.pen-3d),.penmode.immersive .pen-stage .pen-3d{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;aspect-ratio:auto!important;transform:none!important}
+.penmode.immersive .pen-top{position:absolute;z-index:6;top:0;left:0;right:0;padding:max(14px,env(safe-area-inset-top,0px)) 18px 26px;background:linear-gradient(180deg,rgba(3,4,14,.86),rgba(3,4,14,.5) 60%,transparent);pointer-events:none}
+.penmode.immersive .pen-eyebrow{font-size:clamp(1.5rem,6vw,2.4rem);font-style:italic;color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.5),0 0 24px rgba(109,77,255,.6)}
+.penmode.immersive .pen-sub{color:#d9dcff;text-shadow:0 1px 2px rgba(0,0,0,.8)}
+.penmode.immersive .pen-hint{position:absolute;z-index:6;left:0;right:0;top:calc(max(14px,env(safe-area-inset-top,0px)) + clamp(3.6rem,14vw,4.6rem));padding:0 16px;pointer-events:none;color:#ffd84a;text-shadow:0 2px 0 #140c2c,0 0 18px rgba(0,0,0,.9);font-size:clamp(1.1rem,4.6vw,1.6rem);transition:opacity .25s}
+.penmode.immersive .pen-foot{position:relative;z-index:6;padding:10px 16px max(12px,env(safe-area-inset-bottom,0px));background:#04060d;border-top:1px solid rgba(255,255,255,.06)}
+.penmode.immersive .pen-skip{background:rgba(255,255,255,.06)}
+.penmode.immersive .pen-stage.has-3d::after{background:radial-gradient(ellipse at 50% 50%,transparent 55%,rgba(0,0,10,.5) 100%)}
+/* bandes de cinéma */
+.penmode.immersive .pen-stage::before{content:"";position:absolute;inset:0;z-index:4;pointer-events:none;
+  background:linear-gradient(#000,#000) top/100% 0 no-repeat,linear-gradient(#000,#000) bottom/100% 0 no-repeat;transition:background-size .45s cubic-bezier(.2,.8,.2,1)}
+.penmode.immersive.cine .pen-stage::before{background-size:100% 11%,100% 11%}
+.penmode.immersive.cine .pen-hint{opacity:0}
+.penmode.immersive.cine-win .pen-stage::before{background-size:100% 9%,100% 9%}
+/* le titre du geste, qui claque à l'ouverture */
+.duel-intro{position:absolute;inset:0;z-index:5;display:grid;place-content:center;justify-items:center;gap:6px;pointer-events:none;text-align:center;opacity:0}
+.penmode.immersive.cine:not(.cine-win):not(.cine-lose) .duel-intro.go{animation:duelIntro 1.25s cubic-bezier(.2,.8,.2,1) both}
+.duel-intro b{font:900 italic clamp(3rem,16vw,6.5rem)/.9 var(--display);text-transform:uppercase;letter-spacing:-.01em;color:#fff;
+  -webkit-text-stroke:2px #140c2c;text-shadow:0 6px 0 #140c2c,0 0 50px rgba(109,77,255,.95),0 0 120px rgba(109,77,255,.6)}
+.duel-intro span{font:800 clamp(.9rem,3.6vw,1.15rem) var(--display);letter-spacing:.22em;text-transform:uppercase;color:#ffd84a;text-shadow:0 2px 0 #140c2c}
+.duel-intro::before{content:"";position:absolute;left:-10%;right:-10%;top:50%;height:clamp(90px,30vw,180px);transform:translateY(-50%) skewY(-4deg);
+  background:linear-gradient(90deg,transparent,rgba(109,77,255,.55) 20%,rgba(109,77,255,.55) 80%,transparent);z-index:-1}
+@keyframes duelIntro{0%{opacity:0;transform:scale(1.9) skewX(-8deg);filter:blur(6px)}14%{opacity:1;transform:scale(1) skewX(-8deg);filter:none}
+  22%{transform:scale(1.04) skewX(-8deg)}30%{transform:scale(1) skewX(-8deg)}78%{opacity:1;transform:scale(1.02) skewX(-8deg)}100%{opacity:0;transform:scale(1.12) translateX(14%) skewX(-8deg);filter:blur(3px)}}
+@media (prefers-reduced-motion:reduce){.penmode.immersive.cine:not(.cine-win):not(.cine-lose) .duel-intro.go{animation:none;opacity:0}}
+
+/* ============ écrans racontés : chaque bloc arrive l'un après l'autre (storyReveal) ============ */
+.fade.reveal>.rv{animation:storyIn .55s cubic-bezier(.2,.8,.2,1) both;animation-delay:var(--rv,0s)}
+.fade.reveal>.rv:is(h1,h2,.cf-title){animation-name:titleIn;animation-duration:.6s}
+.fade.reveal.revealed>.rv,.fade.reveal.revealed>.rv .btn{animation:none}
+@keyframes storyIn{from{opacity:0;transform:translateY(14px);filter:blur(3px)}to{opacity:1;transform:none;filter:none}}
+@keyframes titleIn{0%{opacity:0;transform:translateX(-18px) skewX(-6deg);letter-spacing:.08em}60%{opacity:1}100%{opacity:1;transform:none;letter-spacing:normal}}
+/* les photos de scène respirent : un lent travelling avant, comme au cinéma */
+.cf-img{position:relative;overflow:hidden;isolation:isolate}
+@media (prefers-reduced-motion:no-preference){
+  .cf-img{animation:kenBurns 18s ease-out both}
+}
+@keyframes kenBurns{from{background-size:112% auto;background-position:50% 40%}to{background-size:126% auto;background-position:50% 60%}}
+/* une réplique arrive comme un message : la bulle se pose */
+.fade.reveal>.rv.cf-say>div{animation:bubbleIn .5s cubic-bezier(.2,1.3,.4,1) both;animation-delay:calc(var(--rv,0s) + .08s);transform-origin:0 50%}
+.fade.reveal.revealed>.rv.cf-say>div{animation:none}
+@keyframes bubbleIn{from{opacity:0;transform:scale(.85)}to{opacity:1;transform:none}}

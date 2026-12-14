@@ -190,7 +190,7 @@ const Stade3D = (() => {
     });
     mesh.frustumCulled = heads.frustumCulled = false;
     mesh.add(heads);
-    const crowd = { mesh, U, n: spots.length, color(home) {
+    const crowd = { mesh, U, n: spots.length, spots, color(home) {
       const base = [home || "#c0392b", home || "#c0392b", home || "#c0392b", "#f4f4f4", "#1d2b4f", "#2a2a2a", "#8d99ae", "#e9c46a"], c = new T.Color();
       for (let i = 0; i < crowd.n; i++) { c.set(base[(Math.random() * base.length) | 0]); c.multiplyScalar((.7 + Math.random() * .3) * spots[i].sh); mesh.setColorAt(i, c); }
       mesh.instanceColor.needsUpdate = true;
@@ -241,6 +241,7 @@ const Stade3D = (() => {
     const small = !!opts.small, w = String(opts.weather || "");
     R.stands.visible = !small; R.banner.visible = !small;
     if (R.crowd) R.crowd.mesh.visible = !small;
+    if (R.beams) R.beams.visible = !small;
     if (R.flags) R.flags.group.visible = !small;
     for (const b of R.boardMeshes || []) b.visible = !small;
     if (R.small) R.small.visible = small;
@@ -332,8 +333,10 @@ const Stade3D = (() => {
     const behind = stand(96, 24, 15); behind.position.set(0, 0, -9); stands.add(behind);
     const left = stand(80, 22, 13); left.rotation.y = Math.PI / 2; left.position.set(-33, 0, 22); stands.add(left);
     const right = stand(80, 22, 13); right.rotation.y = -Math.PI / 2; right.position.set(33, 0, 22); stands.add(right);
+    // la tribune d'en face, à l'autre bout : vue dans le dos du joueur (téléphone en portrait), elle ferme l'horizon
+    const far = stand(110, 26, 17); far.rotation.y = Math.PI; far.position.set(0, 0, 66); stands.add(far);
     scene.add(stands);
-    const crowd = makeCrowd([[behind, 96, 24, 15], [left, 80, 22, 13], [right, 80, 22, 13]]);
+    const crowd = makeCrowd([[behind, 96, 24, 15], [left, 80, 22, 13], [right, 80, 22, 13], [far, 110, 26, 17]]);
     scene.add(crowd.mesh);
     const flags = makeFlags([[behind, 96, 24, 15], [left, 80, 22, 13], [right, 80, 22, 13]], crowd.U);
     scene.add(flags.group);
@@ -347,6 +350,25 @@ const Stade3D = (() => {
       const panel = new T.Mesh(new T.BoxGeometry(6, 3, .5), new T.MeshStandardMaterial({ color: 0xffffff, emissive: 0xfffbe8, emissiveIntensity: 3 })); panel.position.set(x, 34, z); panel.lookAt(0, 0, 10); scene.add(panel);
       const halo = new T.Sprite(new T.SpriteMaterial({ map: glow, color: 0xfff6dd, transparent: true, blending: T.AdditiveBlending, depthWrite: false })); halo.scale.set(22, 22, 1); halo.position.set(x, 34, z); scene.add(halo);
     }
+
+    // le ciel de nuit : quelques centaines d'étoiles très loin, au-dessus des toits
+    const nStars = 600, starPos = new Float32Array(nStars * 3);
+    for (let i = 0; i < nStars; i++) { const a = Math.random() * Math.PI * 2, e = .18 + Math.random() * 1.2, r = 190; starPos[i * 3] = Math.cos(a) * Math.cos(e) * r; starPos[i * 3 + 1] = Math.sin(e) * r; starPos[i * 3 + 2] = 20 + Math.sin(a) * Math.cos(e) * r; }
+    const starGeo = new T.BufferGeometry(); starGeo.setAttribute("position", new T.BufferAttribute(starPos, 3));
+    const stars = new T.Points(starGeo, new T.PointsMaterial({ color: 0xdfe6ff, size: 1.1, sizeAttenuation: false, transparent: true, opacity: .75, fog: false, depthWrite: false }));
+    scene.add(stars);
+    // les faisceaux des projecteurs : de longs cônes de lumière, très légers, qui descendent vers la pelouse
+    const beamMat = new T.MeshBasicMaterial({ color: 0xfff3d6, transparent: true, opacity: .055, blending: T.AdditiveBlending, depthWrite: false, side: T.DoubleSide, fog: false });
+    const beams = new T.Group();
+    for (const [x, z] of [[-34, -16], [34, -16], [-40, 50], [40, 50]]) {
+      const from = new T.Vector3(x, 34, z), to = new T.Vector3(x * .25, 0, 10 + (z - 10) * .2), len = from.distanceTo(to);
+      const cone = new T.Mesh(new T.ConeGeometry(9, len, 24, 1, true), beamMat); cone.geometry.translate(0, -len / 2, 0);
+      cone.position.copy(from); cone.quaternion.setFromUnitVectors(new T.Vector3(0, -1, 0), to.clone().sub(from).normalize());
+      beams.add(cone);
+    }
+    scene.add(beams);
+    // les flashs des téléphones dans le public : de petites étincelles qui s'allument au hasard, en rafale sur un but
+    const flashes = Array.from({ length: 28 }, () => { const f = new T.Sprite(new T.SpriteMaterial({ map: glow, color: 0xffffff, transparent: true, blending: T.AdditiveBlending, depthWrite: false, fog: false })); f.scale.set(1.6, 1.6, 1); f.visible = false; f.userData.t = 0; scene.add(f); return f; });
 
     // le ballon
     const ball = new T.Mesh(new T.SphereGeometry(.11, 32, 20), new T.MeshStandardMaterial({ map: ballTex(), roughness: .32, emissive: 0xffffff, emissiveIntensity: .12 }));
@@ -370,6 +392,29 @@ const Stade3D = (() => {
       if (i % 3 === 0) { const um = new T.Mesh(new T.ConeGeometry(.7, .35, 10, 1, true), new T.MeshStandardMaterial({ color: people[(i + 2) % people.length], roughness: .7, side: T.DoubleSide })); um.position.y = 1.75; f.add(um); }
       f.position.set(onBench ? -19.5 + i * 2 + Math.random() * .4 : -24 + Math.random() * 48, onBench ? 1.6 : 0, onBench ? -9 : -6 - Math.random() * 1.5); small.add(f);
     }
+    // le décor du petit terrain : une rangée d'arbres sombres, le club-house aux fenêtres allumées, quatre mâts d'éclairage
+    const leaf = new T.MeshStandardMaterial({ color: 0x0a1d14, roughness: 1 }), trunk = new T.MeshStandardMaterial({ color: 0x2a1d14, roughness: 1 });
+    for (let x = -60; x <= 60; x += 4.2 + Math.random() * 2.5) {
+      const z = -17 - Math.random() * 6, h = 7 + Math.random() * 6;
+      const tr = new T.Mesh(new T.CylinderGeometry(.18, .25, h * .35, 6), trunk); tr.position.set(x, h * .17, z); small.add(tr);
+      const top = new T.Mesh(new T.ConeGeometry(2 + Math.random(), h * .8, 7), leaf); top.position.set(x, h * .35 + h * .4, z); small.add(top);
+    }
+    for (let z = -2; z <= 50; z += 5 + Math.random() * 3) for (const x of [-46 - Math.random() * 4, 46 + Math.random() * 4]) {
+      const h = 7 + Math.random() * 5, top = new T.Mesh(new T.ConeGeometry(2.2, h * .85, 7), leaf); top.position.set(x, h * .55, z); small.add(top);
+    }
+    const at3 = (m, x, y, z) => { m.position.set(x, y, z); return m; };
+    const house = new T.Group();
+    house.add(at3(new T.Mesh(new T.BoxGeometry(16, 4.4, 7), new T.MeshStandardMaterial({ color: 0x3a3f55, roughness: .9 })), 0, 2.2, 0));
+    house.add(at3(new T.Mesh(new T.BoxGeometry(17, .4, 8), new T.MeshStandardMaterial({ color: 0x1a1d2b, roughness: .8 })), 0, 4.6, 0));
+    const win = new T.MeshStandardMaterial({ color: 0x000000, emissive: 0xffc977, emissiveIntensity: 1.6 });
+    for (let i = 0; i < 5; i++) house.add(at3(new T.Mesh(new T.PlaneGeometry(1.6, 1.1), win), -6 + i * 3, 2.8, 3.51));
+    house.add(at3(new T.Mesh(new T.PlaneGeometry(1.4, 2.4), new T.MeshStandardMaterial({ color: 0x000000, emissive: 0xfff0d0, emissiveIntensity: .9 })), 5.5, 1.2, 3.52));
+    house.position.set(22, 0, -13); house.rotation.y = -.15; small.add(house);
+    for (const [x, z] of [[-31, -6], [31, -6], [-31, 40], [31, 40]]) {
+      const pole = new T.Mesh(new T.CylinderGeometry(.14, .2, 15, 6), railMat); pole.position.set(x, 7.5, z); small.add(pole);
+      const lamp = new T.Mesh(new T.BoxGeometry(2.4, .9, .3), new T.MeshStandardMaterial({ color: 0xffffff, emissive: 0xfff3d6, emissiveIntensity: 3 })); lamp.position.set(x, 15, z); lamp.lookAt(0, 0, 12); small.add(lamp);
+      const h = new T.Sprite(new T.SpriteMaterial({ map: glow, color: 0xfff1d0, transparent: true, blending: T.AdditiveBlending, depthWrite: false })); h.scale.set(9, 9, 1); h.position.set(x, 15, z); small.add(h);
+    }
     scene.add(small);
     // la pluie (ou la neige) : des gouttes qui tombent autour du but et de la surface
     const nDrops = 1400, dropPos = new Float32Array(nDrops * 3);
@@ -377,7 +422,7 @@ const Stade3D = (() => {
     const dropGeo = new T.BufferGeometry(); dropGeo.setAttribute("position", new T.BufferAttribute(dropPos, 3));
     const rain = new T.Points(dropGeo, new T.PointsMaterial({ color: 0xcfe3ff, size: .07, transparent: true, opacity: .7, depthWrite: false }));
     rain.visible = false; scene.add(rain);
-    R = { renderer, scene, camera, ball, back, stands, sun, crowd, flags, banner, boardMat, boardMeshes: [boards, sideBoardsL, sideBoardsR], small, rain, actors: new T.Group() };
+    R = { renderer, scene, camera, ball, back, stands, sun, crowd, flags, flashes, beams, banner, boardMat, boardMeshes: [boards, sideBoardsL, sideBoardsR], small, rain, actors: new T.Group() };
     scene.add(R.actors);
     if (PP && !Q.lite) {
       try {
@@ -631,7 +676,7 @@ const Stade3D = (() => {
     R.sun.target.position.set(0, 0, 10); R.sun.position.set(-12, 30, 30);
     // la passe se joue à l'entrée de la surface, pas devant le but : la scène recule de 12 m
     R.view = { duel: true, A, side, opts, introAt: null, zOff: { passe: 12, transversale: 23, frappe: 14 }[opts.kind] || 0 };
-    return { drawDuel, toScreen: duelToScreen, detach };
+    return { drawDuel, toScreen: duelToScreen, detach, size: (w, h) => resize(w, h) };
   }
   const dW = (x, y, h = 0) => { const s = R.view.side; return new T.Vector3(s * (210 - y) / DPX, h, (s > 0 ? (x - 10) / DPX : (790 - x) / DPX) + (R.view.zOff || 0)); };
   function duelToScreen(x, y, h = 0) { const p = dW(x, y, h); return project(p.x, p.y, p.z); }
@@ -659,14 +704,46 @@ const Stade3D = (() => {
     R.stands.position.y = 0;
     // caméra latérale qui suit l'action ; à l'arrivée, elle descend d'un plan large
     // en fin de geste, la caméra glisse vers le joueur du moment et resserre le plan (comme un ralenti télé)
-    const fk = v.focus && !reduceMotion ? ease(v.focus.k) : 0;
-    const c = dW(lerp(v.camX, v.focus ? v.focus.x : v.camX, fk), 210), cam = R.camera;
-    const dist = (v.dist || 12.5) * (1 - .38 * fk);
+    const fk = v.focus && !reduceMotion ? ease(v.focus.k) : 0, cam = R.camera;
+    // l'objectif s'adapte à la forme de l'écran : en portrait, on ouvre l'angle vertical pour garder assez de terrain
+    // en largeur (et on gagne les tribunes au fond) ; puis la caméra cadre d'elle-même les joueurs qui comptent
+    const [sw, sh] = R.size || [800, 420], asp = sw / sh, wantT = Math.max(.277 * Math.min(asp, 1.9), .44);
+    const fov = cl(2 * Math.atan(wantT / asp) * 180 / Math.PI, 31, 66);
+    if (Math.abs(cam.fov - fov) > .05) { cam.fov = fov; cam.updateProjectionMatrix(); }
+    const hT = Math.tan(cam.fov * Math.PI / 360) * asp;
+    let midX = v.camX, dist0 = v.dist || 12.5;
+    if (v.frame && v.frame.length && !v.sideWide) {
+      const zs = v.frame.map(x => dW(x, 210).z), z0 = Math.min(...zs), z1 = Math.max(...zs);
+      const need = (z1 - z0 + 3) / (2 * hT);
+      dist0 = cl(need, dist0 * (asp < 1 ? .85 : .95), Math.min(26, dist0 * 1.6));
+      midX = (Math.min(...v.frame) + Math.max(...v.frame)) / 2;
+    } else dist0 *= cl(.527 / hT, 1, 1.35);
+    // le cadrage glisse doucement d'une position à l'autre, sans à-coups
+    const sm = reduceMotion || V.camD == null ? 1 : .07;
+    V.camD = V.camD == null ? dist0 : lerp(V.camD, dist0, sm); V.camM = V.camM == null ? midX : lerp(V.camM, midX, sm);
+    const c = dW(lerp(V.camM, v.focus ? v.focus.x : V.camM, fk), 210);
+    const dist = V.camD * (1 - .38 * fk);
     let px = -s * dist, py = dist * (.48 - .14 * fk), pz = c.z, lx = s * 1.2, ly = .5 + .35 * fk, lz = c.z;
     if (v.intro && !reduceMotion) {
       if (V.introAt == null) V.introAt = t;
       const e = ease((t - V.introAt) / 1300);
       px = lerp(-s * 26, px, e); py = lerp(16, py, e); pz = lerp(c.z + s * 8, pz, e);
+    }
+    // en portrait, la caméra se place dans ton dos, comme dans un jeu à la troisième personne : l'action vient vers
+    // toi (ou part devant toi) dans la profondeur, et l'écran haut est rempli par le terrain et les tribunes
+    if (asp < 1.15 && v.me != null) {
+      if (Math.abs(cam.fov - 50) > .05) { cam.fov = 50; cam.updateProjectionMatrix(); }
+      const me = dW(v.me, v.meY ?? 210), zs = (v.frame || []).map(x => dW(x, 210).z), mz = zs.length ? (Math.min(...zs) + Math.max(...zs)) / 2 : me.z + 5;
+      // près de ton but (sortie aérienne, duel de la tête), elle se met face à toi, côté terrain, pour te voir avec le but derrière
+      const dir = (Math.sign(mz - me.z) || 1) * (v.rev ? -1 : 1), f = v.focus ? dW(v.focus.x, v.focus.y ?? 210) : me;
+      const at = { x: lerp(me.x, f.x, fk), z: lerp(me.z, f.z, fk) }, back = (v.rev ? 9.5 : 7.2) * (1 - .3 * fk);
+      const want = { px: at.x * .7 - s * 1.4, py: (v.rev ? 4.6 : 3.4) - .8 * fk, pz: at.z - dir * back, lx: at.x * .5, ly: .9, lz: at.z + dir * (9 - 5 * fk) };
+      if (v.intro && !reduceMotion) { const e = ease((t - V.introAt) / 1300); want.py = lerp(15, want.py, e); want.pz = lerp(at.z - dir * 22, want.pz, e); want.px = lerp(-s * 10, want.px, e); }
+      const k = reduceMotion || !V.bh ? 1 : .12;
+      V.bh = V.bh || {}; for (const q in want) V.bh[q] = V.bh[q] == null ? want[q] : lerp(V.bh[q], want[q], k);
+      ({ px, py, pz, lx, ly, lz } = V.bh);
+      // jamais derrière le filet : près de ton but, la caméra reste devant la ligne et monte pour voir par-dessus
+      if (pz < .8) { py += (.8 - pz) * .55; pz = .8; }
     }
     if (v.shake > 0 && !reduceMotion) { px += Math.sin(t * .09) * .06 * v.shake; py += Math.cos(t * .11) * .05 * v.shake; }
     cam.position.set(px, py, pz); cam.lookAt(lx, ly, lz); cam.updateMatrixWorld();
@@ -682,6 +759,14 @@ const Stade3D = (() => {
     }
     R.rainT = t;
     if (R.crowd) { R.crowd.U.uTime.value = t; R.crowd.U.uJump.value += ((jump ? 1 : 0) - R.crowd.U.uJump.value) * .12; }
+    // flashs : rares pendant l'attente, en rafale quand le stade exulte
+    if (R.flashes && R.crowd && R.crowd.mesh.visible && !reduceMotion) {
+      const rate = jump ? .35 : .025, sp = R.crowd.spots;
+      for (const f of R.flashes) {
+        if (f.visible && t - f.userData.t > 70) f.visible = false;
+        else if (!f.visible && Math.random() < rate) { const q = sp[(Math.random() * sp.length) | 0]; if (q) { f.position.set(q.p.x, q.p.y + 1, q.p.z); f.visible = true; f.userData.t = t; } }
+      }
+    } else if (R.flashes) for (const f of R.flashes) f.visible = false;
     perf(t);
     if (R.comp) { R.rp.camera = cam; R.comp.render(); } else R.renderer.render(R.scene, cam);
   }

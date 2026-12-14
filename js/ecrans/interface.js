@@ -79,7 +79,10 @@ if(typeof document!=="undefined"&&document.addEventListener) document.addEventLi
 },true);
 // titre principal de l'écran affiché : s'il ne change pas, c'est le même écran mis à jour (l'été après un talent, des vacances…)
 const screenHead = ()=>document.querySelector("#app .fade h1, #app .fade h2")?.textContent||null;
+// la « signature » d'un écran : son titre et le début de son texte (le centre de formation garde la même phase d'un écran à l'autre)
+const screenSig = ()=>{ const f = document.querySelector("#app .fade"); if(!f) return ""; const h = f.querySelector("h1,h2"), q = f.querySelector(":scope>p,.cf-nar,.story p"); return (h?h.textContent:"")+"|"+(q?q.textContent.slice(0,80):""); };
 function render(html){
+  const sig0 = screenSig();
   const app = $("#app"), content = takeToast()+`<div class="fade" tabindex="-1">${html}</div>`;
   const hudEl = document.getElementById("hudBox"), scr = document.getElementById("screen"), navEl = document.getElementById("navBox");
   const phase = p?p.phase:null, still = !!phase&&phase===lastPhase;
@@ -96,6 +99,25 @@ function render(html){
   if(still) app.querySelector(".fade")?.classList.add("still");
   if(still&&head&&head===screenHead()&&!document.querySelector("#app .decide")) keepView(y,tap); else placeView();
   focusScreen();
+  if(!still||sig0!==screenSig()) storyReveal();
+}
+// un nouvel écran se raconte : l'image, le titre, puis chaque paragraphe et chaque réplique arrivent l'un après l'autre,
+// et les choix en dernier. Le moindre toucher (ou une touche) affiche tout d'un coup ; animations réduites : rien ne bouge.
+function storyReveal(){
+  const f = document.querySelector("#app .fade");
+  if(!f||typeof matchMedia!=="function"||matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const parts = /** @type {HTMLElement[]} */ ([...f.children]).filter(e=>!e.matches(".toast,script,style")&&e.getBoundingClientRect().height>0);
+  if(parts.length<3) return;
+  let i = 0;
+  for(const e of parts){
+    // un long écran (tableau de bord, bilan) ne fait pas attendre : on ne décale que les premiers blocs
+    const d = Math.min(i, 8)*.11 + (e.matches(".decide")?.08:0);
+    e.style.setProperty("--rv", d.toFixed(2)+"s"); e.classList.add("rv"); i++;
+  }
+  f.classList.add("reveal");
+  const done = ()=>{ f.classList.add("revealed"); removeEventListener("pointerdown",done,true); removeEventListener("keydown",done,true); };
+  addEventListener("pointerdown",done,true); addEventListener("keydown",done,true);
+  setTimeout(done, 2200);
 }
 // même écran redessiné : le bouton touché (ou, s'il a disparu, son cadre) revient à la même hauteur ; sinon la vue ne bouge pas
 function keepView(y,tap){

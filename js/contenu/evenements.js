@@ -535,7 +535,7 @@ const EV_PERSO = {
   bagarre:()=>p.rel?.mate?`Le ton monte dans le vestiaire, puis les poings partent : ${MATE()} et ${JEAL()} roulent par terre entre les bancs. Tout le monde se tourne vers toi.`:null,
   dj:()=>hasCrew("capitaine")?`${crewN("capitaine")} te tend l'enceinte du vestiaire, très solennel : « À partir d'aujourd'hui, c'est toi le DJ. Si on perd, c'est ta faute. »`:null,
   maillotFan:()=>fromCentre()&&p.cf.mem?.nino?"Après une défaite, un gamin en larmes t'attend près du car et te réclame ton maillot. Il a l'âge de Nino, le jour de l'essai, sous la pluie.":null,
-  livre:()=>fromCentre()?"Dans ton casier, un livre sur la préparation mentale des athlètes. Un post-it dépasse, à l'écriture penchée que tu connais par cœur : « Page 112. R. V. »":null,
+  livre:()=>fromCentre()&&!(p.used||{}).cfCarnet?"Dans ton casier, un livre sur la préparation mentale des athlètes. Un post-it dépasse, à l'écriture penchée que tu connais par cœur : « Page 112. R. V. »":null,
   drone:()=>`Un drone survole l'entraînement à la veille du derby. ${coachN()} hurle vers le ciel en agitant sa casquette.${hasCrew("veteran")?` ${crewN("veteran")}, blasé : « Ils font ça tous les ans. »`:" Espionnage ?"}`,
   insomnie:()=>fromCentre()?T("3 h du matin, la veille d'un grand match. Impossible de dormir. L'écran de ton téléphone s'allume : « Tu dors pas, hein ? Moi non plus. » C'est {par}."):null
 };
