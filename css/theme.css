@@ -815,3 +815,16 @@ body{overflow-x:hidden}
 .fade.reveal>.rv.cf-say>div{animation:bubbleIn .5s cubic-bezier(.2,1.3,.4,1) both;animation-delay:calc(var(--rv,0s) + .08s);transform-origin:0 50%}
 .fade.reveal.revealed>.rv.cf-say>div{animation:none}
 @keyframes bubbleIn{from{opacity:0;transform:scale(.85)}to{opacity:1;transform:none}}
+
+/* ============ penalty, tirs au but et coup franc en plein écran ============
+   Le dessin garde ses 800 × 560 : il remplit la hauteur libre, centré, rogné sur les côtés au besoin (le but reste
+   entier : en portrait, jamais plus de 1,85 fois la largeur de l'écran). Les boutons de tir restent sous la scène. */
+.penmode.pen-set.immersive .pen-stage{display:flex;align-items:center;justify-content:center;background:radial-gradient(ellipse at 50% 40%,#101a3a,#04060d 70%)}
+.penmode.pen-set.immersive .pen-stage canvas,.penmode.pen-set.immersive .pen-stage.has-3d canvas:not(.pen-3d),.penmode.pen-set.immersive .pen-stage .pen-3d{
+  inset:auto!important;top:50%!important;left:50%!important;height:min(100%,130vw)!important;width:auto!important;aspect-ratio:800/560!important;transform:translate(-50%,-50%)!important}
+.penmode.pen-set.immersive .pen-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.penmode.pen-set.immersive .pen-board{pointer-events:none;background:rgba(3,4,14,.6);padding:6px 10px;border-radius:10px}
+.penmode.pen-set.immersive .pen-hint{position:relative;top:auto;padding:8px 16px 2px;background:#04060d}
+.penmode.pen-set.immersive .pen-styles{padding:6px 12px 0;background:#04060d}
+.penmode.pen-set.immersive .pen-styles button{padding:8px 10px}
+@media (max-width:480px){.penmode.pen-set.immersive .pen-styles.pen-shot{grid-template-columns:repeat(3,1fr)}.penmode.pen-set.immersive .pen-styles small{display:none}}

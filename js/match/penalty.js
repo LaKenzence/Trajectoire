@@ -219,6 +219,16 @@ const Penalty = (() => {
     document.body.appendChild(el);
     S.el = el; S.cv = el.querySelector("canvas"); S.ctx = S.cv.getContext("2d");
     S.v3 = typeof Stade3D !== "undefined" && Stade3D.ok() ? Stade3D.attach(el.querySelector(".pen-stage"), o) : null;
+    // en 3D, plein écran comme les duels : la scène prend toute la hauteur libre, le titre est posé dessus,
+    // et l'ouverture est filmée comme au cinéma (bandes noires, titre qui claque)
+    if (S.v3) {
+      el.classList.add("immersive", "cine");
+      const intro = document.createElement("div"); intro.className = "duel-intro"; intro.setAttribute("aria-hidden", "true");
+      intro.innerHTML = "<b></b><span></span>"; intro.querySelector("b").textContent = o.title; intro.querySelector("span").textContent = o.mode === "shootout" ? "Tirs au but" : o.mode === "fk" || o.mode === "fksave" ? "Coup franc" : "Penalty";
+      el.querySelector(".pen-stage").appendChild(intro);
+      const session = S;
+      requestAnimationFrame(() => requestAnimationFrame(() => { intro.classList.add("go"); setTimeout(() => { if (S === session) el.classList.remove("cine"); }, 1300); }));
+    }
     // au doigt : glisser depuis le ballon tire (direction = coin, vitesse = puissance, courbe = effet) ; un simple appui joue comme avant
     S.cv.addEventListener("pointerdown", e => {
       const w = toWorld(e);
@@ -272,7 +282,7 @@ const Penalty = (() => {
   function cropX() {
     const st = S.cv.parentElement; if (!st || !st.getBoundingClientRect) return 0;
     const r = S.cv.getBoundingClientRect(), sr = st.getBoundingClientRect();
-    return r.width ? cl((sr.left - r.left) / r.width * W, 0, 140) : 0;
+    return r.width ? cl((sr.left - r.left) / r.width * W, 0, 200) : 0;
   }
   function toScreen(e) { const r = S.cv.getBoundingClientRect(); return { x: (e.clientX - r.left) / r.width * W, y: (e.clientY - r.top) / r.height * H }; }
   function toWorld(e) {
