@@ -343,25 +343,36 @@ const MINI_BRIEF = {
   aerien:{icon:"shield",title:"Sortie aérienne",steps:["Un centre arrive dans ta surface.","Suis le ballon jusqu'au cercle devant ton but.","Sors (Espace ou clic) quand le cercle devient vert, avant que l'attaquant ne saute."]},
   passe:{icon:"target",title:"La passe qui tue",steps:["Trois défenseurs bougent entre toi et ton attaquant.","La ligne de passe est rouge quand elle est coupée, verte quand elle est libre.","Passe (Espace ou clic) quand elle est verte. Le pressing arrive : ne traîne pas."]}
 };
+// les mêmes, quand l'action se joue en direct, en 3D (action.js) : au doigt, puis au clavier et à la souris
+const ACTION_BRIEF = {
+  dribble:{touch:["Glisse le doigt à gauche ou à droite pour diriger ta course.","Un défenseur se baisse ? Il va se jeter. Attends la flèche verte, puis glisse vite de ce côté.","Les deux sont battus : glisse vers le but, vise loin du gardien et lâche pour frapper."],
+    keys:["Dirige ta course avec ← et → (ou à la souris, en glissant).","Un défenseur se baisse ? Il va se jeter. Attends la flèche verte, puis appuie de ce côté.","Les deux sont battus : clique dans le but, loin du gardien, pour frapper."]},
+  frappe:{touch:["Tu as le ballon à 30 mètres. Glisse à gauche ou à droite pour te démarquer.","Un défenseur se jette ? Attends la flèche verte, puis glisse vite de ce côté.","Glisse vers le but pour viser, loin du gardien, et lâche pour frapper. Un défenseur dans l'axe peut contrer."],
+    keys:["Tu as le ballon à 30 mètres. Démarque-toi avec ← et →.","Un défenseur se jette ? Attends la flèche verte, puis appuie de ce côté.","Clique dans le but, loin du gardien, pour frapper. Un défenseur dans l'axe peut contrer."]}
+};
 // renvoie une promesse : true pour jouer, false pour laisser le jeu simuler
 // en carrière, un joueur de champ tire mais ne plonge pas : son gardien garde les cages
 const SHOOTOUT_CHAMP = ["Tu tires les penalties de ton équipe. Ton gardien, lui, s'occupe de ceux d'en face.","Choisis d'abord TON rang : le premier, ou le cinquième, celui qui peut tout décider.","Pour tirer, glisse du ballon vers le coin visé."];
 function miniBrief(kind,title,sub,opts){
-  const b0 = MINI_BRIEF[kind];
+  const live = typeof Action!=="undefined"&&Action.hoped(kind)&&ACTION_BRIEF[kind];
+  const b0 = live?{...MINI_BRIEF[kind],steps:live[matchMedia("(pointer: coarse)").matches?"touch":"keys"]}:MINI_BRIEF[kind];
   const b = b0&&kind==="shootout"&&typeof p!=="undefined"&&p&&p.pos!=="GB"?{...b0,steps:SHOOTOUT_CHAMP}:b0;
   if(!b||typeof document==="undefined"||!document.body) return Promise.resolve(true);
   // le stade 3D se charge pendant qu’on lit la consigne
-  if(typeof Stade3D!=="undefined"&&["shoot","save","fk","fksave","shootout"].includes(kind)) Stade3D.load();
+  if(typeof Stade3D!=="undefined"&&(live||["shoot","save","fk","fksave","shootout"].includes(kind))) Stade3D.load();
   // déjà joué une fois en carrière : le choix « À JOUER » suffit, on entre directement dans le mini-jeu
   // (sa consigne courte et son bouton « Simuler » restent affichés dessous)
-  const played = typeof loadMiniStats==="function"&&(loadMiniStats()[kind]?.n||0)>=1;
+  // (la première fois qu'un geste se joue en direct, les commandes ont changé : on les explique)
+  let fresh = false;
+  if(live) try{ fresh = !localStorage.getItem("trajectoire_direct_"+kind); localStorage.setItem("trajectoire_direct_"+kind,"1"); }catch(e){}
+  const played = !fresh&&typeof loadMiniStats==="function"&&(loadMiniStats()[kind]?.n||0)>=1;
   if(played&&opts?.eyebrow!=="Entraînement") return Promise.resolve(true);
   return new Promise(res=>{
     const el = document.createElement("div");
     el.className = "brief"; el.setAttribute("role","dialog"); el.setAttribute("aria-modal","true"); el.setAttribute("aria-label",title||b.title);
     // à l'entraînement, déjà joué trois fois : la consigne se replie (on la rouvre d'un clic)
-    const known = typeof loadMiniStats==="function"&&(loadMiniStats()[kind]?.n||0)>=3;
-    const howto = `${typeof miniDemo==="function"?miniDemo(kind):""}<ol class="brief-steps">${b.steps.map(s=>`<li>${esc(touchTxt(s))}</li>`).join("")}</ol>`;
+    const known = !fresh&&typeof loadMiniStats==="function"&&(loadMiniStats()[kind]?.n||0)>=3;
+    const howto = `${typeof miniDemo==="function"?miniDemo(kind,!!live):""}<ol class="brief-steps">${b.steps.map(s=>`<li>${esc(touchTxt(s))}</li>`).join("")}</ol>`;
     el.innerHTML = `<div class="brief-card"><span class="brief-ic">${ic(b.icon)}</span><p class="brief-eyebrow">${esc(opts?.eyebrow||"Mini-jeu")}</p><h2>${esc(title||b.title)}</h2>${sub?`<p class="muted">${esc(sub)}</p>`:""}
       ${known?`<details class="brief-fold"><summary>Revoir la consigne</summary>${howto}</details>`:howto}
       <button class="btn primary brief-go" type="button">Je suis prêt</button><button class="btn ghost brief-sim" type="button">${esc(opts?.simLabel||"Laisser le jeu simuler")}</button>

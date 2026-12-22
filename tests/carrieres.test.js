@@ -668,3 +668,30 @@ test("un geste des 5 du jour quitté en route compte comme manqué", async () =>
   assert.deepStrictEqual(JSON.parse(g.run("JSON.stringify(cinqLoad().days[today()])")), { r: [true, false] });
   assert.match(g.lastRender(), /quittée pendant le geste/);
 });
+
+test("l'action jouée en direct récompense le bon geste : sans rien faire on perd, en jouant bien on marque souvent", () => {
+  const g = createGame({ seed: 5 });
+  const rate = (kind, good) => g.run(`(()=>{
+    let ok = 0; const N = 300;
+    for(let i=0;i<N;i++){
+      const w = World.create({kind:"${kind}",skill:.55,pressure:.15}); let dodge = null, shot = null;
+      while(!w.res&&w.t<20){
+        for(const e of w.events.splice(0)){
+          if(e.n==="annonce"&&${good}) dodge = {t:w.t+w.tell-.02,d:-w.defs[e.i].lean};
+          if(e.n==="tire"&&"${kind}"==="dribble"||e.n==="efface"&&"${kind}"==="frappe") shot = w.t+.3;
+        }
+        if(dodge&&w.t>=dodge.t){ World.crochet(w,dodge.d); dodge = null; }
+        if(shot&&w.t>=shot&&!w.shot) World.shoot(w,(w.me.x>0?-1:1)*2.8,1);
+        World.step(w,1/60);
+      }
+      if(!w.res) throw new Error("action sans fin : "+w.phase);
+      if([w.me.x,w.ball.x,w.ball.y,w.ball.z].some(v=>!Number.isFinite(v))) throw new Error("position invalide");
+      if(w.res.success) ok++;
+    }
+    return ok/N; })()`);
+  for (const k of ["dribble", "frappe"]) {
+    assert.strictEqual(rate(k, false), 0, `${k} : gagné sans rien faire`);
+    const r = rate(k, true);
+    assert.ok(r > .5, `${k} bien joué : ${r}`);
+  }
+});

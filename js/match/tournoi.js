@@ -60,7 +60,7 @@ function tourneyPick(i){
   const T = p.tourney, C = T.cur, opp = tourneyOpp(T), o = tourneyAct().o[i];
   if(ui.penOk==null) markAct(C.act);
   // penalties et coups francs se jouent pour de vrai, comme dans le match clé
-  if(o.duel&&ui.penOk==null&&!ui.quick&&minisOn("duel")) return void playDuel(o.duel).then(ok=>{ ui.penOk = ok; tourneyPick(i); });
+  if(o.duel&&ui.penOk==null&&!ui.quick&&minisOn("duel")) return void playDuel(o.duel,!!o.ok.us&&o.ok.me==="g").then(ok=>{ ui.penOk = ok; tourneyPick(i); });
   if(o.pen&&ui.penOk==null&&!ui.quick&&typeof Penalty!=="undefined"&&minisOn("pen")){
     const go = (mode,title,then)=>{ playMini(mode,title,opp).then(then); };
     if(o.pen==="save"||o.pen==="fksave") return go(o.pen,o.pen==="save"?"Penalty contre ta sélection":"Coup franc contre ta sélection",ok=>{ ui.penOk = ok; tourneyPick(i); });

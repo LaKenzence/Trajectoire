@@ -832,3 +832,28 @@ dico("en", {
 "Une carrière entière, le même départ pour tous, un classement":"A full career, the same start for everyone, one leaderboard",
 "Résumé":"Summary","Palmarès":"Honours","Saisons":"Seasons","Souvenirs":"Memories","Copier mon bilan":"Copy my review","Image story":"Story image","Voir tous les succès":"See all achievements"
 });
+
+/* ============ L'action jouée en direct (action.js) ============ */
+dico("en", {
+"Glisse le doigt à gauche ou à droite pour te diriger. Quand un défenseur se baisse, attends la flèche verte et glisse vite de ce côté. Puis glisse vers le but pour frapper":"Slide your finger left or right to steer. When a defender crouches, wait for the green arrow and swipe quickly that way. Then swipe towards the goal to shoot",
+"Glisse à gauche ou à droite pour te démarquer. Glisse vers le but pour viser, lâche pour frapper. Vise loin du gardien":"Slide left or right to find space. Slide towards the goal to aim, let go to shoot. Aim away from the keeper",
+"pour te diriger. Quand un défenseur se baisse, attends la flèche verte et appuie de ce côté. Puis clique dans le but pour frapper":"to steer. When a defender crouches, wait for the green arrow and press that way. Then click in the goal to shoot",
+"pour te démarquer. Clique dans le but pour frapper, loin du gardien":"to find space. Click in the goal to shoot, away from the keeper",
+"Glisse le doigt à gauche ou à droite pour diriger ta course":"Slide your finger left or right to steer your run",
+"Un défenseur se baisse ? Il va se jeter. Attends la flèche verte, puis glisse vite de ce côté":"A defender crouches? He is about to dive in. Wait for the green arrow, then swipe quickly that way",
+"Les deux sont battus : glisse vers le but, vise loin du gardien et lâche pour frapper":"Both beaten: slide towards the goal, aim away from the keeper and let go to shoot",
+"Dirige ta course avec ← et → (ou à la souris, en glissant":"Steer your run with ← and → (or drag with the mouse",
+"Un défenseur se baisse ? Il va se jeter. Attends la flèche verte, puis appuie de ce côté":"A defender crouches? He is about to dive in. Wait for the green arrow, then press that way",
+"Les deux sont battus : clique dans le but, loin du gardien, pour frapper":"Both beaten: click in the goal, away from the keeper, to shoot",
+"Tu as le ballon à 30 mètres. Glisse à gauche ou à droite pour te démarquer":"You have the ball 30 metres out. Slide left or right to find space",
+"Un défenseur se jette ? Attends la flèche verte, puis glisse vite de ce côté":"A defender dives in? Wait for the green arrow, then swipe quickly that way",
+"Glisse vers le but pour viser, loin du gardien, et lâche pour frapper. Un défenseur dans l'axe peut contrer":"Slide towards the goal to aim, away from the keeper, and let go to shoot. A defender in the way can block it",
+"Tu as le ballon à 30 mètres. Démarque-toi avec ← et →":"You have the ball 30 metres out. Find space with ← and →",
+"Un défenseur se jette ? Attends la flèche verte, puis appuie de ce côté":"A defender dives in? Wait for the green arrow, then press that way",
+"Clique dans le but, loin du gardien, pour frapper. Un défenseur dans l'axe peut contrer":"Click in the goal, away from the keeper, to shoot. A defender in the way can block it",
+"Il se jette : glisse du côté de la flèche verte":"He dives in: swipe towards the green arrow","Démarque-toi, puis glisse vers le but":"Find space, then swipe towards the goal",
+"Les projecteurs s'allument":"The floodlights are coming on","Ralenti":"Replay","Il va se jeter":"He is about to dive in","ATTENDS":"WAIT","EFFACÉ":"BEATEN","La voie est libre":"The way is clear",
+"Glisse vers le but et lâche":"Swipe at the goal and let go","Clique dans le but":"Click in the goal","Glisse à gauche ou à droite":"Slide left or right","pour te diriger":"to steer",
+"TACLÉ":"TACKLED","BUT":"GOAL","À CÔTÉ":"WIDE","AU-DESSUS":"OVER THE BAR","CONTRÉ":"BLOCKED","LE POTEAU":"OFF THE POST","LE GARDIEN SORT":"THE KEEPER CLAIMS IT","TROP PRÈS : REPRIS":"TOO CLOSE: TACKLED",
+"L'action en 3D, vue dans ton dos. Flèches gauche et droite pour te diriger, clic dans le but pour frapper":"The action in 3D, seen from behind you. Left and right arrows to steer, click in the goal to shoot"
+});

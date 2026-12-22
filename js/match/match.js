@@ -173,7 +173,7 @@ const isDecisive = m=>!m.simDone&&m.step<m.mins.length&&(m.step>=m.mins.length-1
 function matchPick(i){
   const m = p.match, a = matchActions()[m.tpl[m.step]], o = a.o[i];
   const bu = m.us, bt = m.them, bp = m.perf, dec = isDecisive(m);
-  if(o.duel&&ui.penOk==null&&!ui.quick&&minisOn("duel")){ playDuel(o.duel).then(ok=>{ ui.penOk = ok; matchPick(i); }); return; }
+  if(o.duel&&ui.penOk==null&&!ui.quick&&minisOn("duel")){ playDuel(o.duel,!!o.ok.us&&o.ok.me==="g").then(ok=>{ ui.penOk = ok; matchPick(i); }); return; }
   if(o.pen&&ui.penOk==null&&!ui.quick&&typeof Penalty!=="undefined"&&minisOn("pen")){
     if(o.pen==="save"||o.pen==="fksave"){ playMini(o.pen,o.pen==="save"?"Penalty contre ton équipe":"Coup franc contre ton équipe",m.opp).then(ok=>{ ui.penOk = ok; matchPick(i); }); return; }
     if(o.pen==="fk"){ playMini("fk","Coup franc pour ton équipe !",m.opp).then(ok=>{ ui.penOk = ok; ui.penRes = ok; matchPick(i); }); return; }

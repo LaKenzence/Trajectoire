@@ -556,7 +556,7 @@ body{overflow-x:hidden}
 .chap-last .chap-st{color:#ffb3bd;font-weight:600}
 
 /* mini-jeux 3D : couleurs de retransmission et vignettage */
-.pen-stage.has-3d .pen-3d{filter:saturate(1.28) contrast(1.12) brightness(1.04)}
+.pen-stage.has-3d .pen-3d{filter:contrast(1.16) saturate(1.22) brightness(1.04)}
 .pen-stage.has-3d::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:2;background:radial-gradient(ellipse at 50% 45%,transparent 58%,rgba(0,0,10,.45) 100%)}
 .mate.gone{opacity:.72}
 /* la panoplie du Panthéon */
@@ -795,6 +795,13 @@ body{overflow-x:hidden}
 @keyframes duelIntro{0%{opacity:0;transform:scale(1.9) skewX(-8deg);filter:blur(6px)}14%{opacity:1;transform:scale(1) skewX(-8deg);filter:none}
   22%{transform:scale(1.04) skewX(-8deg)}30%{transform:scale(1) skewX(-8deg)}78%{opacity:1;transform:scale(1.02) skewX(-8deg)}100%{opacity:0;transform:scale(1.12) translateX(14%) skewX(-8deg);filter:blur(3px)}}
 @media (prefers-reduced-motion:reduce){.penmode.immersive.cine:not(.cine-win):not(.cine-lose) .duel-intro.go{animation:none;opacity:0}}
+
+.act-load{position:fixed;inset:0;z-index:41;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 30%,#141d45,#04060d 70%);color:#fff;font:800 1.3rem var(--display);letter-spacing:.06em;text-transform:uppercase;animation:storyIn .3s both}
+/* le ralenti d'une action réussie */
+.act-replay{position:absolute;z-index:6;left:18px;bottom:calc(9% + 16px);display:none;align-items:center;gap:8px;font:800 1rem var(--display);letter-spacing:.14em;text-transform:uppercase;color:#fff;background:rgba(6,8,20,.72);padding:6px 12px;border-radius:6px;pointer-events:none}
+.act-replay::before{content:"";width:9px;height:9px;border-radius:50%;background:#ff4d3d}
+.penmode.replay .act-replay{display:flex}
+.penmode.immersive.action .pen-stage canvas{cursor:default;outline:none}
 
 /* ============ écrans racontés : chaque bloc arrive l'un après l'autre (storyReveal) ============ */
 .fade.reveal>.rv{animation:storyIn .55s cubic-bezier(.2,.8,.2,1) both;animation-delay:var(--rv,0s)}

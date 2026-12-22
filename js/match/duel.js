@@ -24,8 +24,9 @@ const Duel = (() => {
   let D = null;
 
   function play(opts) {
-    const wait = typeof Stade3D !== "undefined" ? Stade3D.whenReady(1200) : Promise.resolve(false);
-    return wait.then(() => start(opts));
+    const wait = typeof Action !== "undefined" && Action.hoped(opts.kind) ? Action.ready() : typeof Stade3D !== "undefined" ? Stade3D.whenReady(1200) : Promise.resolve(false);
+    // avec la 3D, le dribble et la frappe de loin se jouent en direct (action.js) ; ici, leur version en 2D
+    return wait.then(() => typeof Action !== "undefined" && Action.can(opts.kind) ? Action.play(opts) : start(opts));
   }
   function start(opts) {
     return new Promise(resolve => {
@@ -587,9 +588,10 @@ function cycleMinis(btn) {
   if (btn) btn.textContent = MINIS_LABELS[minisMode];
 }
 const miniChip = o => (o.duel && minisOn("duel")) || (o.pen && minisOn("pen")) ? '<span class="chip">🎮 À jouer</span>' : "";
-function playDuel(kind) {
+// goal : l'action peut finir par un but ; la frappe se joue alors vraiment, et son résultat (ui.penRes) décide du but
+function playDuel(kind, goal) {
   if (ui.quick || !minisOn("duel")) return Promise.resolve(null);
   if (typeof miniInterrupted === "function" && miniInterrupted(kind)) return Promise.resolve(false);
   const opp = p.match?.opp, t = penTeams(opp);
-  return miniBrief(kind,DUEL_TITLES[kind],opp?`Face ${oppA(opp)}`:"").then(go=>!go?Math.random()<0.45+penSkill()*0.3:(miniLockStart(kind),Duel.play({ kind, skill: penSkill(), pressure: penPressure(), title: DUEL_TITLES[kind], sub: opp ? `Face à ${opp.name}` : "", us: t.us, them: t.them, ...(typeof miniVenue === "function" ? miniVenue() : {}) })).then(r => { miniLockEnd(); if (!r.skipped) recordMini(kind, r.success); return r.success; }));
+  return miniBrief(kind,DUEL_TITLES[kind],opp?`Face ${oppA(opp)}`:"").then(go=>!go?Math.random()<0.45+penSkill()*0.3:(miniLockStart(kind),Duel.play({ kind, finish: !!goal, skill: penSkill(), pressure: penPressure(), title: DUEL_TITLES[kind], sub: opp ? `Face à ${opp.name}` : "", us: t.us, them: t.them, ...(typeof miniVenue === "function" ? miniVenue() : {}) })).then(r => { miniLockEnd(); if (!r.skipped) recordMini(kind, r.success); if (goal && r.goal != null) ui.penRes = r.goal; return r.success; }));
 }

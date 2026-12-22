@@ -104,8 +104,20 @@ MINI_DEMO.frappe = () => dGoalScene(`<rect x="70" y="36" width="30" height="76" 
     ${dTap(60, 150, .4)}${dSay("LUCARNE !", .62, .9)}${dCap("Frappe quand le viseur est dans le vert")}`);
 
 
-function miniDemo(kind) {
-  const d = MINI_DEMO[kind];
+// les gestes joués en direct (action.js), vus de haut : tu montes vers le but
+const LIVE_DEMO = {
+  dribble: () => dPitch(`<g opacity="0">${dA("opacity", [[0, 0], [.27, 0], [.28, 1], [.5, 1], [.51, 0], [1, 0]])}<path d="M132 96l-10 10 10 10M112 96l-10 10 10 10" fill="none" stroke="#3ee08f" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></g>
+    <g>${dT([[0, "160 52"], [.3, "164 60"], [.46, "190 104"], [1, "190 104"]])}<circle r="24" fill="none" stroke="#ff4d3d" stroke-width="3" opacity="0">${dShow(.14, .4)}</circle>${dPlayer("#ff6b6b")}</g>
+    <g>${dT([[0, "160 140"], [.3, "160 112"], [.42, "112 92"], [.6, "116 62"], [.85, "150 26"], [1, "150 26"]])}${dPlayer("#f7c548", true)}<g transform="translate(2 -17)">${dBall(5)}</g></g>
+    ${dFinger("M270 128L214 128", .3, .42)}${dSay("EFFACÉ !", .5, .85)}${dCap("Il se jette : glisse du côté de la flèche verte")}`),
+  frappe: () => dGoalScene(`${dKeeper("#4f6bd8", [[0, "160 108"], [.5, "160 108"], [.62, "205 100"], [.9, "205 100"], [.92, "160 108"], [1, "160 108"]], [.5, .9, 70])}
+    <g>${dT([[0, "150 134"], [.1, "150 134"], [.36, "176 136"], [1, "176 136"]])}${dPlayer("#ff6b6b")}</g>
+    <g>${dT([[0, "160 158"], [.08, "160 158"], [.28, "120 158"], [1, "120 158"]])}${dPlayer("#f7c548", true)}</g>
+    <g>${dT([[0, "160 143"], [.08, "160 143"], [.28, "120 143"], [.46, "120 143"], [.62, "88 52"], [.9, "88 52"], [.901, "160 143"], [1, "160 143"]])}${dBall()}</g>
+    ${dFinger("M120 150L90 56", .3, .46)}${dSay("LUCARNE !", .62, .9)}${dCap("Démarque-toi, puis glisse vers le but")}`)
+};
+function miniDemo(kind, live) {
+  const d = live && LIVE_DEMO[kind] || MINI_DEMO[kind];
   return d ? `<div class="brief-demo"><svg viewBox="0 0 320 180" role="img" aria-label="Démonstration animée du geste">${d()}</svg></div>` : "";
 }
 // à appeler une fois la démo dans la page : figée sur le moment clé si les animations sont réduites
