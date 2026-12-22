@@ -2,8 +2,9 @@
 // Remplace, quand la 3D est là, le dribble et la frappe de loin de duel.js (qui restent en repli, en 2D).
 // Tout est en mètres et en secondes : le but adverse est à z = 0, tu pars de z ≈ 34 et tu cours vers lui ; x va de gauche
 // (négatif) à droite. `World` contient les règles, sans aucun dessin (on peut donc les simuler) ; `Action` fait le reste.
+// Les autres gestes (tacle, sortie, têtes, passe, transversale) ont leurs règles dans gestes.js et passent par le même écran.
 // Action.play({kind, skill, pressure, finish, …}) renvoie une promesse {success, goal, skipped}.
-const ACTION_KINDS = ["dribble", "frappe"];
+const ACTION_KINDS = ["dribble", "frappe", ...Object.keys(Gestes)];
 const World = (() => {
   const lerp = (a, b, t) => a + (b - a) * t, cl = (v, a, b) => Math.max(a, Math.min(b, v)), rnd = (a, b) => a + Math.random() * (b - a);
   const GW = 3.66, GH = 2.44, RUN = 6, STEER = 4.4, BURST = 7, BURST_T = .27, WIDE = 8;
@@ -69,7 +70,7 @@ const World = (() => {
       const sp = RUN * (m.burst > 0 ? .82 : w.phase === "shoot" ? .82 : 1) * (w.kind === "frappe" ? .8 : 1);
       m.z -= sp * dt;
       // le ballon part devant à chaque touche et précède le crochet
-      const touch = .62 + .32 * Math.abs(Math.sin(w.t * Math.PI * 2 / .83));
+      const touch = .55 + .42 * Math.abs(Math.sin(w.t * Math.PI / .54));
       m.bx += (m.side * .075 - m.bx) * Math.min(1, dt * 14);
       w.ball = { x: m.x + .1 + m.bx, y: .11, z: m.z - touch };
     }
@@ -149,7 +150,9 @@ const Action = (() => {
     keys: { dribble: "← → pour te diriger. Quand un défenseur se baisse, attends la flèche verte et appuie de ce côté. Puis clique dans le but pour frapper.", frappe: "← → pour te démarquer. Clique dans le but pour frapper, loin du gardien." }
   };
   // le côté laissé libre par le défenseur s'ouvre juste avant qu'il ne se jette
-  const OPEN = .24, KICK = .43, AIM_KEYS = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, 1], ArrowDown: [0, -1] };
+  // la course : un tour de jambes toutes les 0,54 s, et une touche de balle par foulée
+  const RATE = .8333 / .54;
+  const OPEN = .24, KICK = .42, AIM_KEYS = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, 1], ArrowDown: [0, -1] };
   /** @type {any} */ let D = null;
 
   const can = kind => ACTION_KINDS.includes(kind) && !reduceMotion && typeof Stade3D !== "undefined" && Stade3D.ok();
@@ -164,8 +167,8 @@ const Action = (() => {
   function play(opts) {
     return new Promise(resolve => {
       if (D) close();
-      const w = World.create(opts);
-      D = { opts, resolve, w, state: "intro", now: performance.now(), st: 0, end: 0, scale: 1, rec: [], keys: {}, aim: null, ptr: null, dirs: {}, shake: 0, cam: null, best: null };
+      const g = Gestes[opts.kind] || null, w = (g || World).create(opts);
+      D = { opts, resolve, w, g, mouse: null, ptrs: 0, state: "intro", now: performance.now(), st: 0, end: 0, scale: 1, rec: [], keys: {}, aim: null, ptr: null, dirs: {}, shake: 0, cam: null, best: null };
       build(); D.raf = requestAnimationFrame(frame);
     });
   }
@@ -175,16 +178,16 @@ const Action = (() => {
     el.className = "penmode immersive cine action"; el.setAttribute("role", "dialog"); el.setAttribute("aria-modal", "true"); el.setAttribute("aria-label", t(o.title));
     el.innerHTML = `<div class="pen-wrap"><div class="pen-top"><div class="pen-titles"><p class="pen-eyebrow"></p><p class="pen-sub"></p></div></div>
       <div class="pen-stage"><canvas width="800" height="600" tabindex="0" role="img" aria-label="L'action en 3D, vue dans ton dos. Flèches gauche et droite pour te diriger, clic dans le but pour frapper."></canvas>
-        <div class="duel-intro" aria-hidden="true"><b></b><span></span></div><div class="act-replay" aria-hidden="true">Ralenti</div></div>
+        <div class="duel-intro" aria-hidden="true"><b></b><span></span></div><div class="act-replay" aria-hidden="true">Ralenti</div>${D.g ? `<button class="act-btn" type="button" tabindex="-1">${D.g.button}</button>` : ""}</div>
       <p class="pen-hint" aria-live="polite"></p><div class="pen-foot"><p class="pen-help"></p><button class="pen-skip" type="button">⏩ Simuler</button></div></div>`;
     q(".pen-eyebrow").textContent = q(".duel-intro b").textContent = o.title;
     q(".pen-sub").textContent = q(".duel-intro span").textContent = o.sub || "";
-    let help = t(HELP[touch() ? "touch" : "keys"][o.kind]);
+    let help = t(D.g ? D.g.help[touch() ? "touch" : "keys"] : HELP[touch() ? "touch" : "keys"][o.kind]);
     if (o.kind === "dribble" && !D.w.finish) help = help.split(". ").slice(0, 2).join(". ") + ".";
     q(".pen-help").textContent = help; q(".pen-help").addEventListener("click", function () { this.classList.toggle("open"); });
     document.body.appendChild(el);
     const stage = q(".pen-stage"), cv = D.cv = q("canvas:not(.pen-3d)"); D.ctx = cv.getContext("2d");
-    D.v3 = Stade3D.attachAction(stage, o, [{ id: "me", team: "us", you: true }, { id: "d0", team: "them", number: 4 }, { id: "d1", team: "them", number: 5 }, { id: "gk", team: "them", gk: true, number: 1 }]);
+    D.v3 = Stade3D.attachAction(stage, o, D.g ? D.g.cast : [{ id: "me", team: "us", you: true }, { id: "d0", team: "them", number: 4 }, { id: "d1", team: "them", number: 5 }, { id: "gk", team: "them", gk: true, number: 1 }]);
     D.dpr = Math.min(2, window.devicePixelRatio || 1);
     D.fit = () => {
       if (!D) return; const r = stage.getBoundingClientRect(); if (!r.width || !r.height) return;
@@ -194,6 +197,11 @@ const Action = (() => {
     D.fit(); D.ro = new ResizeObserver(() => D && D.fit()); D.ro.observe(stage);
     q(".pen-skip").addEventListener("click", skip); q(".pen-skip").hidden = !!o.noSkip;
     cv.addEventListener("pointerdown", down); cv.addEventListener("pointermove", move); cv.addEventListener("pointerup", up); cv.addEventListener("pointercancel", () => { if (D) { D.ptr = null; D.aim = null; D.w.steer = 0; } });
+    if (D.g) {
+      const b = q(".act-btn");
+      b.addEventListener("pointerdown", e => { e.preventDefault(); if (!D) return; if (D.state === "end") return down(e); try { b.setPointerCapture(e.pointerId); } catch (x) {} press(); });
+      b.addEventListener("pointerup", () => press(null, true)); b.addEventListener("pointercancel", () => press(null, true));
+    }
     D.onKey = key; addEventListener("keydown", key, true); addEventListener("keyup", key, true);
     cv.focus({ preventScroll: true });
   }
@@ -226,16 +234,52 @@ const Action = (() => {
     return { x: cl(m.x, -5.4, 5.4), y: cl(m.y, .15, 3.6) };
   }
   const overGoal = q => { const a = D.v3.project(-World.GW - .5, World.GH + .5, 0), b = D.v3.project(World.GW + .5, 0, 0); return q.x > a.x && q.x < b.x && q.y > a.y && q.y < b.y; };
+  // le bouton d'action des gestes (tacler, sauter, passer…) : appuyé, puis relâché quand il se maintient
+  function press(q, release) {
+    if (!D || !D.g || D.state !== "play" || release && !D.g.hold) return;
+    D.g.act(D.w, q ? D.v3.onGround(q.x, q.y) : null, !!release);
+  }
+  // gestes : la souris attire ton joueur, un clic joue ; au doigt, on glisse pour courir et un simple appui joue
+  function gesteDown(e) {
+    const q = at(e);
+    if (e.pointerType === "mouse" || D.g.hold) { D.mouse = e.pointerType === "mouse" ? q : null; press(q); return; }
+    if (D.ptr) { press(q); return; }
+    D.ptr = { id: e.pointerId, x0: q.x, y0: q.y, t0: e.timeStamp, x: q.x, y: q.y, far: 0 };
+  }
+  function gesteMove(e) {
+    const q = at(e), P = D.ptr;
+    if (e.pointerType === "mouse") { D.mouse = q; return; }
+    if (!P || P.id !== e.pointerId) return;
+    P.x = q.x; P.y = q.y; const dx = q.x - P.x0, dy = q.y - P.y0, l = Math.hypot(dx, dy); P.far = Math.max(P.far, l);
+    D.w.steer = Math.abs(dx) < 12 && !D.g.free ? 0 : cl(dx / 75, -1, 1); D.w.steerZ = cl(dy / 75, -1, 1);
+    if (l > 100) { P.x0 = q.x - dx / l * 100; P.y0 = q.y - dy / l * 100; }
+  }
+  function gesteUp(e) {
+    const P = D.ptr;
+    if (D.g.hold) { press(null, true); return; }
+    if (!P || P.id !== e.pointerId) return;
+    D.ptr = null; D.w.steer = D.w.steerZ = 0;
+    if (P.far < 16 && e.timeStamp - P.t0 < 350) press({ x: P.x, y: P.y });
+  }
+  function gesteHeld() {
+    const k = D.keys, w = D.w, x = (k.ArrowRight ? 1 : 0) - (k.ArrowLeft ? 1 : 0), z = (k.ArrowDown ? 1 : 0) - (k.ArrowUp ? 1 : 0);
+    if (D.ptr) return;
+    if (x || z || !D.mouse) { if (x || z) D.mouse = null; w.steer = x; w.steerZ = z; return; }
+    if (D.g.free) { const p = D.v3.onGround(D.mouse.x, D.mouse.y), dx = p.x - w.me.x, dz = p.z - w.me.z, l = Math.hypot(dx, dz); w.steer = l < .25 ? 0 : dx / Math.max(l, 1.2); w.steerZ = l < .25 ? 0 : dz / Math.max(l, 1.2); }
+    else { const dx = D.mouse.x - D.v3.project(w.me.x, 1, w.me.z).x; w.steer = Math.abs(dx) < 14 ? 0 : cl(dx / 90, -1, 1); }
+  }
   function down(e) {
     if (!D) return; e.preventDefault();
     if (D.state === "end") { if (D.now - D.end > 900) leave(); return; }
     if (D.state !== "play") return;
+    if (D.g) return gesteDown(e);
     try { D.cv.setPointerCapture(e.pointerId); } catch (x) {}
     const q = at(e); D.ptr = { x0: q.x, y0: q.y, t0: e.timeStamp, x: q.x, y: q.y, hist: [{ x: q.x, t: e.timeStamp }], used: false };
     if (canAim() && overGoal(q)) D.aim = aimAt(q);
   }
   function move(e) {
     if (!D || D.state !== "play") return;
+    if (D.g) return gesteMove(e);
     const q = at(e), P = D.ptr;
     if (!P) { if (e.pointerType === "mouse" && canAim()) D.aim = overGoal(q) ? { ...aimAt(q), idle: true } : null; return; }
     P.x = q.x; P.y = q.y; P.hist.push({ x: q.x, t: e.timeStamp }); while (P.hist.length > 2 && e.timeStamp - P.hist[0].t > 150) P.hist.shift();
@@ -250,6 +294,7 @@ const Action = (() => {
     if (Math.abs(q.x - P.x0) > 130) P.x0 = q.x - Math.sign(q.x - P.x0) * 130;
   }
   function up(e) {
+    if (D && D.g) return gesteUp(e);
     if (!D || !D.ptr) return;
     const P = D.ptr, q = at(e); D.ptr = null; D.w.steer = 0;
     if (D.state !== "play") return;
@@ -270,6 +315,7 @@ const Action = (() => {
     if (on && e.repeat) return;
     D.keys[code] = on;
     if (D.state === "end") { if (on && go && D.now - D.end > 900) leave(); return; }
+    if (D.g) { if (go) press(null, !on); return; }
     if (D.state !== "play" || !on) return;
     if (threat()) { if (code === "ArrowLeft" || code === "ArrowRight") dodge(AIM_KEYS[code][0]); }
     else if (go && canAim()) { const a = D.aim || { x: (D.w.me.x > 0 ? -1 : 1) * 2.6, y: .6 }; World.shoot(D.w, a.x, a.y); D.aim = null; }
@@ -277,6 +323,7 @@ const Action = (() => {
   // au clavier : ← → dirigent la course ; ↑ sort le viseur, que les flèches déplacent ensuite, et Espace frappe
   function keysHeld(dt) {
     const k = D.keys, x = (k.ArrowRight ? 1 : 0) - (k.ArrowLeft ? 1 : 0), y = (k.ArrowUp ? 1 : 0) - (k.ArrowDown ? 1 : 0);
+    if (D.g) return gesteHeld();
     if (D.ptr) return;
     if (canAim() && (y || D.aim?.keys)) { const a = D.aim?.keys ? D.aim : { x: 0, y: .8, keys: true }; D.aim = { x: cl(a.x + x * 5 * dt, -4.4, 4.4), y: cl(a.y + y * 2.6 * dt, .2, 3), keys: true }; D.w.steer = 0; }
     else D.w.steer = x;
@@ -289,10 +336,16 @@ const Action = (() => {
     const w = D.w;
     for (const e of w.events.splice(0)) {
       if (e.n === "annonce") { hint("Il va se jeter…"); if (D.ptr) { D.ptr.used = false; D.ptr.x0 = D.ptr.x; D.ptr.hist = [D.ptr.hist[D.ptr.hist.length - 1]]; } D.aim = null; }
-      if (e.n === "crochet") { snd("click"); D.croch = { t: w.t, dir: e.dir }; D.shake = .35; }
+      if (e.n === "crochet") { snd("click"); D.croch = { t: w.t, dir: e.dir }; D.shake = .35; D.v3.puff(w.me.x, w.me.z, 1.2, 7); }
       if (e.n === "efface") { hint(w.beaten < 2 && w.kind === "dribble" ? "Encore un !" : "La voie est libre !"); if (e.beau) { D.best = w.t; flash("EFFACÉ !", "#5fe39a"); snd("click"); if (navigator.vibrate && navigator.userActivation?.hasBeenActive) try { navigator.vibrate(25); } catch (x) {} } }
+      if (e.n === "glisse") { snd("click"); D.slide = w.me; D.shake = .3; }
+      if (e.n === "rate") flash("RATÉ, REPARS !", "#ffb35c");
+      if (e.n === "tot") flash("TROP TÔT !", "#ffb35c");
+      if (e.n === "centre") { snd("click"); hint(D.g.start); }
+      if (e.n === "saut") D.v3.puff(w.me.x, w.me.z, .8, 4);
       if (e.n === "tire") hint(touch() ? "Glisse vers le but et lâche !" : "Clique dans le but !");
-      if (e.n === "frappe") { snd("click"); hint(""); D.kickAt = w.t; }
+      if (e.n === "jette") D.slide = w.defs[e.i];
+      if (e.n === "frappe") { snd("click"); hint(""); D.kickAt = w.t; D.boom = true; }
       if (e.n === "but" || e.n === "poteau" || e.n === "arret" || e.n === "contre") D.shake = e.n === "but" ? 1 : .7;
       if (e.n === "gagne" || e.n === "perdu") over(e.n === "gagne", e.why);
     }
@@ -303,21 +356,29 @@ const Action = (() => {
     miniImpact(D.el, ok, t(why)); snd(ok ? "goal" : "concede");
     if (navigator.vibrate && navigator.userActivation?.hasBeenActive) try { navigator.vibrate(ok ? [30, 40, 80] : 160); } catch (e) {}
     // le ralenti : l'action revue depuis le filet (un but) ou de face (un dribble)
-    if (ok) { const hit = D.w.t, a = D.w.shot ? D.kickAt - .55 : (D.best || hit) - .75; D.replay = { a, b: hit + (D.w.shot ? .5 : .35), from: 1750 }; }
+    if (ok && !D.g?.noReplay) { const hit = D.w.t, a = D.w.shot ? D.kickAt - .55 : (D.best || hit) - .75; D.replay = { a, b: hit + (D.w.shot ? .5 : .35), from: 1750 }; }
   }
 
   // ---------- les corps : de l'état du monde aux animations ----------
+  function gesteSnapshot() {
+    const w = D.w, e = D.state === "end" ? (D.now - D.end) / 1000 : -1, A = D.g.bodies(w, D.state === "intro" ? D.now / 1000 : w.t, e), a = A.me;
+    if (D.state === "intro") a.ring = null;
+    if (w.res && e > .55 && !w.held && (a.anim === "attente" || a.anim === "gb_attente")) { a.anim = "attente"; if (w.res.success) a.cheer = true; else a.despair = cl((e - .55) / .3, 0, 1); }
+    const o = w.out, net = o && o.z < 0 && w.t - w.hitT > o.T ? { x: o.x, y: o.y, k: Math.max(0, 1 - (w.t - w.hitT - o.T) * .9) } : null;
+    return { actors: A, ball: { ...w.ball }, net, focus: D.g.free ? { x: w.to.x, z: w.to.z } : { x: w.me.x, z: w.me.z - 4 } };
+  }
   function snapshot() {
+    if (D.g) return gesteSnapshot();
     const w = D.w, m = w.me, A = {}, e = D.state === "end" ? (D.now - D.end) / 1000 : -1, lost = w.res && !w.res.success, T = w.t;
     // toi
     const turn = cl(m.side / 7, -1, 1); D.turn = D.turn == null ? 0 : lerp(D.turn, turn, .25);
     if (D.state === "intro") A.me = { x: m.x, z: m.z, ry: Math.PI, anim: "attente", time: D.now / 1000, loop: true };
     else if (w.shot) {
-      const k = T - D.kickAt - w.shot.wind + KICK, done = k > .62 + (w.res ? 0 : .5);
-      A.me = done ? { x: m.x, z: m.z, ry: Math.PI, anim: "attente", time: D.now / 1000, loop: true, fade: 220 } : { x: m.x, z: m.z, ry: Math.PI + cl((m.x - w.shot.x) * .05, -.3, .3), anim: "frappe2", time: Math.min(k, .49), fade: 60 };
+      const k = T - D.kickAt - w.shot.wind + KICK, done = k > 1.15;
+      A.me = done ? { x: m.x, z: m.z, ry: Math.PI, anim: "attente", time: D.now / 1000, loop: true, fade: 220 } : { x: m.x, z: m.z, ry: Math.PI + cl((m.x - w.shot.x) * .05, -.3, .3), anim: "frappe_course", time: k, fade: 70 };
     } else if (lost && /TACLÉ/.test(w.res.why)) A.me = { x: m.x, z: m.z - Math.min(e, .5) * 3, ry: Math.PI, anim: "chute", time: e, fade: 60 };
     else if (w.res) A.me = { x: m.x, z: m.z, ry: Math.PI, anim: "attente", time: D.now / 1000, loop: true, fade: 220 };
-    else A.me = { x: m.x, z: m.z, ry: Math.PI - D.turn * .75, lean: -D.turn * .3, tilt: .06, anim: "course", time: T * 1.12, loop: true };
+    else A.me = { x: m.x, z: m.z, ry: Math.PI - D.turn * .75, lean: -D.turn * .42, tilt: .1, y: m.burst > 0 ? -.07 : 0, anim: "sprint", time: T * RATE, loop: true };
     if (D.state === "play" && !w.shot) A.me.ring = { c: "#ffd84a", o: .75, r: 1 };
     if (w.res && e > .55 && A.me.anim === "attente") { if (w.res.success) A.me.cheer = true; else A.me.despair = cl((e - .55) / .3, 0, 1); }
     // les défenseurs
@@ -325,7 +386,7 @@ const Action = (() => {
       const face = Math.atan2(m.x - d.x, Math.max(.4, m.z - d.z));
       /** @type {any} */ const a = A["d" + i] = { x: d.x, z: d.z, ry: face, anim: "gb_attente", time: T + i * 1.3, loop: true };
       if (d.st === "wait" && D.state !== "intro") {
-        if (d.vz > 1) Object.assign(a, { anim: "course", time: T * .9 + i * .3 });
+        if (d.vz > 1) Object.assign(a, { anim: "sprint", time: T * 1.1 + i * .3 });
         else if (Math.abs(d.vx) > .7) Object.assign(a, { anim: d.vx > 0 ? "gb_pas_g" : "gb_pas_d", time: T * 1.1 + i * .2 });
       } else if (d.st === "tell") {
         const u = cl(d.at / w.tell, 0, 1); a.lean = -d.lean * .16 * u; a.y = -.05 * u; a.ring = { c: "#ff4d3d", o: .35 + .6 * u, r: lerp(2.3, 1.05, u) };
@@ -350,8 +411,10 @@ const Action = (() => {
   // ---------- caméras ----------
   function camera(v) {
     const w = D.w, m = w.me, asp = W / D.vh, tall = asp < 1, e = D.state === "end" ? (D.now - D.end) / 1000 : -1;
-    const back = tall ? 5.4 : 6.6, h = tall ? 2.55 : 2.3, fov = tall ? 58 : 44;
-    let c = { p: [m.x * .92, h, m.z + back], l: [lerp(m.x, 0, .3), tall ? .7 : .6, m.z - 8], fov };
+    const back = tall ? 5.2 : 5.6, h = tall ? 2.55 : 2.3, fov = tall ? 60 : 50;
+    // près de ton but, la caméra te fait face : le gros plan de fin et l'ouverture se prennent du même côté
+    const g = D.g, front = g && g.front ? -1 : 1;
+    let c = g ? g.camera(w, tall) : { p: [m.x * .92, h, m.z + back], l: [lerp(m.x, 0, .3), tall ? .7 : .6, m.z - 8], fov };
     // un défenseur devant toi : la caméra monte et se décale, pour qu'on le voie par-dessus ton épaule
     const d = threat() || w.defs.find(q => q.st === "wait" && m.z - q.z < 9 && m.z > q.z);
     if (d && !w.shot) { const s = d.st === "wait" ? 0 : d.lean; c.p[1] += .75; c.p[0] += s * .7; c.l[1] -= .3; c.l[2] += 2; if (d.st !== "wait" && tall) c.fov -= 4; }
@@ -360,13 +423,15 @@ const Action = (() => {
       c = { p: [m.x * .8, wall.length ? 3.5 : h - .3, Math.max(lerp(far + 7, m.z + back - 1.4, .45), ...wall)], l: [b.x * .7, Math.max(.8, b.y * .7), Math.min(0, far - 6)], fov: fov - 8 }; }
     if (e >= 0) {
       const u = smooth((e - .45) / .7);
-      if (w.res.success) c = mix(c, { p: [m.x + 1.3, 1.25, m.z - (tall ? 4.4 : 3.6)], l: [m.x, tall ? 1.15 : 1.25, m.z], fov: tall ? 46 : 38 }, u);
+      if (g && g.noReplay) c = { ...c }; else if (w.res.success) c = mix(c, { p: [m.x + 1.3, 1.25, m.z - front * (tall ? 4.4 : 3.6)], l: [m.x, tall ? 1.15 : 1.25, m.z], fov: tall ? 46 : 38 }, u);
       else c = mix(c, { p: [m.x + 1.8, 1.9, m.z + 3.6], l: [m.x, .8, m.z - .5], fov: tall ? 54 : 42 }, u * .8);
     }
     let k = D.cam ? 1 - Math.pow(.0009, D.dt / 1000) : 1;
     if (D.state === "intro") {
       // ouverture : tu es filmé de face, tout près, puis la caméra passe dans ton dos
-      const u = smooth((D.st - 350) / 1000), a = lerp(-2.55, 0, u), r = lerp(tall ? 4.2 : 3.3, back, u);
+      const u = smooth((D.st - 350) / 1000), a0 = front < 0 ? .6 : -2.55;
+      if (g) { const a = lerp(a0, 0, u), r = lerp(tall ? 4.2 : 3.3, c.p[2] - m.z, u); c = mix({ p: [m.x + Math.sin(a) * r, lerp(1.15, c.p[1], u), m.z + Math.cos(a) * r], l: [m.x, 1.15, m.z], fov: tall ? 46 : 38 }, c, u * u); return D.cam = c; }
+      const a = lerp(-2.55, 0, u), r = lerp(tall ? 4.2 : 3.3, back, u);
       c = { p: [m.x + Math.sin(a) * r, lerp(1.15, h, u), m.z + Math.cos(a) * r], l: [lerp(m.x, c.l[0], u), lerp(1.15, c.l[1], u), lerp(m.z, c.l[2], u * u)], fov: lerp(tall ? 46 : 38, fov, u) }; k = 1;
     } else if (e > .45) k = 1 - Math.pow(.02, D.dt / 1000 * 2);
     return D.cam = D.cam ? mix(D.cam, c, k) : c;
@@ -375,6 +440,7 @@ const Action = (() => {
   function replayCam(r, v) {
     const tall = D.vh > W, u = cl((r.t - r.a) / (r.b - r.a), 0, 1), b = v.ball, s = D.w.shot;
     // perchée derrière le but, au-dessus du filet : la frappe arrive vers toi et finit sous tes pieds
+    if (D.g?.front) return { p: [D.w.me.x + 3.4, .7, D.w.me.z + 5.4], l: [lerp(D.w.me.x, b.x, .4), 1.3, D.w.me.z], fov: tall ? 50 : 36 };
     if (s) { const sd = s.x > 0 ? -1 : 1; return { p: [sd * lerp(2.6, 1.6, u), 3.9, -4.6], l: [b.x * .5, .9, lerp(b.z * .8, 0, u * .5)], fov: lerp(tall ? 40 : 28, tall ? 60 : 46, u) }; }
     const x = v.actors.me.x, z = r.z ?? (r.z = v.actors.me.z - 8.5); return { p: [r.x ?? (r.x = x + 2.4), .75, z], l: [x, .85, v.actors.me.z], fov: tall ? 44 : 30 };
   }
@@ -393,6 +459,9 @@ const Action = (() => {
       for (const id in v.actors) v.actors[id] = { ...v.actors[id], ring: null };
     } else v.cam = camera(v);
     v.now = D.now; v.shake = rep ? 0 : D.shake; v.jump = D.state === "end" && w.res.success && !!w.shot; v.focus = rep ? { x: rep.ball.x, z: Math.max(3, rep.ball.z) } : v.focus;
+    // de l'herbe vole sous une glissade, et au départ du ballon
+    if (!rep && D.slide) { const d = D.slide; if (d.st === "lunge" || d.st === "down" && d.at < .5) { if ((D.dustN = (D.dustN || 0) + 1) % 3 === 0) D.v3.puff(d.x, d.z, .9, 2); } else D.slide = null; }
+    if (D.boom && w.shot && w.shot.t >= w.shot.wind) { D.boom = false; D.shake = .5; D.v3.puff(w.ball.x, w.ball.z, 1.3, 9); }
     D.v3.drawAction(v); D.shake = Math.max(0, D.shake - .03);
     overlay(!!rep);
   }
@@ -400,8 +469,9 @@ const Action = (() => {
     const c = D.ctx, w = D.w, P = D.v3.project;
     c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, D.cv.width, D.cv.height); c.setTransform(D.dpr, 0, 0, D.dpr, 0, 0);
     if (rep || D.state !== "play") return;
+    if (D.g) D.g.overlay?.(w, c, P);
     const d = threat();
-    if (d && d.st !== "down" && !(w.me.burst > 0)) {
+    if (d && d.st !== "down" && !(w.me.cool > 0)) {
       // la flèche verte, posée sur la pelouse, montre le côté qu'il laisse libre
       const on = opened(d), s = -d.lean, z = w.me.z - 1.6;
       if (on) for (let i = 0; i < 3; i++) {
@@ -428,9 +498,9 @@ const Action = (() => {
   // le temps ralentit quand un défenseur se jette et quand tu vises ; ton niveau te donne un peu plus de temps
   function tempo() {
     const w = D.w, s = cl(D.opts.skill ?? .5, 0, 1);
-    if (threat()) return lerp(.5, .38, s);
-    if (w.phase === "shoot") return D.aim && !D.aim.idle ? .3 : w.kind === "dribble" ? .5 : .8;
-    if (w.shot && !w.res) return w.shot.t < w.shot.wind ? .8 : .72;
+    if (threat()) return lerp(.82, .66, s);
+    if (w.phase === "shoot") return D.aim && !D.aim.idle ? .45 : w.kind === "dribble" ? .75 : .9;
+    if (w.shot && !w.res) return w.shot.t < w.shot.wind ? .9 : .85;
     return 1;
   }
   function frame(ts) {
@@ -445,14 +515,14 @@ const Action = (() => {
       // le titre ne part qu'une fois la première image affichée
       if (!D.go) { if ((D.frames = (D.frames || 0) + 1) > 2) { D.go = true; D.el.querySelector(".duel-intro").classList.add("go"); } return; }
       D.st += real;
-      if (D.st > 1350) { D.state = "play"; D.el.classList.remove("cine"); hint(touch() ? "Glisse à gauche ou à droite" : "← → pour te diriger"); D.w.t = 0; }
+      if (D.st > 1350) { D.state = "play"; D.el.classList.remove("cine"); hint(D.g ? D.g.start : touch() ? "Glisse à gauche ou à droite" : "← → pour te diriger"); D.w.t = 0; }
       return;
     }
     D.scale = lerp(D.scale, tempo(), .2);
     if (D.state === "play") keysHeld(real / 1000);
     // des pas courts et réguliers : le jeu est le même à 30 ou à 120 images par seconde
     D.acc = Math.min(.1, (D.acc || 0) + real / 1000 * (D.state === "end" ? .6 : D.scale));
-    while (D.acc >= 1 / 120) { D.acc -= 1 / 120; World.step(D.w, 1 / 120); if (D.state === "play") events(); }
+    while (D.acc >= 1 / 120) { D.acc -= 1 / 120; (D.g || World).step(D.w, 1 / 120); if (D.state === "play") events(); }
     if (D.state === "end" && !D.replay && D.now - D.end > 1900) leave();
   }
   return { play, can, hoped, ready, active: () => !!D, debug: () => D };

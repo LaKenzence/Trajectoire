@@ -437,6 +437,8 @@ function miniImpact(root,good,text){
   st.querySelector(".mini-fx")?.remove();
   const fx = document.createElement("div"); fx.className = "mini-fx "+(good?"good":"bad"); fx.setAttribute("aria-hidden","true");
   fx.innerHTML = '<i class="mini-flash"></i>'+(text?'<b class="mini-slam">'+esc(text)+'</b>':"");
+  // un long verdict (« TRANSVERSALE PARFAITE ! ») rapetisse pour tenir dans la largeur du téléphone
+  const slam = /** @type {HTMLElement|null} */ (fx.querySelector(".mini-slam")); if(slam&&text.length>14) slam.style.fontSize = `min(4.6rem,${Math.round(1700/text.length)/10}vw)`;
   st.appendChild(fx);
   if(!rm){ st.classList.remove("fx-punch","fx-shake"); void st.offsetWidth; st.classList.add(good?"fx-punch":"fx-shake"); }
   setTimeout(()=>fx.remove(),1500);

@@ -101,6 +101,7 @@ Le jeu est écrit en français, la langue de référence ; l'anglais se choisit 
 | `penalty.js` | Coups de pied arrêtés jouables : penalty (placé, en force, Panenka), plongeon, tirs au but, coup franc avec mur et effet |
 | `conference.js` | Conférence de presse d'après-match, avec chrono |
 | `action.js` | Le dribble et la frappe de loin joués en direct, en 3D : `World` (les règles, sans dessin) et `Action` (commandes, caméras, ralenti) ; sans 3D, `duel.js` prend le relais |
+| `gestes.js` | Le tacle, la sortie aérienne, les têtes, la passe et la transversale joués en direct : pour chacun, ses règles et sa mise en scène ; `action.js` fournit l'écran et les commandes |
 | `duel.js` | Les gestes de chaque poste joués au bon moment : dribble, tacle, sortie aérienne, passe ; réglage des mini-jeux |
 | `tournoi.js` | Championnat du Monde et Coupe Continentale joués l'été : groupes, quarts, demie, finale, tirs au but jouables |
 | `ambiance.js` | Sifflets, battements de cœur, météo, voix du commentateur |
