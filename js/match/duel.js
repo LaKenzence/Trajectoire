@@ -64,7 +64,7 @@ const Duel = (() => {
       <p class="pen-hint" aria-live="polite"></p><div class="pen-foot"><p class="pen-help"></p><button class="pen-skip" type="button">⏩ Simuler</button></div></div>`;
     el.querySelector(".pen-eyebrow").textContent = o.title;
     el.querySelector(".pen-sub").textContent = o.sub || "";
-    el.querySelector(".pen-help").textContent = HELP[o.kind];
+    el.querySelector(".pen-help").textContent = touchTxt(HELP[o.kind]);
     // sur téléphone l’aide tient en deux lignes ; la toucher la déplie
     el.querySelector(".pen-help").addEventListener("click", function () { this.classList.toggle("open"); });
     document.body.appendChild(el);

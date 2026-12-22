@@ -213,7 +213,7 @@ const Penalty = (() => {
       <div class="pen-foot"><p class="pen-help"></p><button class="pen-skip" type="button">⏩ Simuler</button></div></div>`;
     el.querySelector(".pen-eyebrow").textContent = o.title;
     el.querySelector(".pen-sub").textContent = sub;
-    el.querySelector(".pen-help").textContent = help;
+    el.querySelector(".pen-help").textContent = touchTxt(help);
     // sur téléphone l’aide tient en deux lignes ; la toucher la déplie
     el.querySelector(".pen-help").addEventListener("click", function () { this.classList.toggle("open"); });
     document.body.appendChild(el);

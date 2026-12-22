@@ -798,3 +798,13 @@ dico("en", {
 "Ton été":"Your summer","« Toi, tu joues où déjà ? » 🎲":"“And where do you play again?” 🎲","Le titre en {0} avec {1}":"The title in the {0} with {1}",
 "Au bord du terrain d'entraînement, un ado attend, un vieux ballon dégonflé sous le bras":"At the edge of the training pitch, a teenager is waiting, an old flat ball under his arm","Ton gribouillis est encore lisible":"Your scribble is still legible"
 });
+
+dico("en", {
+"Partager ce moment":"Share this moment","Écris ta légende toi aussi :":"Write your own legend:","Même joueur, à toi de faire mieux :":"Same player, your turn to beat it:",
+"Je te défie sur Trajectoire ! Même joueur, mêmes coups du sort : fais mieux que moi":"I challenge you on Trajectoire! Same player, same twists of fate: beat me",
+"Envoyer le défi à tes amis":"Send the challenge to your friends","Envoyer mon score à mes amis":"Send my score to my friends","Lien copié !":"Link copied!","Envoyé !":"Sent!",
+"Envoie le lien à tes amis : vous démarrez avec le même joueur et les mêmes débuts de saison. Tes choix font la différence. À la fin, comparez vos scores":"Send the link to your friends: you start with the same player and the same season openings. Your choices make the difference. At the end, compare your scores",
+"Un ami te lance un défi":"A friend has challenged you","Relever le défi":"Take up the challenge","À toi de faire mieux":"Your turn to beat it","Défi AMI-{0}":"Challenge AMI-{0}",
+"Même joueur, mêmes coups du sort au début de chaque saison. Seuls tes choix changent. À la fin, comparez vos scores":"Same player, same twists of fate at the start of every season. Only your choices change. At the end, compare your scores",
+"touche l'écran":"tap the screen"
+});

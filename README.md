@@ -78,17 +78,18 @@ Le jeu est écrit en français, la langue de référence ; l'anglais se choisit 
 | `coequipiers.js` | Les coéquipiers qui comptent : capitaine, meilleur pote, vétéran ou gamin, qui vieillissent, se souviennent de tes choix (`p.crew`), partent, reviennent en face au match clé, t'écrivent et apparaissent dans le film de carrière |
 | `direction.js` | Le dirigeant de chaque club (président ou directeur sportif, nommé, avec son caractère) : sa voix à l'été et en négociation, et sa mémoire des refus, départs et offres retirées (`p.bosses`) |
 | `panoplie.js` | Les récompenses du Panthéon : crampons, célébration, numéro, chant du public, choisis au Panthéon et visibles en 3D et dans le stade |
-| `partage.js` | La carte de fin de carrière au format story et le film de carrière exporté en vidéo (canvas et MediaRecorder) |
+| `partage.js` | La carte de fin de carrière au format story, la une d'un grand moment à partager (« Partager ce moment », avec le lien du jeu) et le film de carrière exporté en vidéo (canvas et MediaRecorder) |
 | `histoire.js` | Défi de la semaine (même classement que le défi du jour, `p.daily` porte la clé de la semaine) et mode Histoire en 5 chapitres |
 | `installation.js` | Version web seulement (page avec manifeste) : enregistre le service worker et affiche « Installer l'appli » sur l'accueil |
 | `sauvegardes.js` | Export et import de toutes les sauvegardes (code à copier ou fichier) |
 | `telephone.js` | Le téléphone : messages avec réponses rapides (agent, famille, coach, pote, rival, messages privés), fil des réseaux sociaux (tendances, commentaires, bad buzz auquel répondre, rumeurs de mercato, abonnés et compte certifié, habitués qui te suivent toute la carrière, live avec les abonnés) et adieux de fin de carrière |
 | `urgences.js` | Appels et messages urgents qui s'ouvrent seuls (offre de dernière minute, boulette, famille, brassard, sélection…) : `URGENTS` |
+| `sensations.js` | Les sensations : petite vibration à chaque bouton touché, jauges qui glissent et s'allument quand elles bougent, résultat d'un pari en or ou en rouge |
 | `habillage.js` | Icônes SVG, icône de chaque choix devinée d'après son texte, illustrations de secours, silhouette de l'accueil, barre de navigation et menu, lecture des animations Lottie |
 | `avatar.js` | Avatar du joueur (teint, coiffure, cheveux, barbe) en SVG, et son éditeur |
 | `noms.js` | Éditeur de noms : clubs et championnats renommés dans le navigateur du joueur (chargé juste après `donnees.js`) |
 | `entrainement.js` | Centre d'entraînement et statistiques des mini-jeux (envoyées au stockage partagé, collection `minis`) |
-| `defi-amis.js` | Défi entre amis : un code AMI-XXXXXX pour rejouer le même départ |
+| `defi-amis.js` | Défi entre amis : un code AMI-XXXXXX pour rejouer le même départ, envoyé comme lien (`?defi=AMI-XXXXXX` ouvre directement le défi) |
 | `hiver.js` | Mercato d'hiver jouable et rééducation après une blessure |
 | `vestiaire.js` | Le vestiaire visible : coéquipiers, humeurs, pote, jaloux, capitaine |
 | **`js/match/`** | |

@@ -105,6 +105,58 @@ async function exportStory(btn){
   }catch(e){ btn.textContent = label; }
 }
 
+/* ============ Un grand moment à partager : la une du journal au format story ============ */
+// Premier contrat pro, premier trophée, gros transfert, Ballon d'Étoile… la une s'affiche avec « Partager ce moment ».
+// L'image porte le lien du jeu (celui du défi quand la carrière en est un) pour que l'ami puisse jouer tout de suite.
+const plain = h=>{ const d = document.createElement("div"); d.innerHTML = String(h||""); return d.textContent||""; };
+function loadImg(src){ return new Promise(r=>{ const im = new Image(); im.onload = ()=>r(im); im.onerror = ()=>r(null); im.src = src; }); }
+async function drawMoment(u){
+  const cv = document.createElement("canvas"); cv.width = SW; cv.height = SH;
+  const g = cv.getContext("2d"), k = clubColors(p.club);
+  try{ await document.fonts.load(`800 80px ${SD}`); }catch(e){}
+  storyBg(g,k);
+  g.textAlign = "center"; g.fillStyle = "#f7c548"; g.font = `800 italic 64px ${SD}`; g.fillText("TRAJECTOIRE",SW/2,140);
+  // la une : papier crème, bandeau, titre, photo, chapeau
+  const x0 = 70, y0 = 210, w = SW-140, h = 1300;
+  g.save(); g.translate(SW/2,y0+h/2); g.rotate(-.025); g.translate(-SW/2,-(y0+h/2));
+  g.shadowColor = "rgba(0,0,0,.55)"; g.shadowBlur = 50; g.fillStyle = "#f4efe3"; roundRect(g,x0,y0,w,h,14); g.fill(); g.shadowBlur = 0;
+  g.fillStyle = "#14172b"; g.font = `800 52px ${SD}`; g.textAlign = "left"; g.fillText(t("Le Quotidien du Ballon").toUpperCase(),x0+50,y0+90);
+  g.textAlign = "right"; g.font = `600 34px ${SB}`; g.fillText(String(u.date||""),x0+w-50,y0+88);
+  g.fillRect(x0+50,y0+115,w-100,5);
+  g.textAlign = "center"; g.fillStyle = "#b8202f"; g.font = `800 38px ${SD}`; g.fillText(plain(u.k).toUpperCase(),SW/2,y0+180);
+  g.fillStyle = "#14172b"; let fs = 104; const head = plain(u.h);
+  g.font = `800 ${fs}px ${SD}`;
+  // le titre tient sur trois lignes au plus
+  const lines = s=>{ const ws = s.split(/\s+/); let n = 1, cur = ""; for(const x of ws){ const tt = cur?cur+" "+x:x; if(g.measureText(tt).width>w-110&&cur){ n++; cur = x; } else cur = tt; } return n; };
+  while(lines(head)>3&&fs>64){ fs -= 6; g.font = `800 ${fs}px ${SD}`; }
+  let y = wrapText(g,head,SW/2,y0+180+fs,w-110,fs*.98);
+  const im = u.img?await loadImg(`img/${u.img}.webp`):null, ph = 560, py = y+10;
+  if(im){
+    const r = Math.max((w-100)/im.width,ph/im.height), iw = im.width*r, ih = im.height*r;
+    g.save(); g.beginPath(); g.rect(x0+50,py,w-100,ph); g.clip(); g.drawImage(im,x0+50+(w-100-iw)/2,py+(ph-ih)/2,iw,ih); g.restore();
+  }
+  g.fillStyle = "#2a2d40"; g.font = `500 36px ${SB}`;
+  wrapText(g,plain(u.s),SW/2,py+ph+60,w-120,46);
+  g.restore();
+  // le joueur, puis l'invitation
+  const av = await svgImage(avatarSvg(p.look||lookFromName(p.name),170,k.a)); if(av) g.drawImage(av,90,1560,170,170);
+  g.textAlign = "left"; g.fillStyle = "#fff"; g.font = `800 72px ${SD}`; g.fillText(p.name.toUpperCase(),290,1640);
+  g.font = `600 34px ${SB}`; g.fillStyle = "rgba(255,255,255,.75)"; g.fillText(`${POS[p.pos].n} · ${p.age} ${t("ans")} · ${p.club.name}`,290,1695);
+  g.textAlign = "center"; g.fillStyle = "#f7c548"; g.font = `800 italic 52px ${SD}`;
+  g.fillText(p.friend?t("Même joueur, à toi de faire mieux :"):t("Écris ta légende toi aussi :"),SW/2,1810);
+  g.fillStyle = "#fff"; g.font = `600 34px ${SB}`; g.fillText(momentLink().replace(/^https:\/\//,""),SW/2,1865);
+  return cv;
+}
+const momentLink = ()=>typeof gameLink==="function"?gameLink(p.friend||null):"https://lakenzence.github.io/Trajectoire/";
+async function exportMoment(btn,u){
+  const label = btn.textContent; btn.textContent = "Préparation de l'image…";
+  const fn = `trajectoire-${slug(p.name)}-${slug(plain(u.k))||"moment"}.png`;
+  try{
+    const cv = await drawMoment(u), blob = await new Promise(r=>cv.toBlob(r,"image/png"));
+    if(!blob||!(await saveBlob(blob,fn,btn,"✅ Image enregistrée",label))){ btn.textContent = label; /** @type {HTMLElement|null} */ (document.querySelector(".une-ov .une-go"))?.click(); showImage(cv.toDataURL("image/png"),blob,fn,plain(u.h)); }
+  }catch(e){ btn.textContent = label; }
+}
+
 /* ============ Le film en vidéo ============ */
 const filmMime = ()=>typeof MediaRecorder==="undefined"?null:["video/mp4;codecs=avc1","video/webm;codecs=vp9","video/webm;codecs=vp8","video/webm"].find(m=>MediaRecorder.isTypeSupported(m))||null;
 const filmVideoOk = ()=>typeof document!=="undefined"&&!!document.createElement("canvas").captureStream&&!!filmMime();
