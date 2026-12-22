@@ -491,7 +491,7 @@ const Action = (() => {
     }
     if (D.flash) {
       const a = (D.now - D.flash.at) / 1000; if (a > .8) D.flash = null;
-      else { c.save(); c.globalAlpha = cl((.8 - a) * 4, 0, 1); c.translate(400, D.vh * .34); const s = (1 + Math.max(0, .16 - a) * 3) * cl(D.vh / 900, .55, 1); c.scale(s, s); c.transform(1, 0, -.12, 1, 0, 0); c.font = '900 74px "Barlow Condensed", Impact, sans-serif'; c.textAlign = "center"; c.lineJoin = "round"; c.lineWidth = 12; c.strokeStyle = "rgba(8,10,22,.85)"; const x = t(D.flash.text); c.strokeText(x, 0, 0); c.fillStyle = D.flash.color; c.fillText(x, 0, 0); c.restore(); }
+      else { c.save(); c.globalAlpha = cl((.8 - a) * 4, 0, 1); c.translate(400, D.vh * (D.vh < 700 ? .47 : .34)); const s = (1 + Math.max(0, .16 - a) * 3) * cl(D.vh / 900, .55, 1); c.scale(s, s); c.transform(1, 0, -.12, 1, 0, 0); c.font = '900 74px "Barlow Condensed", Impact, sans-serif'; c.textAlign = "center"; c.lineJoin = "round"; c.lineWidth = 12; c.strokeStyle = "rgba(8,10,22,.85)"; const x = t(D.flash.text); c.strokeText(x, 0, 0); c.fillStyle = D.flash.color; c.fillText(x, 0, 0); c.restore(); }
     }
   }
 
