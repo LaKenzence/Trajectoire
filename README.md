@@ -90,6 +90,7 @@ Le jeu est écrit en français, la langue de référence ; l'anglais se choisit 
 | `noms.js` | Éditeur de noms : clubs et championnats renommés dans le navigateur du joueur (chargé juste après `donnees.js`) |
 | `entrainement.js` | Centre d'entraînement et statistiques des mini-jeux (envoyées au stockage partagé, collection `minis`) |
 | `defi-amis.js` | Défi entre amis : un code AMI-XXXXXX pour rejouer le même départ, envoyé comme lien (`?defi=AMI-XXXXXX` ouvre directement le défi) |
+| `cinq.js` | Les 5 du jour : cinq mini-jeux tirés de la date, les mêmes pour tous, un seul essai ; série de jours, résultat à partager en carrés, lien `?cinq=1` (`trajectoire_cinq`) |
 | `hiver.js` | Mercato d'hiver jouable et rééducation après une blessure |
 | `vestiaire.js` | Le vestiaire visible : coéquipiers, humeurs, pote, jaloux, capitaine |
 | **`js/match/`** | |

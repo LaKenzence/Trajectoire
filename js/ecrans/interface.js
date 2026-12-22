@@ -251,9 +251,10 @@ function home(){
       <div class="hero-top"><span class="crown" aria-hidden="true">${ic("crown")}</span><h1 class="logo">Trajectoire</h1><span class="swoosh" aria-hidden="true"></span><p class="tagline">Écris ta légende sur les terrains…</p></div>
       <div class="hero-cta">${live?`<button class="btn primary big" onclick="resume('${slot}')">${ic("play")}<span>Continuer<small>${cur.centre?(cur.name==="Inconnu"?"Le jour de l'essai":`${esc(cur.name)} · ${cur.age} ans · centre de formation`):`${esc(cur.name)} · ${cur.age} ans · ${esc(cur.club.name)}`}</small></span></button>`:`<button class="btn primary big" onclick="newCareer('${free?free.k:"1"}')">${ic("play")}<span>Nouvelle carrière</span></button>`}</div>
     </section>
+    ${cinqCard()}
     <section class="home-sec"><h3>Mes carrières</h3><div class="slots">${slots.map(card).join("")}</div></section>
     <section class="home-sec"><h3>Jouer</h3><div class="menu-list">
-      ${row("calendar","Défi du jour","Le même départ pour tout le monde, et un classement","dailyScreen()")}
+      ${row("calendar","Défi du jour","Une carrière entière, le même départ pour tous, un classement","dailyScreen()")}
       ${row("target","Défi de la semaine",`${weeklyOf(weekKey()).n} · ${weeklyOf(weekKey()).d}`,"weeklyScreen()")}
       ${row("edit","Mode Histoire",storyBest()?`Une carrière en 5 chapitres · meilleur : chapitre ${Math.min(storyBest()+1,STORY.length)}`:"Une carrière racontée en 5 chapitres","storyHome()")}
       ${row("users","Défi entre amis","Un code à partager, les scores à comparer","friendsScreen()")}

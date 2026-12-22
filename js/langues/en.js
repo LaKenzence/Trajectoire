@@ -192,7 +192,7 @@ dico("en", {
 "Note moyenne de {0} : une saison de patron":"Average rating of {0}: a boss's season","Où est passé {0}":"Where has {0} gone","Seulement {0}. Le banc lui colle à la peau":"Only {0}. He can't get off the bench",
 "{0} au fond du trou":"{0} at rock bottom","Saison cauchemar : {n:0}e place":"Nightmare season: {0}th place","{0} en panne":"{0} stalls","Note moyenne de {0}. Les supporters attendent mieux":"Average rating of {0}. The fans expect better",
 "{0}, la pépite qui monte":"{0}, the rising gem","Déjà {0} matchs à {1} ans. Les recruteurs prennent des notes":"Already {0} matches at {1}. Scouts are taking notes","Saison honnête pour {0}":"A decent season for {0}",
-"{0}e avec {1}, {2} matchs, note moyenne de {3}":"{0}th with {1}, {2} matches, average rating of {3}","buts et passes":"goals and assists","arrêts":"saves","défense":"defending",
+"{0}e avec {le:1}, {2} matchs, note moyenne de {3}":"{0}th with {1}, {2} matches, average rating of {3}","{0}e avec {1}, {2} matchs, note moyenne de {3}":"{0}th with {1}, {2} matches, average rating of {3}","buts et passes":"goals and assists","arrêts":"saves","défense":"defending",
 "trophées +{n:0}":"trophies +{0}","trop peu de matchs {0}":"too few matches {0}","lassitude des votants {0}":"voter fatigue {0}",
 "Tu l'emportes avec {n:0} points d'avance":"You win it by {0} points","Tu l'emportes avec {n:0} point d'avance":"You win it by {0} point","Il faut au moins 88 de niveau pour être sacré":"You need at least level 88 to win it",
 "Les votants te plaçaient en tête, mais il faut au moins 25 matchs dans la saison pour être sacré":"The voters had you on top, but you need at least 25 matches in the season to win it",
@@ -711,7 +711,7 @@ dico("en", {
 "Temps de jeu {n:0}":"Playing time {0}","Chances en sélection {n:0}":"National team chances {0}","Confiance du coach {n:0}":"Coach's trust {0}","Défense {n:0}":"Defending {0}","Technique {n:0}":"Technique {0}",
 "Physique {n:0}":"Physical {0}","Mental {n:0}":"Mental {0}","Leadership {n:0}":"Leadership {0}","Finition {n:0}":"Finishing {0}","Vision {n:0}":"Vision {0}","Réflexes {n:0}":"Reflexes {0}",
 "Victoire {n:0}":"Win {0}","Défaite {n:0}":"Loss {0}","Nul {n:0}":"Draw {0}","Match nul {n:0}":"Draw {0}","Éliminés aux tirs au but ({n:0}":"Out on penalties ({0}","Qualifiés aux tirs au but ({n:0}":"Through on penalties ({0}",
-"Ton été : {0}":"Your summer: {0}","Ton été : {0} {1}":"Your summer: {0} {1}","{0} Passer à : {1}":"{0} Switch to: {1}","Passer à : {0}":"Switch to: {0}","Acheter : {0}":"Buy: {0}","Transféré à {0}":"Transferred to {0}","Prêté à {0}":"Loaned to {0}",
+"Ton été : {0}":"Your summer: {0}","Ton été : {0} {1}":"Your summer: {0} {1}","{0} Passer à : {1}":"{0} Switch to: {1}","Passer à : {0}":"Switch to: {0}","Acheter : {0}":"Buy: {0}","Transféré à {0}":"Transferred to {0}","Prêté à {0}":"Loaned to {0}","Transféré {au:0}":"Transferred to {0}","Prêté {au:0}":"Loaned to {0}",
 "Président {du:0}":"{0} president","Directeur sportif {du:0}":"{0} sporting director","Président":"President","Directeur sportif":"Sporting director","le bâtisseur":"the builder","l'homme d'affaires":"the businessman","le sanguin":"the hothead","le gestionnaire":"the accountant","le passionné":"the enthusiast",
 "Un parent très présent":"A very involved parent","Moral jamais au plus bas, mais un père qui veut tout contrôler":"Morale never at rock bottom, but a father who wants to control everything",
 "Un ami d'enfance inséparable":"An inseparable childhood friend","Moral +8, mais l'amitié et l'argent font rarement bon ménage":"Morale +8, but friendship and money rarely mix well",
@@ -807,4 +807,28 @@ dico("en", {
 "Un ami te lance un défi":"A friend has challenged you","Relever le défi":"Take up the challenge","À toi de faire mieux":"Your turn to beat it","Défi AMI-{0}":"Challenge AMI-{0}",
 "Même joueur, mêmes coups du sort au début de chaque saison. Seuls tes choix changent. À la fin, comparez vos scores":"Same player, same twists of fate at the start of every season. Only your choices change. At the end, compare your scores",
 "touche l'écran":"tap the screen"
+});
+
+/* ============ Les 5 du jour, bilan en onglets ============ */
+dico("en", {
+"Les 5 du jour":"Daily 5","Les 5 du jour · n° {0}":"Daily 5 · No. {0}","Les 5 du jour · {0} sur 5":"Daily 5 · {0} of 5","Trajectoire · Les 5 du jour n° {0}":"Trajectoire · Daily 5 No. {0}","Les 5 du jour n° {0}":"Daily 5 No. {0}",
+"{0} sur 5":"{0} out of 5","{0} · geste {1} sur 5":"{0} · move {1} of 5","geste {0} sur 5":"move {0} of 5","{0} jours":"{0} days","{0} jour":"{0} day","{0}/5 aujourd'hui":"{0}/5 today","Reviens demain":"Come back tomorrow",
+"5 gestes, 2 minutes, un seul essai":"5 moves, 2 minutes, one try","Ta série de gestes t'attend":"Your run is waiting for you",
+"Cinq gestes, un seul essai":"Five moves, one try","Un match, cinq moments. Les mêmes pour tout le monde, de plus en plus durs. Demain, tout change":"One match, five moments. The same for everyone, harder each time. Tomorrow, it all changes",
+"Série en cours : {0} jours":"Current streak: {0} days","Série en cours : {0} jour":"Current streak: {0} day","Reprendre":"Resume","C'est parti":"Let's go",
+"Quitter pendant un geste le compte comme manqué":"Leaving during a move counts it as missed","← Pas maintenant":"← Not now","Pas maintenant":"Not now",
+"Geste suivant":"Next move","Continuer plus tard":"Continue later","Temps additionnel. Il reste un geste, le plus dur":"Stoppage time. One move left, the hardest",
+"Sans-faute jusqu'ici. Ne regarde pas en bas":"Perfect so far. Don't look down","Le match n'est pas fini":"The match isn't over","Rien n'est perdu. On relève la tête":"Nothing is lost. Heads up",
+"La partie a été quittée pendant le geste : il compte comme manqué":"You left during the move: it counts as missed",
+"Jour sans":"Off day","Ça arrive aux plus grands. Demain, c'est un autre match":"It happens to the greats. Tomorrow is another match",
+"Entrée discrète":"Quiet cameo","Un geste réussi, et des regrets. Tu connais le chemin":"One move landed, and some regrets. You know the way",
+"Du mieux":"Getting there","Deux sur cinq : il manque un soupçon de sang-froid":"Two out of five: just a touch more composure needed",
+"Solide":"Solid","Plus d'une fois sur deux. Le coach prend des notes":"More than half. The coach is taking notes",
+"Homme du match":"Man of the match","À un geste de la perfection. Celui-là va te trotter dans la tête":"One move from perfection. That one will stay on your mind",
+"Sans-faute":"Perfect","sans-faute":"perfect days","Cinq sur cinq. Il n'y a rien à ajouter":"Five out of five. Nothing to add",
+"Défier mes amis":"Challenge my friends","Résultat copié":"Result copied","Tu fais mieux ?":"Can you beat it?","Tes résultats":"Your results","Le match du jour":"Today's match","Prochain match dans":"Next match in",
+"Travailler mes gestes à l'entraînement":"Practise my moves in training","Le match suivant est arrivé":"The next match is here",
+"Cinq sur cinq":"Five for five","Réussir un sans-faute aux 5 du jour":"Get a perfect score in the Daily 5","Assidu":"Ever-present","Jouer les 5 du jour sept jours de suite":"Play the Daily 5 seven days in a row",
+"Une carrière entière, le même départ pour tous, un classement":"A full career, the same start for everyone, one leaderboard",
+"Résumé":"Summary","Palmarès":"Honours","Saisons":"Seasons","Souvenirs":"Memories","Copier mon bilan":"Copy my review","Image story":"Story image","Voir tous les succès":"See all achievements"
 });

@@ -58,7 +58,8 @@ const Duel = (() => {
 
   function build() {
     const o = D.opts, el = document.createElement("div");
-    el.className = "penmode" + (!["passe", "transversale", "frappe"].includes(o.kind) ? " duel-tall" : ""); // la passe garde le plan large : les deux joueurs doivent rester à l'image el.setAttribute("role", "dialog"); el.setAttribute("aria-modal", "true"); el.setAttribute("aria-label", o.title);
+    el.className = "penmode" + (!["passe", "transversale", "frappe"].includes(o.kind) ? " duel-tall" : ""); // la passe garde le plan large : les deux joueurs doivent rester à l'image
+    el.setAttribute("role", "dialog"); el.setAttribute("aria-modal", "true"); el.setAttribute("aria-label", o.title);
     el.innerHTML = `<div class="pen-wrap"><div class="pen-top"><div class="pen-titles"><p class="pen-eyebrow"></p><p class="pen-sub"></p></div></div>
       <div class="pen-stage"><canvas width="800" height="420" tabindex="0" role="img" aria-label="Le terrain vu de dessus. Espace, clic ou flèches pour jouer le geste." style="aspect-ratio:800/420"></canvas></div>
       <p class="pen-hint" aria-live="polite"></p><div class="pen-foot"><p class="pen-help"></p><button class="pen-skip" type="button">⏩ Simuler</button></div></div>`;
@@ -101,7 +102,7 @@ const Duel = (() => {
       const dy = e.clientY - D.down.y, half = D.down.half; D.down = null;
       act(Math.abs(dy) > 25 ? (dy < 0 ? "up" : "down") : half);
     });
-    el.querySelector(".pen-skip").addEventListener("click", skip);
+    el.querySelector(".pen-skip").addEventListener("click", skip); /** @type {HTMLElement} */ (el.querySelector(".pen-skip")).hidden = !!o.noSkip;
     D.onKey = e => {
       if (!D) return;
       e.stopPropagation();

@@ -207,7 +207,7 @@ function headline(L){
   if(!L.obj.ok&&L.rank>=9) return [`${c} au fond du trou`,`Saison cauchemar : ${L.rank}e place.`];
   if(+L.rating<6.2) return [`${n} en panne`,`Note moyenne de ${L.rating}. Les supporters attendent mieux.`];
   if(p.age<=19&&L.apps>=15) return [`${n}, la pépite qui monte`,`Déjà ${L.apps} matchs à ${p.age} ans. Les recruteurs prennent des notes.`];
-  return [`Saison honnête pour ${n}`,`${L.rank}e avec ${c}, ${L.apps} matchs, note moyenne de ${L.rating}.`];
+  return [`Saison honnête pour ${n}`,`${L.rank}e avec ${leC(c)}, ${L.apps} matchs, note moyenne de ${L.rating}.`];
 }
 
 /* ============ Cérémonie du Ballon d'Étoile ============ */

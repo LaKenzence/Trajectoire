@@ -273,7 +273,7 @@ const EMOJI_IC = {
   "👪":"users","👥":"users","🤜":"users","🙋":"users","👨‍👩‍👧":"users","🏋":"dumbbell","💪":"dumbbell","🦾":"dumbbell","🏠":"home","🏡":"home","🏘":"home","🏢":"home","🚪":"home","🏰":"home",
   "📅":"calendar","📆":"calendar","🥇":"medal","🥈":"medal","🥉":"medal","🏅":"medal","🎖":"medal","👑":"crown","🏛":"trophy","➖":"minus","✔":"check",
   "📸":"camera","📹":"camera","📺":"tv","🖼":"camera","📊":"chart","📈":"chart","✏":"edit","✍":"edit","💾":"save","📤":"share","⏸":"pause",
-  "💰":"coins","💸":"coins","💼":"coins","🏦":"coins","🔊":"vol","🔇":"volx","⚙":"gear","🟥":"card","🟨":"card","🔓":"lock","🔒":"lock","📖":"book","🔎":"target",
+  "💰":"coins","💸":"coins","💼":"coins","🏦":"coins","🔊":"vol","🔇":"volx","⚙":"gear","🟥":"card","🟩":"check","🟨":"card","🔓":"lock","🔒":"lock","📖":"book","🔎":"target",
   
   "🪨":"shield","🦁":"fire","🎒":"plane","👁":"eye","👀":"eye","🗿":"shield","🧊":"snow","❄":"snow","🌙":"moon","⚪":"ball","😱":"warning","🌪":"bolt","🙌":"users","🌳":"tree","🎈":"star","🧓":"elder","💔":"broken","🐈":"shield","⬇":"down","📂":"save","🤦":"meh","😘":"smile","😭":"sad","😂":"smile","😅":"smile","😏":"smile","😉":"smile","😴":"bed","😈":"fire","🙏":"handshake","😢":"sad","👏":"handshake","🥺":"sad","🤡":"meh","🌧":"cloud","🪑":"bench","🛷":"run","🤫":"chat","🤸":"run","🕺":"run","☝":"target","🏴":"flag",
   "🗳":"check","🪖":"shield","⚡":"bolt","❔":"target","😰":"warning",

@@ -243,7 +243,7 @@ const Penalty = (() => {
     const up = e => { if (S && S.swipe) { S.swipe.cur = toWorld(e); S.swipe.s1 = toScreen(e); swipeShoot(); } };
     S.cv.addEventListener("pointerup", up);
     S.cv.addEventListener("pointercancel", () => { if (S) S.swipe = null; });
-    el.querySelector(".pen-skip").addEventListener("click", skip);
+    el.querySelector(".pen-skip").addEventListener("click", skip); /** @type {HTMLElement} */ (el.querySelector(".pen-skip")).hidden = !!S.opts.noSkip;
     el.querySelectorAll(".pen-rank button").forEach(b => b.addEventListener("click", () => chooseRank(+/** @type {HTMLElement} */ (b).dataset.rank)));
     el.querySelectorAll(".pen-shot button").forEach(b => b.addEventListener("click", () => chooseStyle(/** @type {HTMLElement} */ (b).dataset.style)));
     S.onKey = e => {
