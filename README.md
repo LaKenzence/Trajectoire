@@ -63,7 +63,7 @@ Le jeu est écrit en français, la langue de référence ; l'anglais se choisit 
 | `dilemmes.js` | Dilemmes de la carrière vivante : souvenirs qui citent un choix fait des saisons plus tôt, course au titre (jouer blessé, crise, maintien), style du coach, vrais choix où tout coûte |
 | `defis.js` | Défis de départ (Parti de rien, Un club une vie, Corps de verre, Sans filet) |
 | **`js/ecrans/`** | |
-| `interface.js` | Création du joueur, rendu, fenêtres accessibles, sons, écussons, conseils, taille du texte |
+| `interface.js` | Création du joueur, rendu, écrans en onglets (`tabsHtml`), fenêtres accessibles, sons, écussons, conseils, taille du texte |
 | `saison.js` | Simulation de la saison, calendrier match par match, journal, distinctions, Ballon d'Étoile, saison rapide |
 | `vivant.js` | La carrière vivante : classement qui avance à chaque moment de la saison et match clé à enjeu, qualités et axe de travail, entraîneurs à style, réputation construite par les choix (`p.persona`, `p.memo`), rêve de carrière et note finale, récap de saison en cartes |
 | `competitions.js` | Classement complet, buteurs et passeurs du championnat, Coupe des Champions (qualification, tirage au sort animé, parcours) et cérémonie du Ballon d'Étoile |

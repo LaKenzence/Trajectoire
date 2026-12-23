@@ -60,7 +60,7 @@ function offseasonScreen(){
   if(p.contract<=0&&!p.renew&&!(p.offers||[]).length&&!defiOn("fidele")) p.offers = [fallbackOffer()];
   const free = p.contract<=0;
   const o = p.offers||[];
-  let h = `${tip("summer")}<div class="mercato-banner" aria-hidden="true"></div><div class="muted">Été ${p.year}</div><div class="card"><h2>Intersaison</h2>
+  let h = `<div class="card"><h2>Intersaison</h2>${summerTodo()}
     ${p.note?`<p>${p.note}</p>`:""}
     ${typeof bossSay==="function"&&!p.daily&&!p.friend?bossSay(p.club.name,p.renew?"renew":"summer",p.renew?.years):""}
     <p>${free?`Ton contrat avec <b>${esc(leC(p.club.name))}</b> est terminé.`:`Il te reste <b>${nPl(p.contract,"an")}</b> de contrat ${esc(auC(p.club.name))} (${money(p.salary)}/an).`}</p>`;
@@ -82,7 +82,18 @@ function offseasonScreen(){
   else if(!p.renew && !free) h += `<p class="muted">Aucune offre cet été.</p>`;
   if(p.age>=bodyAge()-3) h += `<button class="btn ghost" onclick="retire()">Prendre ma retraite</button>`;
   h += `</div>`;
-  render(h+rehabCard()+summerCard()+talentsCard());
+  render(`${tip("summer")}<div class="mercato-banner" aria-hidden="true"></div><div class="muted">Été ${p.year}</div>${tabsHtml("summer","Intersaison",[
+    ["contrat","Contrat",h],
+    ["ete","Ton été",rehabCard()+summerCard(),!p.summer||rehabDue()],
+    ["talents","Talents",talentsCard(),talentDue()]
+  ])}`);
+}
+// ce qui reste à faire dans les autres onglets avant de signer ou de rester : après, l'été est fini
+const rehabDue = ()=>!!p.rehab&&!p.rehab.done;
+const talentDue = ()=>(p.tp||0)>=talentCost()&&Object.entries(TALENTS).some(([k,t])=>!has(k)&&t.pos.includes(p.pos));
+function summerTodo(){
+  const due = [rehabDue()&&["ete","🩹 Ta rééducation"],!p.summer&&["ete","☀️ Ton été"],talentDue()&&["talents","🧩 Un talent"]].filter(Boolean);
+  return due.length?`<div class="todo"><small>À choisir avant de signer ou de rester</small>${due.map(([k,n])=>`<button class="hudbtn" onclick="tabGo('summer','${k}',true)">${n}</button>`).join("")}</div>`:"";
 }
 const talentCost = ()=>1+Math.floor((p.talents||[]).length/3);
 function talentsCard(){

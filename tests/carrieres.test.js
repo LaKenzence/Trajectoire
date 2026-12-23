@@ -706,6 +706,28 @@ test("l'épilogue suit toutes les vies d'après, survit à une reprise et ne se 
   assert.match(g.lastRender(), /Bilan de carrière/);
 });
 
+test("bilan de saison et été en onglets : rien ne se perd, l'été rappelle ce qui reste à choisir et garde l'onglet ouvert", () => {
+  const g = createGame({ seed: 62 });
+  g.run(`newPlayer({name:"Onglet Test",country:"ES",pos:"ATT",trait:"tech",origin:"quartier",ent:"ami",life:"pro"});
+    p.club = {...CLUBS.find(c=>c.name==="Real Castelar")}; p.lvl = 80; p.contract = 3; ui.quick = true; startSeason(); if(p.phase==="tirage") tirageDone(); setGoal(0);
+    p.phase = "season"; p.tmp.match = null; p.match = null; simSeason(); p.last.storySeen = p.last.ballonSeen = true; seasonScreen();`);
+  const s = g.lastRender();
+  const ouverts = h => [...h.matchAll(/id="pane-\w+-(\w+)"[^>]*?( hidden)?>/g)].filter(m => !m[2]).map(m => m[1]);
+  assert.deepStrictEqual(ouverts(s), ["resume"]);
+  for (const t of [/id="pane-season-classement"/, /id="pane-season-matchs"/, /id="pane-season-monde"/, /Objectif du club/, /Meilleurs buteurs/, /Passer à l'intersaison/]) assert.match(s, t);
+  g.run(`toOffseason(); p.urgent = null; p.retired = null; p.contract = 2; p.tp = 9; p.summer = null; offseasonScreen();`);
+  const ete = g.lastRender();
+  assert.deepStrictEqual(ouverts(ete), ["contrat"]);
+  assert.match(ete, /À choisir avant de signer ou de rester/);
+  // un choix d'été fait dans son onglet : l'onglet reste ouvert et le rappel ne parle plus que du talent
+  g.run(`tabGo("summer","ete"); summerChoose("repos");`);
+  assert.deepStrictEqual(ouverts(g.lastRender()), ["ete"]);
+  assert.match(g.lastRender(), /class="todo".*Un talent/); assert.doesNotMatch(g.lastRender(), /class="todo"[^\n]*Ton été/);
+  // plus rien à choisir : plus de rappel ; l'été suivant repart sur le contrat
+  g.run("p.tp = 0; offseasonScreen();"); assert.doesNotMatch(g.lastRender(), /class="todo"/);
+  g.run("p.year++; offseasonScreen();"); assert.deepStrictEqual(ouverts(g.lastRender()), ["contrat"]);
+});
+
 test("un mini-jeu interrompu par un rechargement compte comme manqué, au même endroit seulement", () => {
   const g = createGame({ seed: 5 });
   g.run(`newPlayer({name:"Verrou Test",country:"FR",pos:"ATT",trait:"tech",origin:"quartier",ent:"ami",life:"pro"}); p.phase = "event"; p.evIdx = 1; p.curEv = "coach"; miniLockStart("shoot");`);

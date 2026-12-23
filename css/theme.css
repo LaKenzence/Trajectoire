@@ -950,12 +950,18 @@ body{overflow-x:hidden}
 .cinq-next b{color:var(--text);font-variant-numeric:tabular-nums}
 .pen-skip[hidden]{display:none}
 
-/* ============ bilan de carrière en onglets ============ */
-.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin:16px 0 12px;padding:4px;border-radius:14px;background:rgba(255,255,255,.06);border:1px solid var(--line)}
+/* ============ écrans longs en onglets (bilans, intersaison) ============ */
+.tabs{display:grid;grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:1fr;gap:4px;margin:16px 0 12px;padding:4px;border-radius:14px;background:rgba(255,255,255,.06);border:1px solid var(--line)}
 .tabs button{padding:12px 2px;border:0;border-radius:11px;background:none;color:var(--muted);font:800 .98rem var(--display);letter-spacing:.02em;cursor:pointer}
 .tabs button[aria-selected=true]{background:var(--primary);color:#fff}
 .tabs button:focus-visible{outline:2px solid var(--gold);outline-offset:1px}
-.end-pane[hidden]{display:none}
+.tabs button.mark{position:relative}
+.tabs button.mark::after{content:"";position:absolute;top:6px;right:6px;width:7px;height:7px;border-radius:50%;background:var(--gold)}
+@media(max-width:379px){.tabs button{font-size:.84rem}}
+.tab-pane[hidden]{display:none}
+.todo{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 12px}
+.todo small{flex-basis:100%;color:var(--muted)}
+.todo .hudbtn{min-height:44px;padding:8px 14px}
 .end-share{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));grid-auto-flow:column;gap:8px}
 .end-share .btn{flex-direction:column;justify-content:center;text-align:center;gap:6px;margin:0;padding:12px 6px;font-size:.88rem;line-height:1.2}
 .ach-more summary{cursor:pointer;padding:12px 4px;text-align:center;color:var(--gold);font-weight:600}

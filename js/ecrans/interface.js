@@ -119,6 +119,35 @@ function storyReveal(){
   addEventListener("pointerdown",done,true); addEventListener("keydown",done,true);
   setTimeout(done, 2200);
 }
+/* ============ Onglets ============ */
+// un écran long tient en quelques onglets : l'essentiel d'abord, le détail à portée de doigt.
+// kind : nom de l'écran ; panes : [clé, nom de l'onglet, contenu, à signaler] ; un onglet sans contenu n'apparaît pas.
+// L'onglet ouvert est gardé quand le même écran se redessine (un talent appris, des vacances choisies…).
+const tabWhen = kind=>`${kind}|${slot}|${p?.year}`;
+function tabsHtml(kind,label,panes){
+  const all = panes.filter(x=>x[2].trim());
+  if(all.length<2) return all.map(x=>x[2]).join("");
+  const sel = ui.tab?.when===tabWhen(kind)&&all.some(x=>x[0]===ui.tab.k)?ui.tab.k:all[0][0];
+  return `<div class="tabs" role="tablist" aria-label="${label}">${all.map(([k,n,,mark])=>`<button role="tab" id="tab-${kind}-${k}" aria-controls="pane-${kind}-${k}" aria-selected="${k===sel}" tabindex="${k===sel?0:-1}"${mark?` class="mark"`:""} onclick="tabGo('${kind}','${k}')" onkeydown="tabKey(event)">${n}</button>`).join("")}</div>
+  ${all.map(([k,,html])=>`<section class="tab-pane" id="pane-${kind}-${k}" role="tabpanel" aria-labelledby="tab-${kind}-${k}"${k===sel?"":" hidden"}>${html}</section>`).join("")}`;
+}
+function tabGo(kind,k,show){
+  ui.tab = {when:tabWhen(kind),k};
+  const tab = document.getElementById(`tab-${kind}-${k}`); if(!tab) return;
+  tab.parentElement.querySelectorAll("[role=tab]").forEach(b=>{
+    const on = b===tab; b.setAttribute("aria-selected",String(on)); /** @type {HTMLElement} */ (b).tabIndex = on?0:-1;
+    const s = document.getElementById(b.getAttribute("aria-controls")); if(s) s.hidden = !on;
+  });
+  // ouvert depuis un raccourci plus bas dans la page : les onglets reviennent à l'écran
+  if(show){ window.scrollTo(0,0); tab.focus({preventScroll:true}); }
+}
+// au clavier : flèches gauche et droite pour passer d'un onglet à l'autre
+function tabKey(e){
+  if(e.key!=="ArrowLeft"&&e.key!=="ArrowRight") return;
+  const tabs = [...e.currentTarget.parentElement.querySelectorAll("[role=tab]")], i = tabs.indexOf(e.currentTarget);
+  e.preventDefault();
+  const t = tabs[(i+(e.key==="ArrowRight"?1:tabs.length-1))%tabs.length]; t.click(); t.focus();
+}
 // même écran redessiné : le bouton touché (ou, s'il a disparu, son cadre) revient à la même hauteur ; sinon la vue ne bouge pas
 function keepView(y,tap){
   window.scrollTo(0,y);
@@ -126,7 +155,7 @@ function keepView(y,tap){
   const same = tap.on&&[...document.querySelectorAll("#app [onclick]")].find(el=>el.getAttribute("onclick")===tap.on);
   const card = !same&&tap.ci>=0?document.querySelectorAll("#app .fade .card")[tap.ci]:null;
   const el = same||card, was = same?tap.top:tap.ct;
-  if(el&&typeof el.getBoundingClientRect==="function") window.scrollBy(0,el.getBoundingClientRect().top-was);
+  if(el&&typeof el.getBoundingClientRect==="function"&&el.getBoundingClientRect().height>0) window.scrollBy(0,el.getBoundingClientRect().top-was);
 }
 // place l'écran pour que la décision (les premiers choix) soit visible sans faire défiler,
 // en gardant si possible le résultat du choix précédent et le texte de la situation
@@ -605,7 +634,7 @@ const TIPS = {
   match:"⚽ Le match clé se joue en quatre actions. « Plutôt sûr », « Risqué » et « Très risqué » indiquent tes chances. À la mi-temps, tu donnes la consigne.",
   season:"📰 Le bilan montre tes stats, le classement, ton objectif et ton rival. « Ma carte », en haut, résume toute ta carrière.",
   minis:"🎮 Les actions marquées « À jouer » lancent un mini-jeu. Tu peux t'y entraîner au calme depuis l'accueil (Centre d'entraînement), ou les désactiver.",
-  summer:"☀️ L'été, tu restes ou tu pars : négocie les offres, lance une bataille d'enchères quand deux clubs te veulent, et dépense tes points de talent plus bas."
+  summer:"☀️ L'été, tu restes ou tu pars : négocie les offres, lance une bataille d'enchères quand deux clubs te veulent, et dépense tes points de talent dans l'onglet Talents."
 };
 let tipsSeen = (()=>{ try{ return JSON.parse(localStorage.getItem("trajectoire_tips"))||{}; }catch(e){ return {}; } })();
 // un conseil ne s'affiche qu'une fois : vu, il ne revient plus (sauf « Revoir les conseils »), et jamais deux en même temps
