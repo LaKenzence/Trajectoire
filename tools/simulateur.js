@@ -60,6 +60,7 @@ function __coach(){
 }
 function __step(){
   if(!p) return "fin";
+  if(adieuDue()){ ui.quick = true; try{ if(!p.adieu) adieuScreen(); const S = ADIEU_STEPS[p.adieu.i]; adieuNext(...(c=>[c,c.p?chance(c.p()):true])(p.adieu.i?pick(S.ch):S.ch[chance(.1)?1:0])); } finally { ui.quick = false; } return "adieu"; }
   if(p.retired) return p.after?"fin":p.coach?__coach():__after();
   if(p.urgent){ urgentAnswer(RI(0,urgentOpts().length-1)); return "urgence"; }
   ui.quick = true;

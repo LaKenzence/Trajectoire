@@ -971,3 +971,39 @@ body{overflow-x:hidden}
 .event-card .btn:has(.chip ~ .chip) .ctext + .chip{margin:6px 0 0 56px}
 .event-card .btn:has(.chip ~ .chip) .chip ~ .chip{margin:6px 0 0}
 .row3 .btn{flex-direction:column;justify-content:flex-start;align-items:center}
+
+/* ============ Le concurrent (js/ecrans/concurrent.js) ============ */
+.conc h3{margin-top:0}
+.conc-who{margin:0 0 10px;font-size:1.05rem}
+.conc-who small{display:block;margin-top:2px;color:var(--muted);font-size:.9rem}
+.conc-vs{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:12px}
+.conc-vs>div:not(.conc-bar){display:grid;justify-items:center;gap:3px}
+.conc-vs svg,.conc-vs img{border-radius:50%}
+.conc-vs b{font:700 .82rem var(--display);letter-spacing:.04em}
+.conc-bar{position:relative;height:12px;border-radius:99px;overflow:hidden;background:var(--bad)}
+.conc-bar i{display:block;height:100%;background:var(--good);border-right:3px solid var(--panel);transition:width .5s cubic-bezier(.2,.8,.2,1)}
+.conc-bar u{position:absolute;inset:0 auto 0 50%;width:2px;margin-left:-1px;background:rgba(255,255,255,.75)}
+.conc-st{margin:10px 0 0;font-size:.98rem}
+.conc.slim{padding:12px 16px}
+.conc.slim .conc-st{margin-top:6px;text-align:center;font-size:.9rem}
+.conc-h{margin:0 0 8px;font:800 1.35rem/1.1 var(--display);font-style:italic;text-transform:uppercase}
+.conc.toi .conc-h,.conc.deux .conc-h{color:var(--good)}
+.conc.lui .conc-h{color:var(--bad)}
+@media (prefers-reduced-motion:reduce){.conc-bar i{transition:none}}
+
+/* ============ Le match d'adieu (js/ecrans/adieu.js) ============ */
+.ad-title{margin:4px 0 12px}
+.ad-match{padding:16px;margin-bottom:14px}
+.ad-haie{position:relative;margin:12px 0 4px;border-radius:14px;overflow:hidden;border:1px solid var(--line2)}
+.ad-haie svg{display:block;width:100%;height:auto}
+.ad-stand{position:relative;height:44px;background:linear-gradient(180deg,#0a0c2a,#232b74)}
+.ad-stand i{position:absolute;width:3px;height:3px;border-radius:50%;background:#fff;opacity:.25}
+.ad-me{transform:translateX(302px)}
+@media (prefers-reduced-motion:no-preference){
+  .ad-me{animation:adWalk 9s linear both}
+  .ad-dot{animation:adClap .5s ease-in-out var(--d) infinite alternate}
+  .ad-stand i{animation:adFlash 2.6s ease-out var(--d) infinite}
+}
+@keyframes adWalk{from{transform:translateX(18px)}to{transform:translateX(302px)}}
+@keyframes adClap{to{transform:translateY(-2.5px)}}
+@keyframes adFlash{0%,12%,100%{opacity:.2;transform:none}4%{opacity:1;transform:scale(2.4)}}
