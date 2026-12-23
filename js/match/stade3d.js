@@ -47,7 +47,7 @@ const Stade3D = (() => {
   // Seul le nombre de pixels change en cours de jeu. Couper une ombre ou un effet obligerait la carte graphique à refaire
   // ses programmes, et bloquerait le jeu une demi-seconde en pleine action : tout est donc fixé avant la première image.
   const Q = {
-    small: typeof innerWidth === "number" && innerWidth < 700, k: 1, n: 0, sum: 0, last: 0,
+    small: typeof innerWidth === "number" && innerWidth < 700, k: 1, n: 0, sum: 0, last: 0, was: 0, lock: false,
     // la scène fait 800 unités de large ; `w` est sa largeur réelle à l'écran
     ratio(w) {
       const dpr = Math.min(2, (typeof devicePixelRatio === "number" && devicePixelRatio) || 1), cw = w || (Q.small ? innerWidth : 800), vh = R && R.size ? R.size[1] : H;
@@ -57,10 +57,13 @@ const Stade3D = (() => {
   };
   function perf(t) {
     const d = t - Q.last; Q.last = t;
-    if (d <= 0 || d > 1000 || Q.k < .5 || document.hidden) return;
-    Q.sum += Math.min(d, 120); if (++Q.n < 45) return;
+    if (d <= 0 || d > 1000 || Q.lock || document.hidden) return;
+    Q.sum += Math.min(d, 120); if (++Q.n < 60) return;
     const avg = Q.sum / Q.n; Q.n = Q.sum = 0;
-    if (avg > 21) { Q.k *= .82; repaint(); }
+    // baisser n'a rien changé : l'écran lui-même tourne à 30 images par seconde. On rend sa netteté à l'image, pour de bon
+    if (Q.was && avg > Q.was * .88) { Q.k = Math.min(1, Q.k / .8); Q.lock = true; repaint(); return; }
+    Q.was = 0;
+    if (avg > 21 && Q.k > .5) { Q.was = avg; Q.k *= .8; repaint(); }
   }
   function repaint() { const r = Q.ratio(R.cw), s = R.size; if (Math.abs(R.renderer.getPixelRatio() - r) < .01) return; R.renderer.setPixelRatio(r); if (R.win) R.renderer.setSize(s[0], s[1], false); else if (s) { R.size = null; resize(s[0], s[1]); } }
 
@@ -284,6 +287,9 @@ const Stade3D = (() => {
   }
   function dressStadium(us, them) {
     if (!us) return;
+    // mêmes équipes que la dernière fois (on rejoue) : le stade est déjà à leurs couleurs
+    const key = [us.a, us.b, us.name, us.short, them && them.name].join("|"); if (R.dressed === key) return; R.dressed = key;
+    if (R.crowd) R.crowd.color(us.a);
     // une image en remplace une autre : la matière reste la même, rien n'est à refaire
     const swap = (m, t) => { const old = m.map; m.map = t; if (old) old.dispose(); };
     swap(R.boardMat, boardsTex(us, them)); swap(R.seatMat, seatTex(us.a));
@@ -357,12 +363,16 @@ const Stade3D = (() => {
     };
     return F;
   }
-  function setup() {
+  // le stade se construit et se dessine par petits morceaux, une image de l'écran entre chacun : pendant qu'il se prépare,
+  // la page (la consigne du mini-jeu qui s'affiche, par exemple) reste fluide
+  const breathe = () => new Promise(r => { let done = false; const go = () => { if (!done) { done = true; r(); } }; requestAnimationFrame(() => setTimeout(go, 0)); setTimeout(go, 60); });
+  async function setup() {
     const renderer = new T.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
     renderer.setPixelRatio(Q.ratio()); renderer.setSize(W, H, false);
     renderer.shadowMap.enabled = true; renderer.shadowMap.type = T.PCFSoftShadowMap; renderer.toneMapping = T.NoToneMapping; renderer.outputColorSpace = T.SRGBColorSpace;
     const scene = new T.Scene(); scene.fog = new T.Fog(0xbfe0fb, 70, 260);
     const camera = new T.PerspectiveCamera(31, W / H, 0.1, 400), sky = makeSky(); scene.add(sky);
+    await breathe();
     const put = (g, geo, color, x = 0, y = 0, z = 0, fn) => { const m = new T.Mesh(geo, new T.MeshLambertMaterial({ color })); m.position.set(x, y, z); if (fn) fn(m); g.add(m); return m; };
     const boxG = (...a) => new T.BoxGeometry(...a), cyl = (a, b, h, n = 12) => new T.CylinderGeometry(a, b, h, n);
     // plein après-midi : un ciel bleu qui éclaire tout, un grand soleil qui porte les ombres
@@ -383,6 +393,7 @@ const Stade3D = (() => {
     const roof = new T.Mesh(new T.PlaneGeometry(GW * 2, 1), netMat(9, 1.2)); roof.rotation.x = -Math.PI / 2; roof.position.set(0, GH, -0.5);
     const sideGeo = () => { const g = new T.BufferGeometry(); g.setAttribute("position", new T.Float32BufferAttribute([0, 0, 0, 0, 0, -2.2, 0, GH, -1, 0, GH, 0], 3)); g.setAttribute("uv", new T.Float32BufferAttribute([0, 0, 2.2, 0, 1, 2.44, 0, 2.44], 2)); g.setIndex([0, 1, 2, 0, 2, 3]); return g; };
     const sm = netMat(1.25, 1.25), sL = new T.Mesh(sideGeo(), sm), sR = new T.Mesh(sideGeo(), sm); sL.position.x = -GW; sR.position.x = GW; goal.add(back, roof, sL, sR); scene.add(goal);
+    await breathe();
 
     // les panneaux, en couleurs franches
     const boardMat = new T.MeshBasicMaterial({ map: boardsTex() }), boards = new T.Mesh(boxG(66, 1, .3), boardMat); boards.position.set(0, .5, -5); scene.add(boards);
@@ -404,11 +415,14 @@ const Stade3D = (() => {
     // les pylônes
     for (const [x, z] of [[-52, -24], [52, -24], [-54, 86], [54, 86]]) { put(solid, cyl(.5, .9, 40, 8), "#dbe3f5", x, 20, z); put(solid, boxG(9, 5, .8), "#f7faff", x, 41, z, m => m.lookAt(0, 0, 20)); for (let i = 0; i < 6; i++) put(solid, new T.SphereGeometry(.75, 8, 6), "#fff6c2", x + (i % 3 - 1) * 2.4 * .9, 40 + (i / 3 | 0) * 2.1, z + (z < 0 ? .7 : -.7)); }
     const shell = bake(solid); stands.add(shell); scene.add(stands);
+    await breathe();
     const crowd = makeCrowd([[behind, 96, 24, 15], [left, 84, 22, 13], [right, 84, 22, 13], [far, 110, 26, 17]]); scene.add(crowd.mesh);
+    await breathe();
     const flags = makeFlags([[behind, 96, 24, 15], [left, 84, 22, 13], [right, 84, 22, 13]], crowd.U); scene.add(flags.group);
     const banner = new T.Mesh(new T.PlaneGeometry(26, 1.5), new T.MeshBasicMaterial({ map: bannerTex("", "#fff", "#222"), side: T.DoubleSide })); banner.position.set(0, 1.5, -8.6); scene.add(banner);
 
     const ball = new T.Mesh(new T.SphereGeometry(.11, 28, 18), new T.MeshLambertMaterial({ map: ballTex(), emissive: 0x4a4f66 })); ball.castShadow = true; scene.add(ball);
+    await breathe();
 
     // le petit terrain (centre de formation, essai) : une main courante, le club-house, des arbres ronds et quelques parents
     const sg = new T.Group();
@@ -421,14 +435,18 @@ const Stade3D = (() => {
       if (!on) for (const s of [-1, 1]) put(sg, cyl(.09, .09, .5, 8), "#34406b", x + s * .13, .22, z);
     }
     const tree = (x, z, k, c) => { put(sg, cyl(.3 * k, .42 * k, 3 * k, 7), "#8a5a3a", x, 1.5 * k, z); for (const [a, b, d, r] of [[0, 4.6, 0, 2.3], [1.4, 3.7, .4, 1.6], [-1.4, 3.9, -.2, 1.7], [.2, 6, .2, 1.6]]) put(sg, new T.IcosahedronGeometry(r * k, 2), c, x + a * k, b * k, z + d * k); };
+    await breathe();
     const greens = ["#4fae4a", "#63c257", "#3f9a4c", "#7bcf5a"]; for (let x = -66, i = 0; x <= 66; x += 6 + Math.random() * 2.5, i++) if (x < 10 || x > 34) tree(x, -19 - Math.random() * 7, .9 + Math.random() * .6, greens[i % 4]);
     for (let z = -4, i = 0; z <= 74; z += 7 + Math.random() * 3, i++) for (const s of [-1, 1]) tree(s * (45 + Math.random() * 6), z, .9 + Math.random() * .6, greens[(i + (s > 0 ? 2 : 0)) % 4]);
     for (let x = -42, i = 0; x <= 42; x += 7, i++) tree(x, 78 + Math.random() * 5, 1.1 + Math.random() * .5, greens[i % 4]);
+    await breathe();
     // des collines au loin
     for (const [x, z, r] of [[-70, -95, 46], [10, -120, 58], [85, -90, 44], [-120, 20, 50], [125, 30, 52]]) put(sg, new T.SphereGeometry(r, 24, 10, 0, 7, 0, 1.6), "#86c98a", x, -r * .62, z);
     const hx = 22, hz = -15; put(sg, boxG(17, 4.6, 7), "#fff4dc", hx, 2.3, hz); put(sg, boxG(17.1, 1, 7.1), "#e8564a", hx, .5, hz); put(sg, cyl(5.6, 5.6, 18.4, 3), "#d9483f", hx, 5.6, hz, m => { m.rotation.set(0, 0, Math.PI / 2); m.scale.set(.62, 1, .95); m.rotation.x = 0; });
     for (let i = 0; i < 5; i++) { put(sg, boxG(1.9, 1.5, .1), white, hx - 6.4 + i * 3.2, 2.9, hz + 3.55); put(sg, boxG(1.5, 1.1, .12), "#8ed0f5", hx - 6.4 + i * 3.2, 2.9, hz + 3.6); }
+    await breathe();
     const small = new T.Group(); small.add(bake(sg)); small.visible = false; scene.add(small);
+    await breathe();
 
     // la pluie (ou la neige) autour de l'action
     const nDrops = 900, dropPos = new Float32Array(nDrops * 3); for (let i = 0; i < nDrops; i++) { dropPos[i * 3] = (Math.random() - .5) * 40; dropPos[i * 3 + 1] = Math.random() * 18; dropPos[i * 3 + 2] = -4 + Math.random() * 44; }
@@ -734,12 +752,17 @@ const Stade3D = (() => {
   // tout est dessiné une fois, hors écran, avant le premier mini-jeu : la carte graphique prépare ses programmes ici, et
   // plus aucun ne reste à préparer pendant l'action
   async function warm() {
-    if (!R) setup();
+    await setup(); await breathe();
     const base = { shirt: "#ffffff", shorts: "#ffffff", socks: "#ffffff", skin: SKINS[0], hair: HAIRS[0], number: 10 }, a = makeActor({ ...base, gk: true }, true), b = makeActor(base, false), ring = new T.Mesh(new T.RingGeometry(.5, .6, 40), ringMat());
     R.actors.add(a.g, b.g, ring); a.pose("attente", 0, 0); b.pose("attente", 0, 0);
     R.camera.position.set(0, 1.8, 6); R.camera.lookAt(0, 1, 0); R.fx.warm = R.small.visible = R.rain.visible = true;
     try { if (R.renderer.compileAsync) await R.renderer.compileAsync(R.scene, R.camera); } catch (e) {}
-    R.fx.step(0, R.ball, R.camera); R.renderer.render(R.scene, R.camera);
+    R.fx.step(0, R.ball, R.camera);
+    // d'abord les images, une par une, puis chaque élément du décor : les envoyer d'un bloc figerait l'écran
+    const maps = new Set(); R.scene.traverse(m => { if (m.material && m.material.map) maps.add(m.material.map); });
+    for (const m of maps) { R.renderer.initTexture(m); await breathe(); }
+    const parts = R.scene.children.filter(c => c.visible && !c.isLight); for (const c of parts) c.visible = false;
+    for (const c of parts) { c.visible = true; R.renderer.render(R.scene, R.camera); await breathe(); }
     // les commandes de dessin sont vidées jusqu'au bout : sinon le premier match attendrait la fin de leur préparation
     const gl = R.renderer.getContext(); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4));
     R.fx.warm = R.small.visible = R.rain.visible = false; R.actors.clear();
@@ -753,7 +776,6 @@ const Stade3D = (() => {
   function attach(stage, opts) {
     opts = teams3(opts);
     if (!ok()) return null;
-    try { if (!R) setup(); } catch (e) { state = "off"; return null; }
     const cv = R.renderer.domElement;
     cv.className = "pen-3d"; cv.setAttribute("aria-hidden", "true");
     stage.classList.add("has-3d"); stage.prepend(cv);
@@ -777,9 +799,7 @@ const Stade3D = (() => {
       p.g.position.set(x, 0, z); p.g.rotation.y = fk ? Math.PI + (Math.random() - .5) * .6 : -side * Math.PI / 2 + Math.PI; p.ph = Math.random() * 10;
       A.extras.push(p);
     }
-    // public aux couleurs de l'équipe qui reçoit
-    
-    if (R.crowd) R.crowd.color(opts.us.a);
+
     dressStadium(opts.us, opts.them); venue(opts);
     R.sun.target.position.set(0, 0, fk ? 13 : 6); R.sun.position.set(-12, 30, fk ? 33 : 26);
     R.view = { A, fk, opts, stage, kickSeen: null, lift: 0, z0: fk ? 22 : 11, introAt: null, dive: null };
@@ -799,7 +819,6 @@ const Stade3D = (() => {
   function attachDuel(stage, opts, cast) {
     opts = teams3(opts);
     if (!ok()) return null;
-    try { if (!R) setup(); } catch (e) { state = "off"; return null; }
     const cv = R.renderer.domElement;
     cv.className = "pen-3d"; cv.setAttribute("aria-hidden", "true");
     stage.classList.add("has-3d"); stage.prepend(cv);
@@ -813,7 +832,6 @@ const Stade3D = (() => {
     });
     const side = opts.kind === "tacle" || opts.kind === "aerien" || opts.kind === "tete_def" ? 1 : -1;
     
-    if (R.crowd) R.crowd.color(opts.us.a);
     dressStadium(opts.us, opts.them); venue(opts);
     R.sun.target.position.set(0, 0, 10); R.sun.position.set(-12, 30, 30);
     // la passe se joue à l'entrée de la surface, pas devant le but : la scène recule de 12 m

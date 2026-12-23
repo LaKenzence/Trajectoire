@@ -282,7 +282,7 @@ body{overflow-x:hidden}
 .ach .i{color:var(--gold)}
 .tweet .emo,.sms .emo{color:var(--primary2)}
 /* écran de consigne avant un mini-jeu */
-.brief{position:fixed;inset:0;z-index:45;display:grid;place-items:center;overflow:auto;background:rgba(4,5,20,.82);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+.brief{position:fixed;inset:0;z-index:45;display:grid;place-items:center;overflow:auto;background:rgba(4,5,20,.9);
   padding:max(16px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) max(16px,env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));animation:fade .25s}
 .brief-card{position:relative;width:min(460px,100%);text-align:center;padding:26px 22px 20px;border-radius:24px;border:1px solid var(--line2);
   background:linear-gradient(180deg,rgba(154,123,255,.16),rgba(255,255,255,0) 45%),var(--panel);box-shadow:0 30px 80px -20px rgba(0,0,10,.9)}
@@ -731,10 +731,10 @@ body{overflow-x:hidden}
 /* impact d'un geste (miniImpact) : éclair, texte qui tombe, coup de zoom sur une réussite, secousse sur un raté */
 .pen-stage{position:relative}
 .mini-fx{position:absolute;inset:0;z-index:5;pointer-events:none;display:grid;place-items:center;overflow:hidden}
-.mini-flash{position:absolute;inset:0;background:radial-gradient(circle at 50% 45%,rgba(255,244,200,.9),rgba(255,200,60,.3) 40%,transparent 72%);animation:miniFlash .6s ease-out forwards}
+.mini-flash{position:absolute;inset:0;background:radial-gradient(circle at 50% 45%,rgba(255,244,200,.9),rgba(255,200,60,.3) 40%,transparent 72%);will-change:opacity;animation:miniFlash .6s ease-out forwards}
 .mini-fx.bad .mini-flash{background:radial-gradient(circle at 50% 45%,transparent 35%,rgba(255,30,60,.55))}
-.mini-slam{position:relative;font:900 italic clamp(2.4rem,12vw,4.6rem)/1 var(--display);text-transform:uppercase;color:#ffd84a;-webkit-text-stroke:2px #140c2c;text-shadow:0 5px 0 #140c2c,0 0 34px rgba(255,200,60,.85);animation:miniSlam 1.45s cubic-bezier(.2,1.5,.4,1) forwards;white-space:nowrap}
-.mini-fx.bad .mini-slam{color:#ff5d6c;text-shadow:0 5px 0 #140c2c,0 0 26px rgba(255,60,80,.6)}
+.mini-slam{position:relative;font:900 italic clamp(2.4rem,12vw,4.6rem)/1 var(--display);text-transform:uppercase;color:#ffd84a;-webkit-text-stroke:2px #140c2c;text-shadow:0 5px 0 #140c2c;will-change:transform,opacity;animation:miniSlam 1.45s cubic-bezier(.2,1.5,.4,1) forwards;white-space:nowrap}
+.mini-fx.bad .mini-slam{color:#ff5d6c}
 @keyframes miniFlash{from{opacity:1}to{opacity:0}}
 @keyframes miniSlam{0%{transform:scale(2.8) rotate(-7deg);opacity:0}12%{transform:scale(1) rotate(-4deg);opacity:1}82%{transform:scale(1.07) rotate(-4deg);opacity:1}100%{transform:scale(1.2) rotate(-4deg);opacity:0}}
 .fx-punch{animation:fxPunch .5s ease-out}
@@ -778,21 +778,23 @@ body{overflow-x:hidden}
 .penmode.immersive .pen-skip{background:rgba(255,255,255,.06)}
 .penmode.immersive .pen-stage.has-3d::after{background:radial-gradient(ellipse at 50% 50%,transparent 55%,rgba(0,0,10,.5) 100%)}
 /* bandes de cinéma */
-.penmode.immersive .pen-stage::before{content:"";position:absolute;inset:0;z-index:4;pointer-events:none;
-  background:linear-gradient(#000,#000) top/100% 0 no-repeat,linear-gradient(#000,#000) bottom/100% 0 no-repeat;transition:background-size .45s cubic-bezier(.2,.8,.2,1)}
-.penmode.immersive.cine .pen-stage::before{background-size:100% 11%,100% 11%}
+/* (elles glissent par une simple mise à l'échelle : rien n'est repeint pendant le mouvement) */
+.penmode.immersive .pen-stage{overflow:hidden}
+.penmode.immersive .pen-stage::before{content:"";position:absolute;inset:0;z-index:4;pointer-events:none;will-change:transform;transform:scaleY(1.32);
+  background:linear-gradient(#000 11%,transparent 11%,transparent 89%,#000 89%);transition:transform .45s cubic-bezier(.2,.8,.2,1)}
+.penmode.immersive.cine .pen-stage::before{transform:none}
 .penmode.immersive.cine .pen-hint{opacity:0}
-.penmode.immersive.cine-win .pen-stage::before{background-size:100% 9%,100% 9%}
+.penmode.immersive.cine-win .pen-stage::before{transform:scaleY(1.05)}
 /* le titre du geste, qui claque à l'ouverture */
-.duel-intro{position:absolute;inset:0;z-index:5;display:grid;place-content:center;justify-items:center;gap:6px;pointer-events:none;text-align:center;opacity:0}
+.duel-intro{position:absolute;inset:0;z-index:5;display:grid;place-content:center;justify-items:center;gap:6px;pointer-events:none;text-align:center;opacity:0;will-change:transform,opacity}
 .penmode.immersive.cine:not(.cine-win):not(.cine-lose) .duel-intro.go{animation:duelIntro 1.25s cubic-bezier(.2,.8,.2,1) both}
 .duel-intro b{font:900 italic clamp(3rem,16vw,6.5rem)/.9 var(--display);text-transform:uppercase;letter-spacing:-.01em;color:#fff;
-  -webkit-text-stroke:2px #140c2c;text-shadow:0 6px 0 #140c2c,0 0 50px rgba(109,77,255,.95),0 0 120px rgba(109,77,255,.6)}
+  -webkit-text-stroke:2px #140c2c;text-shadow:0 6px 0 #140c2c}
 .duel-intro span{font:800 clamp(.9rem,3.6vw,1.15rem) var(--display);letter-spacing:.22em;text-transform:uppercase;color:#ffd84a;text-shadow:0 2px 0 #140c2c}
 .duel-intro::before{content:"";position:absolute;left:-10%;right:-10%;top:50%;height:clamp(90px,30vw,180px);transform:translateY(-50%) skewY(-4deg);
-  background:linear-gradient(90deg,transparent,rgba(109,77,255,.55) 20%,rgba(109,77,255,.55) 80%,transparent);z-index:-1}
-@keyframes duelIntro{0%{opacity:0;transform:scale(1.9) skewX(-8deg);filter:blur(6px)}14%{opacity:1;transform:scale(1) skewX(-8deg);filter:none}
-  22%{transform:scale(1.04) skewX(-8deg)}30%{transform:scale(1) skewX(-8deg)}78%{opacity:1;transform:scale(1.02) skewX(-8deg)}100%{opacity:0;transform:scale(1.12) translateX(14%) skewX(-8deg);filter:blur(3px)}}
+  background:linear-gradient(90deg,transparent,rgba(109,77,255,.72) 20%,rgba(109,77,255,.72) 80%,transparent);z-index:-1}
+@keyframes duelIntro{0%{opacity:0;transform:scale(1.9) skewX(-8deg)}14%{opacity:1;transform:scale(1) skewX(-8deg)}
+  22%{transform:scale(1.04) skewX(-8deg)}30%{transform:scale(1) skewX(-8deg)}78%{opacity:1;transform:scale(1.02) skewX(-8deg)}100%{opacity:0;transform:scale(1.12) translateX(14%) skewX(-8deg)}}
 @media (prefers-reduced-motion:reduce){.penmode.immersive.cine:not(.cine-win):not(.cine-lose) .duel-intro.go{animation:none;opacity:0}}
 
 .act-load{position:fixed;inset:0;z-index:41;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 30%,#141d45,#04060d 70%);color:#fff;font:800 1.3rem var(--display);letter-spacing:.06em;text-transform:uppercase;animation:storyIn .3s both}
