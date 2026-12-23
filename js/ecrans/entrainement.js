@@ -88,9 +88,8 @@ function trainPlay(k,again){
     });
   });
 }
-// le résultat par-dessus la liste : l'essai suivant part tout seul après un court compte à rebours (Entrée pour
-// ne pas attendre). Toucher la carte arrête le compte à rebours ; sinon revoir le tuto, changer de mini-jeu ou rentrer
-const TRAIN_AUTO = 3;
+// le résultat par-dessus la liste. Rien ne part tout seul : on lit, puis « Rejouer » (ou Entrée), revoir le tuto,
+// changer de mini-jeu ou rentrer
 function trainResult(k,ok,skipped){
   const t = trainRun, steps = MINI_BRIEF[k]?.steps||[];
   const tip = !ok&&!skipped&&steps.length ? steps[steps.length-1-(t.n-1)%steps.length] : "";
@@ -106,12 +105,9 @@ function trainResult(k,ok,skipped){
     <button class="btn ghost" type="button" data-a="home">← Accueil</button></div>`;
   document.body.appendChild(el);
   const again = /** @type {HTMLElement} */ (el.querySelector("[data-a=again]"));
-  // compte à rebours : plus long quand une astuce est à lire ; aucun après un essai simulé
-  let left = skipped?0:TRAIN_AUTO+(tip?2:0), timer = 0;
-  const stop = ()=>{ clearInterval(timer); timer = 0; again.textContent = "Rejouer"; };
-  const act = a=>{ stop(); removeEventListener("keydown",key,true); el.remove(); if(a==="again") trainPlay(k,true); else if(a==="tuto") trainPlay(k); else if(a==="home"){ trainRun = null; home(); } else { trainRun = null; trainingScreen(); } };
-  if(left){ again.textContent = `Rejouer (${left})`; timer = setInterval(()=>{ if(--left<=0) return act("again"); again.textContent = `Rejouer (${left})`; },1000); }
-  el.addEventListener("pointerdown",e=>{ if(!/** @type {HTMLElement} */ (e.target).closest("[data-a=again]")) stop(); });
+  // la touche ou le clic du dernier geste ne doit pas relancer l’essai avant qu’on ait vu le résultat
+  const born = performance.now();
+  const act = a=>{ if(performance.now()-born<500) return; removeEventListener("keydown",key,true); el.remove(); if(a==="again") trainPlay(k,true); else if(a==="tuto") trainPlay(k); else if(a==="home"){ trainRun = null; home(); } else { trainRun = null; trainingScreen(); } };
   const key = e=>{ if(e.key==="Enter"&&!document.activeElement?.closest(".train-res button")){ e.preventDefault(); e.stopPropagation(); act("again"); } else if(e.key==="Escape"){ e.preventDefault(); e.stopPropagation(); act("back"); } };
   addEventListener("keydown",key,true);
   el.querySelectorAll("button").forEach(b=>b.addEventListener("click",()=>act(/** @type {HTMLElement} */ (b).dataset.a)));

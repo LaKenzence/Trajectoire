@@ -49,7 +49,7 @@ function bestOpt(os){
 }
 const bestTag = (i,b)=>i===b?' · <span class="best-opt">meilleur pari</span>':"";
 function riskHtml(q){ const r = q>=.6?1:q>=.4?2:3; return `<span class="risk r${r}"><i aria-hidden="true"><b></b><b></b><b></b></i>${["Plutôt sûr","Risqué","Très risqué"][r-1]}</span>`; }
-function bar(label,v,col){return `<div class="bar">${label} <b style="color:var(--text)">${Math.round(v)}</b><div class="t"><div class="f" style="width:${clamp(v,0,100)}%;background:${col}"></div></div></div>`}
+function bar(label,v,col){return `<div class="bar" data-bar="${esc(label)}" data-v="${Math.round(v)}">${label} <b style="color:var(--text)">${Math.round(v)}</b><div class="t"><div class="f" style="width:${clamp(v,0,100)}%;background:${col}"></div></div></div>`}
 function hud(){
   if(!p) return "";
   return `<div class="hud"><div class="hud-row">
@@ -79,7 +79,10 @@ if(typeof document!=="undefined"&&document.addEventListener) document.addEventLi
 },true);
 // titre principal de l'écran affiché : s'il ne change pas, c'est le même écran mis à jour (l'été après un talent, des vacances…)
 const screenHead = ()=>document.querySelector("#app .fade h1, #app .fade h2")?.textContent||null;
+// la « signature » d'un écran : son titre et le début de son texte (le centre de formation garde la même phase d'un écran à l'autre)
+const screenSig = ()=>{ const f = document.querySelector("#app .fade"); if(!f) return ""; const h = f.querySelector("h1,h2"), q = f.querySelector(":scope>p,.cf-nar,.story p"); return (h?h.textContent:"")+"|"+(q?q.textContent.slice(0,80):""); };
 function render(html){
+  const sig0 = screenSig();
   const app = $("#app"), content = takeToast()+`<div class="fade" tabindex="-1">${html}</div>`;
   const hudEl = document.getElementById("hudBox"), scr = document.getElementById("screen"), navEl = document.getElementById("navBox");
   const phase = p?p.phase:null, still = !!phase&&phase===lastPhase;
@@ -96,6 +99,25 @@ function render(html){
   if(still) app.querySelector(".fade")?.classList.add("still");
   if(still&&head&&head===screenHead()&&!document.querySelector("#app .decide")) keepView(y,tap); else placeView();
   focusScreen();
+  if(!still||sig0!==screenSig()) storyReveal();
+}
+// un nouvel écran se raconte : l'image, le titre, puis chaque paragraphe et chaque réplique arrivent l'un après l'autre,
+// et les choix en dernier. Le moindre toucher (ou une touche) affiche tout d'un coup ; animations réduites : rien ne bouge.
+function storyReveal(){
+  const f = document.querySelector("#app .fade");
+  if(!f||typeof matchMedia!=="function"||matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const parts = /** @type {HTMLElement[]} */ ([...f.children]).filter(e=>!e.matches(".toast,script,style")&&e.getBoundingClientRect().height>0);
+  if(parts.length<3) return;
+  let i = 0;
+  for(const e of parts){
+    // un long écran (tableau de bord, bilan) ne fait pas attendre : on ne décale que les premiers blocs
+    const d = Math.min(i, 8)*.11 + (e.matches(".decide")?.08:0);
+    e.style.setProperty("--rv", d.toFixed(2)+"s"); e.classList.add("rv"); i++;
+  }
+  f.classList.add("reveal");
+  const done = ()=>{ f.classList.add("revealed"); removeEventListener("pointerdown",done,true); removeEventListener("keydown",done,true); };
+  addEventListener("pointerdown",done,true); addEventListener("keydown",done,true);
+  setTimeout(done, 2200);
 }
 // même écran redessiné : le bouton touché (ou, s'il a disparu, son cadre) revient à la même hauteur ; sinon la vue ne bouge pas
 function keepView(y,tap){
@@ -229,9 +251,10 @@ function home(){
       <div class="hero-top"><span class="crown" aria-hidden="true">${ic("crown")}</span><h1 class="logo">Trajectoire</h1><span class="swoosh" aria-hidden="true"></span><p class="tagline">Écris ta légende sur les terrains…</p></div>
       <div class="hero-cta">${live?`<button class="btn primary big" onclick="resume('${slot}')">${ic("play")}<span>Continuer<small>${cur.centre?(cur.name==="Inconnu"?"Le jour de l'essai":`${esc(cur.name)} · ${cur.age} ans · centre de formation`):`${esc(cur.name)} · ${cur.age} ans · ${esc(cur.club.name)}`}</small></span></button>`:`<button class="btn primary big" onclick="newCareer('${free?free.k:"1"}')">${ic("play")}<span>Nouvelle carrière</span></button>`}</div>
     </section>
+    ${cinqCard()}
     <section class="home-sec"><h3>Mes carrières</h3><div class="slots">${slots.map(card).join("")}</div></section>
     <section class="home-sec"><h3>Jouer</h3><div class="menu-list">
-      ${row("calendar","Défi du jour","Le même départ pour tout le monde, et un classement","dailyScreen()")}
+      ${row("calendar","Défi du jour","Une carrière entière, le même départ pour tous, un classement","dailyScreen()")}
       ${row("target","Défi de la semaine",`${weeklyOf(weekKey()).n} · ${weeklyOf(weekKey()).d}`,"weeklyScreen()")}
       ${row("edit","Mode Histoire",storyBest()?`Une carrière en 5 chapitres · meilleur : chapitre ${Math.min(storyBest()+1,STORY.length)}`:"Une carrière racontée en 5 chapitres","storyHome()")}
       ${row("users","Défi entre amis","Un code à partager, les scores à comparer","friendsScreen()")}
@@ -454,7 +477,9 @@ function choose(i){
     const pr = (typeof c.risk.p==="function"?c.risk.p():c.risk.p)*(p.hard?.85:1)+(has(EVENT_TALENT[e.id])?.15:0);
     const res = (ui.forced!=null?ui.forced:chance(pr))?c.risk.good:c.risk.bad; ui.forced = null;
     txt = res.txt; deltas = applyFx(res);
-  } else { txt = c.why; deltas = applyFx(c.fx); }
+    // pari réussi ou raté : le résultat s'affiche en or ou en rouge (voir sensations.js)
+    ui.toastMood = res===c.risk.good?"win":"lose";
+  } else { txt = c.why; deltas = applyFx(c.fx); ui.toastMood = null; }
   const nMoments = p.moments.length;
   markSeen(e,evText(e));
   p.used[e.id] = (p.used[e.id]||0)+1;
@@ -554,7 +579,7 @@ function shirt(c,num,size){
 const shirtNumber = ()=>p.flags?.numParent&&p.dynasty?.length?DEFAULT_NUM[p.dynasty.at(-1).pos]:p.flags?.numOwn?7+hashStr(p.name)%20:DEFAULT_NUM[p.pos];
 
 /* ============ Bandeau de résultat (moins de clics) ============ */
-function takeToast(){ const t = ui.toast; ui.toast = null; return t?`<div class="toast" role="status">${t}</div>`:""; }
+function takeToast(){ const t = ui.toast, m = ui.toastMood; ui.toast = null; ui.toastMood = null; return t?`<div class="toast${m?" toast-"+m:""}" role="status">${t}</div>`:""; }
 
 /* ============ Courbe de progression (carte joueur) ============ */
 function progressChart(){

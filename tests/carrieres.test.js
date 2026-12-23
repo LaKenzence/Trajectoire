@@ -633,3 +633,65 @@ test("un mini-jeu interrompu par un rechargement compte comme manqué, au même 
   g.run(`miniLockStart("shoot"); p.evIdx = 2;`);
   assert.strictEqual(g.run("miniInterrupted('shoot')"), false);
 });
+
+test("les 5 du jour : même programme pour tous, un seul essai, série de jours et succès", () => {
+  const a = createGame({ seed: 1 }), b = createGame({ seed: 99 });
+  const plan = g => g.run(`JSON.stringify(["2026-12-22","2026-12-23","2027-03-01"].map(d=>{ const P = cinqPlan(d); return [P.kinds,P.us.name,P.them.name,P.weather]; }))`);
+  assert.strictEqual(plan(a), plan(b), "le tirage ne dépend que de la date");
+  // sur un an : que des mini-jeux connus, jamais un club contre lui-même, et tous les gestes sortent
+  const year = JSON.parse(a.run(`JSON.stringify(Array.from({length:365},(_,i)=>{ const P = cinqPlan(new Date(Date.UTC(2027,0,1+i)).toISOString().slice(0,10)); return {k:P.kinds,same:P.us.name===P.them.name}; }))`));
+  const known = new Set(a.run("Object.keys(MINIS)"));
+  assert.ok(year.every(x => x.k.length === 5 && x.k.every(k => known.has(k)) && !x.same));
+  assert.strictEqual(new Set(year.flatMap(x => x.k)).size, known.size - 1, "tous les gestes sauf la séance de tirs au but");
+  assert.ok(new Set(year.map(x => x.k.join())).size > 40, "les programmes varient");
+  // sept jours de suite, dont un sans-faute ; un sixième geste le même jour est ignoré
+  a.run(`for(let j=1;j<=7;j++) for(let i=0;i<6;i++) cinqRecord("2027-01-0"+j, j===3||i<2);`);
+  const s = JSON.parse(a.run("JSON.stringify(cinqLoad())"));
+  assert.deepStrictEqual([s.streak, s.best, s.n, s.perfect], [7, 7, 7, 1]);
+  assert.deepStrictEqual(s.dist, [0, 0, 6, 0, 0, 1]);
+  assert.ok(a.run("loadHof().ach.cinq&&loadHof().ach.serie7"));
+  // un jour manqué : la série repart de un, la meilleure reste
+  a.run(`for(let i=0;i<5;i++) cinqRecord("2027-01-09",true);`);
+  assert.deepStrictEqual(JSON.parse(a.run("JSON.stringify([cinqLoad().streak,cinqLoad().best,cinqStreak(cinqLoad(),'2027-01-12')])")), [1, 7, 0]);
+  // écrans et texte à partager
+  a.run(`for(let i=0;i<5;i++) cinqRecord(today(),i!==2); cinqScreen();`);
+  assert.match(a.lastRender(), /Homme du match/);
+  assert.match(a.run("cinqText(today())"), /🟩🟩🟥🟩🟩 4\/5/);
+  a.run("home()");
+  assert.match(a.lastRender(), /cinq-card done/);
+});
+
+test("un geste des 5 du jour quitté en route compte comme manqué", async () => {
+  const g = createGame({ seed: 3 });
+  g.run(`{ const s = cinqLoad(); s.days[today()] = {r:[true],lock:1}; cinqSave(s); }`);
+  await g.run("cinqPlay(today())");
+  assert.deepStrictEqual(JSON.parse(g.run("JSON.stringify(cinqLoad().days[today()])")), { r: [true, false] });
+  assert.match(g.lastRender(), /quittée pendant le geste/);
+});
+
+test("l'action jouée en direct récompense le bon geste : sans rien faire on perd, en jouant bien on marque souvent", () => {
+  const g = createGame({ seed: 5 });
+  const rate = (kind, good) => g.run(`(()=>{
+    let ok = 0; const N = 300;
+    for(let i=0;i<N;i++){
+      const w = World.create({kind:"${kind}",skill:.55,pressure:.15}); let dodge = null, shot = null;
+      while(!w.res&&w.t<20){
+        for(const e of w.events.splice(0)){
+          if(e.n==="annonce"&&${good}) dodge = {t:w.t+w.tell-.02,d:-w.defs[e.i].lean};
+          if(e.n==="tire"&&"${kind}"==="dribble"||e.n==="efface"&&"${kind}"==="frappe") shot = w.t+.3;
+        }
+        if(dodge&&w.t>=dodge.t){ World.crochet(w,dodge.d); dodge = null; }
+        if(shot&&w.t>=shot&&!w.shot) World.shoot(w,(w.me.x>0?-1:1)*2.8,1);
+        World.step(w,1/60);
+      }
+      if(!w.res) throw new Error("action sans fin : "+w.phase);
+      if([w.me.x,w.ball.x,w.ball.y,w.ball.z].some(v=>!Number.isFinite(v))) throw new Error("position invalide");
+      if(w.res.success) ok++;
+    }
+    return ok/N; })()`);
+  for (const k of ["dribble", "frappe"]) {
+    assert.strictEqual(rate(k, false), 0, `${k} : gagné sans rien faire`);
+    const r = rate(k, true);
+    assert.ok(r > .5, `${k} bien joué : ${r}`);
+  }
+});

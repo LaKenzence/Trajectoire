@@ -24,8 +24,9 @@ const Duel = (() => {
   let D = null;
 
   function play(opts) {
-    const wait = typeof Stade3D !== "undefined" ? Stade3D.whenReady(1200) : Promise.resolve(false);
-    return wait.then(() => start(opts));
+    const wait = typeof Action !== "undefined" && Action.hoped(opts.kind) ? Action.ready() : typeof Stade3D !== "undefined" ? Stade3D.whenReady(1200) : Promise.resolve(false);
+    // avec la 3D, le dribble et la frappe de loin se jouent en direct (action.js) ; ici, leur version en 2D
+    return wait.then(() => typeof Action !== "undefined" && Action.can(opts.kind) ? Action.play(opts) : start(opts));
   }
   function start(opts) {
     return new Promise(resolve => {
@@ -58,27 +59,51 @@ const Duel = (() => {
 
   function build() {
     const o = D.opts, el = document.createElement("div");
-    el.className = "penmode" + (!["passe", "transversale", "frappe"].includes(o.kind) ? " duel-tall" : ""); // la passe garde le plan large : les deux joueurs doivent rester à l'image el.setAttribute("role", "dialog"); el.setAttribute("aria-modal", "true"); el.setAttribute("aria-label", o.title);
+    el.className = "penmode" + (!["passe", "transversale", "frappe"].includes(o.kind) ? " duel-tall" : ""); // la passe garde le plan large : les deux joueurs doivent rester à l'image
+    el.setAttribute("role", "dialog"); el.setAttribute("aria-modal", "true"); el.setAttribute("aria-label", o.title);
     el.innerHTML = `<div class="pen-wrap"><div class="pen-top"><div class="pen-titles"><p class="pen-eyebrow"></p><p class="pen-sub"></p></div></div>
       <div class="pen-stage"><canvas width="800" height="420" tabindex="0" role="img" aria-label="Le terrain vu de dessus. Espace, clic ou flèches pour jouer le geste." style="aspect-ratio:800/420"></canvas></div>
       <p class="pen-hint" aria-live="polite"></p><div class="pen-foot"><p class="pen-help"></p><button class="pen-skip" type="button">⏩ Simuler</button></div></div>`;
     el.querySelector(".pen-eyebrow").textContent = o.title;
     el.querySelector(".pen-sub").textContent = o.sub || "";
-    el.querySelector(".pen-help").textContent = HELP[o.kind];
+    el.querySelector(".pen-help").textContent = touchTxt(HELP[o.kind]);
     // sur téléphone l’aide tient en deux lignes ; la toucher la déplie
     el.querySelector(".pen-help").addEventListener("click", function () { this.classList.toggle("open"); });
     document.body.appendChild(el);
     D.el = el; D.cv = el.querySelector("canvas"); D.ctx = D.cv.getContext("2d");
     D.v3 = typeof Stade3D !== "undefined" && Stade3D.ok() ? Stade3D.attachDuel(el.querySelector(".pen-stage"), { ...o, number: o.number }, CAST[o.kind]) : null;
-    D.dpr = Math.min(2, window.devicePixelRatio || 1); D.cv.width = W * D.dpr; D.cv.height = H * D.dpr;
+    D.dpr = Math.min(2, window.devicePixelRatio || 1); D.vw = W; D.vh = H; D.cv.width = W * D.dpr; D.cv.height = H * D.dpr;
+    // en 3D, le geste se joue en plein écran : la scène prend toute la place, à la forme de l'écran (portrait compris),
+    // et la caméra cadre elle-même l'action. L'ouverture est filmée comme au cinéma : bandes noires et titre qui claque.
+    if (D.v3) {
+      el.classList.add("immersive", "cine");
+      const intro = document.createElement("div"); intro.className = "duel-intro"; intro.setAttribute("aria-hidden", "true");
+      intro.innerHTML = `<b></b><span></span>`;
+      intro.querySelector("b").textContent = o.title; intro.querySelector("span").textContent = o.sub || "";
+      el.querySelector(".pen-stage").appendChild(intro);
+      D.fit = () => {
+        if (!D) return;
+        const r = el.querySelector(".pen-stage").getBoundingClientRect();
+        if (!r.width || !r.height) return;
+        const vh = Math.round(cl(W * r.height / r.width, 300, 1500));
+        if (vh === D.vh && D.cv.width === W * D.dpr) return;
+        D.vh = vh; D.cv.width = W * D.dpr; D.cv.height = vh * D.dpr; D.cv.style.aspectRatio = W + "/" + vh;
+        D.v3.size(W, vh);
+      };
+      // la hauteur (en unités de la scène) prise en haut par le titre et la consigne posés sur l'image
+      D.topPad = () => { const r = el.querySelector(".pen-stage").getBoundingClientRect(), b = el.querySelector(".pen-hint").getBoundingClientRect(); return r.width ? Math.max(0, (b.bottom - r.top + 6) * W / r.width) : 0; };
+      D.fit(); addEventListener("resize", D.fit);
+      // la mise en page peut finir après la première image (polices, barre d'adresse du téléphone) : on recadre alors
+      if (typeof ResizeObserver === "function") { D.ro = new ResizeObserver(() => D.fit && D.fit()); D.ro.observe(el.querySelector(".pen-stage")); }
+    }
     // au doigt : glisser vers le haut ou le bas fait le crochet ; un simple appui joue selon la moitié touchée (ou tacle, sort, passe)
-    D.cv.addEventListener("pointerdown", e => { D.down = { y: e.clientY, half: (e.clientY - D.cv.getBoundingClientRect().top) / D.cv.getBoundingClientRect().height * H < H / 2 ? "up" : "down" }; });
+    D.cv.addEventListener("pointerdown", e => { D.down = { y: e.clientY, half: (e.clientY - D.cv.getBoundingClientRect().top) / D.cv.getBoundingClientRect().height < 0.5 ? "up" : "down" }; });
     D.cv.addEventListener("pointerup", e => {
       if (!D || !D.down) return;
       const dy = e.clientY - D.down.y, half = D.down.half; D.down = null;
       act(Math.abs(dy) > 25 ? (dy < 0 ? "up" : "down") : half);
     });
-    el.querySelector(".pen-skip").addEventListener("click", skip);
+    el.querySelector(".pen-skip").addEventListener("click", skip); /** @type {HTMLElement} */ (el.querySelector(".pen-skip")).hidden = !!o.noSkip;
     D.onKey = e => {
       if (!D) return;
       e.stopPropagation();
@@ -92,11 +117,12 @@ const Duel = (() => {
     hint({ dribble: "Balle au pied… prépare ton dribble !", tacle: "Il arrive sur toi…", aerien: "Le centre arrive…", passe: "Lève la tête, cherche l'ouverture…", tete: "Le tireur de corner lève le bras…", tete_def: "Le centre arrive…", transversale: "Repère ton ailier, de l'autre côté…", frappe: "Personne ne sort ? Arme ta frappe…" }[o.kind]);
   }
   function hint(t) { if (D) D.el.querySelector(".pen-hint").textContent = t; }
-  function close() { if (!D) return; cancelAnimationFrame(D.raf); removeEventListener("keydown", D.onKey, true); if (D.v3) D.v3.detach(); D.el.remove(); D = null; }
+  function close() { if (!D) return; cancelAnimationFrame(D.raf); removeEventListener("keydown", D.onKey, true); if (D.fit) removeEventListener("resize", D.fit); if (D.ro) D.ro.disconnect(); if (D.v3) D.v3.detach(); D.el.remove(); D = null; }
 
   function end(success, text) {
     if (D.state === "end") return;
     D.state = "end"; D.result = success; D.endAt = D.now;
+    if (D.v3 && !D.skipped && !reduceMotion) D.el.classList.add("cine", success ? "cine-win" : "cine-lose");
     D.flash = { text, color: success ? "#f5c542" : "#ff6b6b", start: D.now, dom: !D.skipped };
     if (!D.skipped) miniImpact(D.el, success, text);
     // geste réussi : paillettes autour de toi et légère secousse ; le téléphone vibre dans les deux cas
@@ -180,7 +206,7 @@ const Duel = (() => {
   // ---------- boucle ----------
   function update() {
     const k = D.opts.kind, t = D.now - D.t0;
-    if (D.state === "intro" && t > 950) { D.state = "play"; D.t0 = D.now; hint({ dribble: "Attends le bon moment…", tacle: "Attends-le…", aerien: "Lis la trajectoire…", passe: "Cherche la ligne verte !", tete: "Suis le ballon jusqu'au cercle…", tete_def: "Suis le ballon jusqu'au cercle…", transversale: "Frappe dans la zone verte !", frappe: "Vise un poteau !" }[k]); return; }
+    if (D.state === "intro" && t > (D.v3 ? (D.introGo ? 1250 : 1e9) : 950)) { D.state = "play"; D.t0 = D.now; D.el.classList.remove("cine"); hint({ dribble: "Attends le bon moment…", tacle: "Attends-le…", aerien: "Lis la trajectoire…", passe: "Cherche la ligne verte !", tete: "Suis le ballon jusqu'au cercle…", tete_def: "Suis le ballon jusqu'au cercle…", transversale: "Frappe dans la zone verte !", frappe: "Vise un poteau !" }[k]); return; }
     if (D.state !== "play") return;
     if (D.flash && D.now - D.flash.start > 800) D.flash = null; // l'avertissement « trop tôt » s'efface
     const dt = Math.min(50, D.now - (D.prev || D.now)); // vitesse indépendante de la fréquence de l'écran
@@ -384,7 +410,7 @@ const Duel = (() => {
       // raté : s'il t'a taclé (tu n'as rien fait), il glisse et tu tombes ; si tu as joué trop tôt ou du mauvais côté,
       // il te prend simplement le ballon. Un défenseur effacé ne tombe pas : il se retourne et te regarde filer.
       const lost = ended && !D.result, tackled = lost && /TACLÉ/.test(why());
-      A.me = { x: D.me.x, y: D.me.y, face: [1, lastDir * 3], anim: tackled && e > .25 ? "chute" : lost ? "attente" : "course", time: tackled ? e - .25 : lost ? e : t * 1.25, loop: !tackled };
+      A.me = { x: D.me.x, y: D.me.y, face: [1, lastDir * 3], anim: tackled && e > .25 ? "chute" : lost ? "attente" : "sprint", time: tackled ? e - .25 : lost ? e : t * 1.5, loop: !tackled };
       D.defs.forEach((d, i) => {
         const cur = lost && i === D.stage, back = d.beaten && D.me.x > d.x;
         A["d" + i] = { x: d.x, y: d.y, face: back ? [1, (D.me.y - d.y) / 300] : [-1, (D.me.y - d.y) / 300], anim: cur ? (tackled ? "tacle" : "controle") : d.beaten ? "attente" : "gb_attente", time: cur ? (tackled ? e + .1 : 1.2 + e) : t + i * 1.3, loop: !cur };
@@ -397,7 +423,7 @@ const Duel = (() => {
       const won = ended && D.result, foul = ended && /FAUTE/.test(why()), acted = !!D.acted;
       // effacé ou trop tard : l'attaquant poursuit sa course ; taclé : il tombe
       const gone = ended && !won && !foul ? e * 140 : 0;
-      A.att = { x: D.att.x - gone, y: D.att.y, face: [-1, 0], anim: won || foul ? "chute" : "course", time: won || foul ? e : t * 1.25, loop: !(won || foul) };
+      A.att = { x: D.att.x - gone, y: D.att.y, face: [-1, 0], anim: won || foul ? "chute" : "sprint", time: won || foul ? e : t * 1.5, loop: !(won || foul) };
       A.me = { x: D.me.x, y: D.me.y, face: [1, (D.att.y - D.me.y) / 200], anim: acted ? "tacle_glisse" : "gb_attente", time: acted ? .5 + e : t, loop: !acted, ip: !acted };
       ballP = won ? { x: D.me.x + 70 + e * 60, y: D.me.y + 30, h: 0 } : { x: D.att.x - gone - 16, y: D.att.y + 4, h: 0 };
       camX = (D.me.x + D.att.x) / 2;
@@ -405,8 +431,8 @@ const Duel = (() => {
     if (k === "aerien") {
       const u = play || ended ? cl((D.now - D.t0) / D.dur, 0, 1) : 0, sx = 650, sy = 40, tx = 175, ty = 220;
       const caught = ended && D.result;
-      A.cross = { x: sx + 30, y: sy + 10, face: [-1, .3], anim: "frappe2", time: play || ended ? .31 + t : 0 };
-      A.att = { x: D.att.x, y: D.att.y, face: [-1, -.2], anim: u > .7 ? "tete" : "attente", time: u > .7 ? .85 + (u - .7) * D.dur / 1000 : t, loop: u <= .7 };
+      A.cross = { x: sx + 30, y: sy + 10, face: [-1, .3], anim: "frappe_course", time: play || ended ? .36 + t : .3 };
+      A.att = { x: D.att.x, y: D.att.y, face: [-1, -.2], anim: u > .7 ? "tete_saut" : "attente", time: u > .7 ? (u - .7) * D.dur / 1000 : t, loop: u <= .7 };
       A.me = { x: caught ? lerp(D.me.x, tx - 10, cl(e * 3, 0, 1)) : D.me.x, y: D.me.y, face: [1, 0], anim: caught ? "gb_arret_haut" : ended ? "gb_rate" : "gb_attente", time: caught ? .55 + e : ended ? e + .3 : t, loop: !ended };
       const hold = caught ? { x: A.me.x + 10, y: D.me.y, h: 62 } : null;
       camX = 250;
@@ -416,20 +442,22 @@ const Duel = (() => {
       const m = mate(), dt = 1 / 60;
       const vel = (fy, fy2) => (fy2 - fy) / dt;
       const ok = ended && D.result;
-      A.me = { x: D.me.x, y: D.me.y, face: [1, (m.y - D.me.y) / 540], anim: ended ? "frappe2" : "attente", time: ended ? .31 + e : t, loop: !ended };
+      A.me = { x: D.me.x, y: D.me.y, face: [1, (m.y - D.me.y) / 540], anim: ended ? "frappe" : "attente", time: ended ? .1 + e : t, loop: !ended };
       const mv = Math.cos((D.now - D.t0) / 1000 * 1.3);
-      A.mate = { x: m.x, y: m.y, face: [-.3, mv], anim: "course", time: t * 1.1, loop: true };
-      D.defs.forEach((d, i) => { const q = defPos(d), dv = Math.cos((D.now - D.t0) / 1000 * d.sp + d.ph); A["d" + i] = { x: q.x, y: q.y, face: [-.5, dv], anim: "course", time: t + i * .3, loop: true }; });
+      A.mate = { x: m.x, y: m.y, face: [-.3, mv], anim: "sprint", time: t * 1.45, loop: true };
+      D.defs.forEach((d, i) => { const q = defPos(d), dv = Math.cos((D.now - D.t0) / 1000 * d.sp + d.ph); A["d" + i] = { x: q.x, y: q.y, face: [-.5, dv], anim: "sprint", time: t * 1.3 + i * .3, loop: true }; });
       if (ended) { const f = cl(e / .5, 0, 1); const to = ok ? m : defPos(D.defs.reduce((a, d) => Math.abs(defPos(d).y - D.me.y) < Math.abs(defPos(a).y - D.me.y) ? d : a)); ballP = { x: lerp(D.me.x + 16, to.x, e < .12 ? 0 : f), y: lerp(D.me.y + 4, to.y, e < .12 ? 0 : f), h: Math.sin(Math.PI * f) * 8 }; }
       else ballP = { x: D.me.x + 16, y: D.me.y + 4, h: 0 };
       camX = 400;
     }
     if (HEAD_KINDS.includes(k)) {
       const u = play || ended ? cl((D.now - D.t0) / D.dur, 0, 1) : 0, won = ended && D.result, jumped = D.jumpAt != null;
-      const meHead = jumped ? (D.now - D.jumpAt) / 1000 : -1, attHead = ended && !won && !jumped ? e : u > D.hitU - 0.05 && !won ? (u - D.hitU + 0.05) * D.dur / 1000 : -1;
+      // chacun saute de lui-même pour être en l'air à l'arrivée du ballon (HEAD_AT : la tête frappe) ; ton appui donne le coup de tête
+      const HEAD_AT = .4, clock = (D.now - D.t0) / 1000 - D.hitU * D.dur / 1000 + HEAD_AT, early = jumped && !won && /TÔT/.test(why());
+      const meHead = D.state === "intro" ? -1 : early ? .12 + (D.now - D.jumpAt) / 1000 : clock, attHead = D.state === "intro" ? -1 : clock - (won ? .16 : .04);
       // tu prends ton élan vers le point de chute, puis tu sautes ; ton vis-à-vis saute aussi s'il te devance
-      A.me = { x: lerp(D.me.x - (k === "tete" ? 40 : -30), D.me.x, cl(u / D.hitU, 0, 1)), y: D.me.y, face: k === "tete" ? [1, -.2] : [1, -.4], anim: meHead >= 0 ? "tete" : u > .2 ? "course" : "attente", time: meHead >= 0 ? .7 + meHead : t, loop: meHead < 0 };
-      A.att = { x: D.att.x, y: D.att.y, face: k === "tete" ? [-1, .3] : [1, -.3], anim: attHead >= 0 ? "tete" : "attente", time: attHead >= 0 ? .7 + attHead : t + .5, loop: attHead < 0 };
+      A.me = { x: lerp(D.me.x - (k === "tete" ? 40 : -30), D.me.x, cl(u / D.hitU, 0, 1)), y: D.me.y, face: k === "tete" ? [1, -.2] : [1, -.4], anim: meHead >= 0 ? "tete_saut" : u > .2 ? "sprint" : "attente", time: meHead >= 0 ? meHead : t * 1.5, loop: meHead < 0 };
+      A.att = { x: D.att.x, y: D.att.y, face: k === "tete" ? [-1, .3] : [1, -.3], anim: attHead >= 0 ? "tete_saut" : "attente", time: attHead >= 0 ? attHead : t + .5, loop: attHead < 0 };
       if (D.gk) A.gk = { x: D.gk.x, y: D.gk.y, face: [-1, 0], anim: won && e > .15 ? (D.gy < 210 ? "gb_plongeon_d" : "gb_plongeon_g") : "gb_attente", time: won ? e : t, loop: !won };
       const f = cl(e / .4, 0, 1);
       if (won) ballP = k === "tete" ? { x: lerp(D.to.x, 792, f), y: lerp(D.to.y, D.gy, f), h: lerp(60, 34, f) } : { x: lerp(D.to.x, D.to.x + 320, f), y: lerp(D.to.y, D.to.y - 260, f), h: 60 + Math.sin(Math.PI * f) * 120 };
@@ -439,10 +467,10 @@ const Duel = (() => {
     }
     if (k === "transversale") {
       const won = ended && D.result, f = cl(e / .9, 0, 1), g = D.shot ?? 0;
-      A.me = { x: D.me.x, y: D.me.y, face: [1, -.9], anim: ended ? "frappe2" : "attente", time: ended ? .31 + e : t, loop: !ended };
-      A.mate = { x: D.mate.x + t * 18, y: D.mate.y, face: [1, .2], anim: "course", time: t * 1.1, loop: true };
-      A.def = { x: D.def.x + t * 16, y: D.def.y, face: [1, .1], anim: "course", time: t * 1.05 + .3, loop: true };
-      A.press = { x: D.press.x, y: D.press.y, face: [-1, .3], anim: "course", time: t * 1.2, loop: true };
+      A.me = { x: D.me.x, y: D.me.y, face: [1, -.9], anim: ended ? "frappe_course" : "attente", time: ended ? .31 + e : t, loop: !ended };
+      A.mate = { x: D.mate.x + t * 18, y: D.mate.y, face: [1, .2], anim: "sprint", time: t * 1.45, loop: true };
+      A.def = { x: D.def.x + t * 16, y: D.def.y, face: [1, .1], anim: "sprint", time: t * 1.4 + .3, loop: true };
+      A.press = { x: D.press.x, y: D.press.y, face: [-1, .3], anim: "sprint", time: t * 1.5, loop: true };
       // la trajectoire suit la puissance : courte, elle meurt sur le milieu ; longue, elle file en touche
       const to = won ? { x: A.mate.x + 20, y: A.mate.y } : g < D.zone0 ? { x: 330, y: 60 } : { x: A.mate.x + 60, y: D.mate.y - 330 };
       ballP = ended ? { x: lerp(D.me.x + 16, to.x, e < .12 ? 0 : f), y: lerp(D.me.y + 4, to.y, e < .12 ? 0 : f), h: Math.sin(Math.PI * f) * (g < D.zone0 ? 70 : 170) } : { x: D.me.x + 16, y: D.me.y + 4, h: 0 };
@@ -450,8 +478,8 @@ const Duel = (() => {
     }
     if (k === "frappe") {
       const won = ended && D.result, f = cl(e / .45, 0, 1), y = D.shot ?? 210, off = Math.abs(y - 210);
-      A.me = { x: D.me.x, y: D.me.y, face: [1, 0], anim: ended ? "frappe" : "attente", time: ended ? .45 + e : t, loop: !ended };
-      A.block = { x: D.block.x, y: D.block.y, face: [-1, .1], anim: ended && /CONTRÉ/.test(why()) ? "tacle" : "course", time: ended ? e : t * 1.2, loop: !ended };
+      A.me = { x: D.me.x, y: D.me.y, face: [1, 0], anim: ended ? "frappe_course" : "attente", time: ended ? .36 + e : t, loop: !ended };
+      A.block = { x: D.block.x, y: D.block.y, face: [-1, .1], anim: ended && /CONTRÉ/.test(why()) ? "tacle" : "sprint", time: ended ? e : t * 1.5, loop: !ended };
       const dive = ended && D.shot != null && off <= POST;
       A.gk = { x: D.gk.x, y: D.gk.y, face: [-1, 0], anim: dive ? (off < POST - D.zoneW ? "gb_arret" : y < 210 ? "gb_plongeon_d" : "gb_plongeon_g") : "gb_attente", time: dive ? e * (won ? .8 : 1) : t, loop: !dive };
       if (ended && D.shot != null) ballP = !won && off <= POST ? { x: lerp(D.me.x + 16, D.gk.x - 14, f), y: lerp(D.me.y, lerp(210, y, .4), f), h: 30 * f } : { x: lerp(D.me.x + 16, SHOT_GOAL + 8, f), y: lerp(D.me.y, y, f), h: lerp(0, won ? BAR - 10 : 40, f) + Math.sin(Math.PI * f) * 30 };
@@ -468,7 +496,9 @@ const Duel = (() => {
       // une frappe de loin : la caméra suit d'abord le ballon jusqu'au but, puis revient sur toi
       if (k === "frappe" && A.gk && e < .8) star = A.gk;
     }
-    D.v3.drawDuel({ now: D.now, actors: A, ball: ballP, focus: star ? { x: star.x, k: cl(e / .8, 0, 1) } : null, camX, dist: { passe: 19, aerien: 13.5, tete: 13.5, tete_def: 13.5, transversale: 26, frappe: 31 }[k] || 12.5, shake: D.shake || 0, intro: D.state === "intro" });
+    // les joueurs que la caméra doit garder à l'image (elle recule ou se rapproche d'elle-même)
+    const keep = { dribble: () => [D.me.x - 50, (D.defs[D.stage] || D.defs[D.defs.length - 1]).x + 40], tacle: () => [D.me.x - 50, A.att.x + 40], aerien: () => [D.me.x - 40, D.att.x + 40, ballP ? ballP.x : D.att.x], passe: () => [D.me.x - 30, PASS_MATE + 40], tete: () => [A.me.x - 30, D.gk.x], tete_def: () => [A.me.x - 40, D.att.x + 40, ballP ? ballP.x : D.att.x], frappe: () => [D.me.x, SHOT_GOAL], transversale: () => [D.me.x, D.mate.x] }[k];
+    D.v3.drawDuel({ now: D.now, actors: A, ball: ballP, frame: keep ? keep() : null, sideWide: k === "frappe" || k === "transversale", target: k === "transversale" ? { x: A.mate.x, y: A.mate.y } : null, me: keep ? A.me.x : null, rev: k === "aerien" || k === "tete_def", meY: A.me ? A.me.y : 210, focus: star ? { x: star.x, y: star.y, k: cl(e / .8, 0, 1) } : null, camX, dist: { passe: 19, aerien: 13.5, tete: 13.5, tete_def: 13.5, transversale: 26, frappe: 31 }[k] || 12.5, shake: D.shake || 0, intro: D.state === "intro" });
     D.shake = Math.max(0, (D.shake || 0) - 0.03);
     overlay3d();
   }
@@ -517,13 +547,16 @@ const Duel = (() => {
       for (const q of D.parts) { q.x += q.vx * dt; q.y += q.vy * dt; const s = P(q.x, q.y, 1.2); c.globalAlpha = 1 - q.age / q.life; c.fillStyle = q.c; c.fillRect(s.x - 2, s.y - 2, 4, 4); }
       c.globalAlpha = 1;
     }
+    // l'interface du geste : les jauges en bas de l'image, le but à viser sous le titre (la scène peut être plus haute que 420)
+    c.save(); c.translate(0, D.vh - H - (D.vh > H ? 14 : 0));
     if (k === "passe" && D.state === "play") { c.fillStyle = "rgba(8,13,24,.7)"; c.fillRect(300, 390, 200, 14); c.fillStyle = "#ff6b6b"; c.fillRect(300, 390, 200 * cl(1 - t / D.limit, 0, 1), 14); }
     if (k === "transversale" && D.state === "play") drawGauge(c);
-    if (k === "frappe" && D.state === "play") drawGoalAim(c);
     if ((k === "transversale" || k === "frappe") && D.state === "play") timer(c);
+    c.restore();
+    if (k === "frappe" && D.state === "play") { c.save(); c.translate(0, D.topPad ? Math.max(0, D.topPad() - 8) : 0); drawGoalAim(c); c.restore(); }
     if (D.flash && !D.flash.dom) {
       const age = (D.now - D.flash.start) / 1000, sc = reduceMotion ? 1 : 1 + Math.max(0, 0.3 - age);
-      c.save(); c.globalAlpha = cl(1.6 - age, 0, 1); c.translate(400, 90); c.scale(sc, sc);
+      c.save(); c.globalAlpha = cl(1.6 - age, 0, 1); c.translate(400, Math.max(90, D.vh * .32)); c.scale(sc, sc);
       c.font = '800 64px "Barlow Condensed", Impact, sans-serif'; c.textAlign = "center"; c.textBaseline = "middle";
       c.lineWidth = 8; c.strokeStyle = "rgba(8,13,24,.85)"; c.strokeText(D.flash.text, 0, 0); c.fillStyle = D.flash.color; c.fillText(D.flash.text, 0, 0);
       c.restore();
@@ -535,7 +568,10 @@ const Duel = (() => {
     const real = Math.min(50, ts - (D.lastTs || ts)); D.lastTs = ts;
     const slow = !reduceMotion && D.state === "end" && D.result && !D.skipped && D.now - D.endAt < 550 ? 0.33 : 1;
     D.prev = D.now; D.now += real * slow;
-    update(); if (!D) return; render(); D.raf = requestAnimationFrame(frame);
+    update(); if (!D) return; render();
+    // le titre d'ouverture ne part qu'une fois la première image 3D affichée (sinon il passerait pendant le chargement)
+    if (D.v3 && !D.introGo && (D.frames = (D.frames || 0) + 1) > 2) { D.introGo = true; D.t0 = D.now; D.el.querySelector(".duel-intro")?.classList.add("go"); }
+    D.raf = requestAnimationFrame(frame);
   }
 
   // debug : l’état du geste en cours (pour les essais dans la console)
@@ -554,9 +590,10 @@ function cycleMinis(btn) {
   if (btn) btn.textContent = MINIS_LABELS[minisMode];
 }
 const miniChip = o => (o.duel && minisOn("duel")) || (o.pen && minisOn("pen")) ? '<span class="chip">🎮 À jouer</span>' : "";
-function playDuel(kind) {
+// goal : l'action peut finir par un but ; la frappe se joue alors vraiment, et son résultat (ui.penRes) décide du but
+function playDuel(kind, goal) {
   if (ui.quick || !minisOn("duel")) return Promise.resolve(null);
   if (typeof miniInterrupted === "function" && miniInterrupted(kind)) return Promise.resolve(false);
   const opp = p.match?.opp, t = penTeams(opp);
-  return miniBrief(kind,DUEL_TITLES[kind],opp?`Face ${oppA(opp)}`:"").then(go=>!go?Math.random()<0.45+penSkill()*0.3:(miniLockStart(kind),Duel.play({ kind, skill: penSkill(), pressure: penPressure(), title: DUEL_TITLES[kind], sub: opp ? `Face à ${opp.name}` : "", us: t.us, them: t.them, ...(typeof miniVenue === "function" ? miniVenue() : {}) })).then(r => { miniLockEnd(); if (!r.skipped) recordMini(kind, r.success); return r.success; }));
+  return miniBrief(kind,DUEL_TITLES[kind],opp?`Face ${oppA(opp)}`:"").then(go=>!go?Math.random()<0.45+penSkill()*0.3:(miniLockStart(kind),Duel.play({ kind, finish: !!goal, skill: penSkill(), pressure: penPressure(), title: DUEL_TITLES[kind], sub: opp ? `Face à ${opp.name}` : "", us: t.us, them: t.them, ...(typeof miniVenue === "function" ? miniVenue() : {}) })).then(r => { miniLockEnd(); if (!r.skipped) recordMini(kind, r.success); if (goal && r.goal != null) ui.penRes = r.goal; return r.success; }));
 }

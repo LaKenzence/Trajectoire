@@ -27,13 +27,14 @@ const NPC_FACES = {coach:4, agent:3, dirigeant:4, coequipier:4}; // les supporte
 const npcSrc = (role,name)=>NPC_FACES[role]?`img/visages/${role}-${hashStr(String(name))%NPC_FACES[role]+1}.webp`:null;
 
 /* ============ Le footballeur 3D en buste (quand la photo manque) ============ */
-const PORTRAIT_KEY = "trajectoire_portraits", PORTRAIT_MAX = 90;
+const PORTRAIT_KEY = "trajectoire_portraits2", PORTRAIT_MAX = 90;
+try{ localStorage.removeItem("trajectoire_portraits"); }catch(e){} // portraits de l’ancien modèle
 let portraitCache = null; /** @type {Map<string,any[]>} */ const portraitWait = new Map(); let portraitTimer = 0;
 function portraits(){
   if(!portraitCache){ try{ portraitCache = JSON.parse(localStorage.getItem(PORTRAIT_KEY))||{}; }catch(e){ portraitCache = {}; } }
   return portraitCache;
 }
-const portraitKey = (l,shirt)=>[l.skin??2,l.hairC??0,l.hair===0?1:0,String(shirt||"").replace(/\s+/g,"")].join("|");
+const portraitKey = (l,shirt)=>[l.skin??2,l.hairC??0,l.hair??1,String(shirt||"").replace(/\s+/g,"")].join("|");
 function portraitSave(){
   const c = portraits(), keys = Object.keys(c);
   for(const k of keys.slice(0,Math.max(0,keys.length-PORTRAIT_MAX))) delete c[k]; // les plus anciens partent en premier
@@ -49,7 +50,7 @@ function portraitQueue(key,look,shirt){
     const c = portraits();
     for(const [k,[l,sh]] of [...portraitWait]){
       portraitWait.delete(k);
-      const url = c[k] || Stade3D.portrait({skin:lookSkin(l),hair:lookHair(l),bald:l.hair===0,shirt:sh});
+      const url = c[k] || Stade3D.portrait({skin:lookSkin(l),hair:lookHair(l),bald:l.hair===0,style:l.hair,shirt:sh});
       if(!url) continue;
       delete c[k]; c[k] = url;
       document.querySelectorAll(`[data-pk="${CSS.escape(k)}"]`).forEach(el=>{ el.outerHTML = faceTag(url,el.getAttribute("data-sz")); });

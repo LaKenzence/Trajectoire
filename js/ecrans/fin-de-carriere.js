@@ -110,6 +110,21 @@ function afterStoryChoose(j){
 }
 
 /* ============ Bilan final ============ */
+// le bilan tient en quatre onglets : l'essentiel d'abord, le détail à portée de doigt
+const END_TABS = {resume:"Résumé",palmares:"Palmarès",saisons:"Saisons",souvenirs:"Souvenirs"};
+function endTab(k){
+  Object.keys(END_TABS).forEach(x=>{
+    const on = x===k, b = $("#tab-"+x), s = $("#end-"+x); if(!b||!s) return;
+    b.setAttribute("aria-selected",String(on)); b.tabIndex = on?0:-1; s.hidden = !on;
+  });
+}
+// au clavier : flèches gauche et droite pour passer d'un onglet à l'autre
+function endTabKey(e){
+  if(e.key!=="ArrowLeft"&&e.key!=="ArrowRight") return;
+  const keys = Object.keys(END_TABS), i = keys.indexOf(e.currentTarget.id.slice(4)), k = keys[(i+(e.key==="ArrowRight"?1:keys.length-1))%keys.length];
+  e.preventDefault(); endTab(k); $("#tab-"+k)?.focus();
+}
+const achRow = a=>`<div class="ach new"><span class="i">${a.i}</span><div><b>${a.n}</b><small>${a.d}</small></div></div>`;
 function endScreen(){
   recordCareer();
   const newAch = ACH.filter(a=>(p.newAch||[]).includes(a.id)||(p.liveAch||[]).includes(a.id));
@@ -137,6 +152,11 @@ function endScreen(){
   $("#app").innerHTML = `<div class="fade" style="padding-top:20px">
   <div class="muted">Bilan de carrière</div><h1>${esc(p.name)} ${flag(p.country)}</h1>
   <p class="story">${POS[p.pos].n} · ${TRAITS[p.trait].n} · ${p.seasons.length} saisons · retraite à ${p.age} ans<br><b>${verdict}</b></p>${gradeCard}
+  <div class="end-share">${typeof exportStory==="function"?`<button class="btn" onclick="exportStory(this)">📱 Image story</button>`:""}<button class="btn" onclick="careerFilm()">🎬 Revoir le film de ta carrière</button><button class="btn" onclick="copyCareer(this)">📋 Copier mon bilan</button></div>
+  ${p.daily?`<div class="card celebrate" id="dailyBox"><h3>${p.weekly?`🎯 Défi de la semaine · ${p.daily}</h3><p class="muted" style="margin:0 0 6px">Objectif « ${WEEKLY.find(w=>w.id===p.weekly)?.d} » : ${weeklyDone()?"réussi ✅ (+150)":"manqué"}</p>`:`📅 Défi du jour · ${p.daily}</h3>`}<p class="story" style="margin:0 0 8px">Ton score : <b style="font-size:1.6rem;color:var(--accent)">${dailyScore()}</b></p><div class="lb muted">Envoi de ton score…</div></div>`:""}
+  ${friendCard()}
+  <div class="tabs" role="tablist" aria-label="Bilan de carrière">${Object.entries(END_TABS).map(([k,n])=>`<button role="tab" id="tab-${k}" aria-controls="end-${k}" aria-selected="${k==="resume"}" tabindex="${k==="resume"?0:-1}" onclick="endTab('${k}')" onkeydown="endTabKey(event)">${n}</button>`).join("")}</div>
+  <section class="end-pane" id="end-resume" role="tabpanel" aria-labelledby="tab-resume">
   ${titleCard()}
   ${chaptersCard()}
   ${storyEndCard()}
@@ -152,29 +172,31 @@ function endScreen(){
   <div class="card"><h3>Trajectoire</h3><div class="muted" style="font-size:.8rem">Niveau saison par saison · une couleur par club · ★ saison avec trophée</div>
     <div class="timeline">${p.seasons.map(s=>`<div class="${s.tr?"t":""}" title="${s.y} · ${esc(s.club)} · niveau ${s.lvl}" style="height:${clamp((s.lvl-30)/70*100,6,100)}%;background:hsl(${clubHue(s.club)} 65% 55%)"></div>`).join("")}</div>
     <div style="display:flex;justify-content:space-between" class="muted"><small>${p.seasons[0]?.age??16} ans</small><small>${p.age} ans</small></div></div>
-  ${unesCard()}
-  ${(p.phone?.trends||[]).length?`<div class="card"><h3>📱 Tes années sur les réseaux</h3><div class="frise">${p.phone.trends.map(t=>`<span class="${t.good?"good":"bad"}"><small>${t.age} ans</small>${esc(t.tag)}</span>`).join("")}</div></div>`:""}
-  ${newAch.length?`<div class="card celebrate"><h3>🔓 ${newAch.length} succès débloqué${newAch.length>1?"s":""} !</h3>${newAch.map(a=>`<div class="ach new"><span class="i">${a.i}</span><div><b>${a.n}</b><small>${a.d}</small></div></div>`).join("")}</div>`:""}
+  ${p.after?`<div class="card"><h3>Après la carrière : ${p.after.n}</h3><p class="epi">${p.after.t}</p></div>`:""}
+  ${newAch.length?`<div class="card celebrate"><h3>🔓 ${newAch.length} succès débloqué${newAch.length>1?"s":""} !</h3>${newAch.slice(0,4).map(achRow).join("")}${newAch.length>4?`<details class="ach-more"><summary>Voir tous les succès</summary>${newAch.slice(4).map(achRow).join("")}</details>`:""}</div>`:""}
   ${typeof gearNews==="function"&&!p.daily&&!p.friend?gearNews():""}
   ${p.daily||p.friend?"":foundCard()}
-  ${p.after?`<div class="card"><h3>Après la carrière : ${p.after.n}</h3><p class="epi">${p.after.t}</p></div>`:""}
-  ${coachCard()}
-  ${dynastyCard()}
-  ${p.daily?`<div class="card celebrate" id="dailyBox"><h3>${p.weekly?`🎯 Défi de la semaine · ${p.daily}</h3><p class="muted" style="margin:0 0 6px">Objectif « ${WEEKLY.find(w=>w.id===p.weekly)?.d} » : ${weeklyDone()?"réussi ✅ (+150)":"manqué"}</p>`:`📅 Défi du jour · ${p.daily}</h3>`}<p class="story" style="margin:0 0 8px">Ton score : <b style="font-size:1.6rem;color:var(--accent)">${dailyScore()}</b></p><div class="lb muted">Envoi de ton score…</div></div>`:""}
-  ${friendCard()}
-  ${rivalCard}
+  </section>
+  <section class="end-pane" id="end-palmares" role="tabpanel" aria-labelledby="tab-palmares" hidden>
   <div class="card"><h3>Palmarès</h3>${Object.keys(grouped).length?Object.entries(grouped).map(([k,ys])=>`<div class="trophy">🏆 ${ys.length>1?ys.length+"× ":""}${k} <span class="muted" style="font-weight:400">(${ys.join(", ")})</span></div>`).join(""):'<span class="muted">Aucun trophée.</span>'}</div>
   <div class="card"><h3>Clubs</h3>${p.clubsHist.map(n=>`<span class="tag" style="border-color:hsl(${clubHue(n)} 65% 55%)">${crest(n,14)} ${esc(n)}</span>`).join("")}</div>
+  ${rivalCard}
+  ${coachCard()}
+  ${dynastyCard()}
+  </section>
+  <section class="end-pane" id="end-saisons" role="tabpanel" aria-labelledby="tab-saisons" hidden>
   <div class="card"><h3>Saison par saison</h3><div class="tablewrap"><table><tr><th>Saison</th><th>Club</th><th>Âge</th><th>MJ</th><th>${p.pos==="GB"?"CS":"B"}</th><th>PD</th><th>Note</th><th>Cl.</th></tr>
   ${p.seasons.map(s=>`<tr><td>${s.y}</td><td>${flag(s.cc)} ${esc(s.club)}</td><td>${s.age}</td><td>${s.apps}</td><td>${p.pos==="GB"?s.clean:s.goals}</td><td>${s.assists}</td><td>${s.rating}</td><td>${s.rank}${s.tr?" 🏆":""}</td></tr>`).join("")}</table></div></div>
-  <div class="card"><h3>Moments marquants</h3><ul class="log">${p.moments.map(m=>`<li>${esc(m)}</li>`).join("")}</ul></div>
+  </section>
+  <section class="end-pane" id="end-souvenirs" role="tabpanel" aria-labelledby="tab-souvenirs" hidden>
+  ${unesCard()}
+  ${(p.phone?.trends||[]).length?`<div class="card"><h3>📱 Tes années sur les réseaux</h3><div class="frise">${p.phone.trends.map(t=>`<span class="${t.good?"good":"bad"}"><small>${t.age} ans</small>${esc(t.tag)}</span>`).join("")}</div></div>`:""}
+  <div class="card"><h3>Moments marquants</h3><ul class="log">${p.moments.map((m,i)=>({m,i,y:parseInt(m,10)||0})).sort((a,b)=>a.y-b.y||a.i-b.i).map(({m})=>`<li>${esc(m)}</li>`).join("")}</ul></div>
+  </section>
   <button class="btn primary" onclick="${p.weekly?"weeklyScreen()":p.daily?"dailyScreen()":p.friend?"friendsScreen()":"startCentre(slot)"}">${p.friend?"Retour aux défis entre amis":p.weekly?"Retour au défi de la semaine":p.daily?"Retour au défi du jour":"Nouvelle carrière"}</button>
   ${p.daily||p.friend?"":`<button class="btn" style="text-align:center;border-color:var(--accent)" onclick="startHeir()">👶 Continuer la dynastie<small>Ton enfant reprend le flambeau à 16 ans, dans cet emplacement</small></button>`}
-  <button class="btn" style="text-align:center" onclick="careerFilm()">🎬 Revoir le film de ta carrière</button>
   <button class="btn" style="text-align:center" onclick="exportCard(this)">🖼️ Télécharger ma carte en image</button>
-  ${typeof exportStory==="function"?`<button class="btn" style="text-align:center" onclick="exportStory(this)">📱 Image format story<small>Verticale, prête pour les réseaux</small></button>`:""}
   ${typeof filmVideoOk==="function"&&filmVideoOk()?`<button class="btn" style="text-align:center" onclick="exportFilm(this)">🎞️ Exporter le film en vidéo<small>Une trentaine de secondes, format vertical</small></button>`:""}
-  <button class="btn" style="text-align:center" onclick="copyCareer(this)">📋 Copier mon bilan pour le partager</button>
   <button class="btn ghost" onclick="hofScreen()">🏛️ Panthéon</button>
   <button class="btn ghost" onclick="home()">Accueil</button></div>`;
   if(newAch.length) confetti();

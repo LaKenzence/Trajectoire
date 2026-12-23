@@ -158,7 +158,7 @@ function startSeason(){
 }
 function goalScreen(){
   if(!p.goalOpts) p.goalOpts = goalOptions();
-  render(`<div class="muted">Saison ${p.year}-${String(p.year+1).slice(2)} · avant la reprise</div>
+  render(`<div class="season-head"><span>Saison</span><b>${p.year}-${String(p.year+1).slice(2)}</b><em>${esc(p.club.name)} · ${p.age} ans · avant la reprise</em></div>
     ${tip("goal")}<div class="card decide"><h2>🎯 Ton objectif de la saison</h2>
     <p class="story">Atteint, il rapporte de la réputation, du moral et un point de talent. Le choisir lance la saison.</p>
     ${p.goalOpts.map((g,i)=>`<button class="btn" onclick="setGoal(${i})">${choiceLead(g.t,i,"target")}<span class="ctext">${esc(g.t)}</span></button>`).join("")}</div>
@@ -187,7 +187,7 @@ function sign(i,final){
   const big = x.club.str>p.club.str+6;
   if(!x.loan){ bossRemember("signed",x.club.name); bossRemember("left",p.club.name); (p.offers||[]).forEach(o=>{ if(o!==x&&!o.loan) bossRemember("refused",o.club.name,x.club.name); }); }
   if(!x.loan) clubLeave(p.club,x.club,p.contract>0);
-  p.moments.push(x.home?`${p.year} · Retour aux sources ${auC(x.club.name)}, où les supporters ne l'ont jamais oublié`:`${p.year} · ${x.loan?"Prêté":"Transféré"} à ${x.club.name}${big?" (grand bond en avant)":""}`);
+  p.moments.push(x.home?`${p.year} · Retour aux sources ${auC(x.club.name)}, où les supporters ne l'ont jamais oublié`:`${p.year} · ${x.loan?"Prêté":"Transféré"} ${auC(x.club.name)}${big?" (grand bond en avant)":""}`);
   if(!x.loan&&!p.daily&&!p.friend){ const B = boss(x.club); ui.toast = `<div class="tchoice">✍️ Signature ${auC(x.club.name)}</div><div>${esc(B.n)}, ${B.role} : ${esc(bossLine(x.club.name,"sign"))}</div>`; }
   if(!x.loan&&big&&typeof setUne==="function") setUne("Transfert",`${esc(x.club.name.toUpperCase())} S'OFFRE ${uneName()}`,`${x.years} ans de contrat, ${money(x.salary)} par an selon nos informations. Les supporters ${duC(esc(p.club.name))} sont sous le choc.`,"mercato");
   p.club = {...x.club};

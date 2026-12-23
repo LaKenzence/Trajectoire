@@ -273,7 +273,7 @@ const EMOJI_IC = {
   "👪":"users","👥":"users","🤜":"users","🙋":"users","👨‍👩‍👧":"users","🏋":"dumbbell","💪":"dumbbell","🦾":"dumbbell","🏠":"home","🏡":"home","🏘":"home","🏢":"home","🚪":"home","🏰":"home",
   "📅":"calendar","📆":"calendar","🥇":"medal","🥈":"medal","🥉":"medal","🏅":"medal","🎖":"medal","👑":"crown","🏛":"trophy","➖":"minus","✔":"check",
   "📸":"camera","📹":"camera","📺":"tv","🖼":"camera","📊":"chart","📈":"chart","✏":"edit","✍":"edit","💾":"save","📤":"share","⏸":"pause",
-  "💰":"coins","💸":"coins","💼":"coins","🏦":"coins","🔊":"vol","🔇":"volx","⚙":"gear","🟥":"card","🟨":"card","🔓":"lock","🔒":"lock","📖":"book","🔎":"target",
+  "💰":"coins","💸":"coins","💼":"coins","🏦":"coins","🔊":"vol","🔇":"volx","⚙":"gear","🟥":"card","🟩":"check","🟨":"card","🔓":"lock","🔒":"lock","📖":"book","🔎":"target",
   
   "🪨":"shield","🦁":"fire","🎒":"plane","👁":"eye","👀":"eye","🗿":"shield","🧊":"snow","❄":"snow","🌙":"moon","⚪":"ball","😱":"warning","🌪":"bolt","🙌":"users","🌳":"tree","🎈":"star","🧓":"elder","💔":"broken","🐈":"shield","⬇":"down","📂":"save","🤦":"meh","😘":"smile","😭":"sad","😂":"smile","😅":"smile","😏":"smile","😉":"smile","😴":"bed","😈":"fire","🙏":"handshake","😢":"sad","👏":"handshake","🥺":"sad","🤡":"meh","🌧":"cloud","🪑":"bench","🛷":"run","🤫":"chat","🤸":"run","🕺":"run","☝":"target","🏴":"flag",
   "🗳":"check","🪖":"shield","⚡":"bolt","❔":"target","😰":"warning",
@@ -327,7 +327,7 @@ if(typeof MutationObserver!=="undefined"&&typeof document!=="undefined"&&documen
   deEmoji(document.body);
 }
 
-/* ============ Avant un mini-jeu : la consigne, puis « Je suis prêt » et un décompte ============ */
+/* ============ Avant un mini-jeu, la première fois seulement : la consigne, puis « Je suis prêt » ============ */
 const MINI_BRIEF = {
   shoot:{icon:"ball",title:"Penalty pour toi",steps:["Pose le doigt (ou la souris) sur le ballon, glisse vers le coin visé et lâche.","La vitesse du geste donne la puissance, un geste plus long monte le ballon. Trop fort, il s'envole.","Sans glisser : choisis 1 Placé, 2 En force ou 3 Panenka, puis un clic pour viser et un clic pour la puissance."]},
   save:{icon:"shield",title:"Penalty contre toi",steps:["Tu es dans les cages. Pendant l'élan, regarde de quel côté penche le tireur.","Dès qu'il frappe, touche (ou clique) là où part le ballon. Au clavier : ← ↑ →.","Plus tu touches près du ballon, plus tu as de chances de l'arrêter. Il peut feinter !"]},
@@ -343,36 +343,70 @@ const MINI_BRIEF = {
   aerien:{icon:"shield",title:"Sortie aérienne",steps:["Un centre arrive dans ta surface.","Suis le ballon jusqu'au cercle devant ton but.","Sors (Espace ou clic) quand le cercle devient vert, avant que l'attaquant ne saute."]},
   passe:{icon:"target",title:"La passe qui tue",steps:["Trois défenseurs bougent entre toi et ton attaquant.","La ligne de passe est rouge quand elle est coupée, verte quand elle est libre.","Passe (Espace ou clic) quand elle est verte. Le pressing arrive : ne traîne pas."]}
 };
+// les mêmes, quand l'action se joue en direct, en 3D (action.js) : au doigt, puis au clavier et à la souris
+const ACTION_BRIEF = {
+  shoot:{touch:["Garde le doigt appuyé : ton joueur s'élance et la jauge monte autour du viseur.","Glisse pour viser un coin, puis lâche pour frapper. Trop fort, le ballon s'envole.","Le gardien lit ta visée. S'il part trop tôt, change de côté au dernier moment. Un tout petit élan au centre, et c'est la panenka."],
+    keys:["Vise à la souris et maintiens le clic (ou les flèches et Espace) : ton joueur s'élance et la jauge monte.","Lâche pour frapper. Trop fort, le ballon s'envole.","Le gardien lit ta visée. S'il part trop tôt, change de côté au dernier moment. Un tout petit élan au centre, et c'est la panenka."]},
+  save:{touch:["Tu es dans les cages. Glisse à gauche ou à droite pour te décaler sur ta ligne.","Pendant l'élan, regarde de quel côté penche le tireur. Il peut feinter !","Dès qu'il frappe, touche l'endroit où va le ballon. Parti trop tôt, il te voit et change de côté."],
+    keys:["Tu es dans les cages. Décale-toi sur ta ligne avec ← et → (ou la souris).","Pendant l'élan, regarde de quel côté penche le tireur. Il peut feinter !","Dès qu'il frappe, clique là où va le ballon (ou ← ↑ →). Parti trop tôt, il te voit et change de côté."]},
+  fk:{touch:["Garde le doigt appuyé pour doser, glisse pour viser, lâche pour frapper.","La ligne pointillée montre le départ du ballon : doucement, il passe au-dessus du mur ; fort, il faut le contourner.","Pendant le vol, glisse à gauche ou à droite : le ballon prend de l'effet et trompe le gardien."],
+    keys:["Vise à la souris, maintiens le clic pour doser, lâche pour frapper (ou les flèches et Espace).","La ligne pointillée montre le départ du ballon : doucement, il passe au-dessus du mur ; fort, il faut le contourner.","Pendant le vol, bouge la souris sur le côté (ou ← →) : le ballon prend de l'effet et trompe le gardien."]},
+  fksave:{touch:["Le tireur passe au-dessus ou autour de ton mur. Glisse pour te décaler sur ta ligne.","Attends de voir le ballon, puis touche l'endroit où il va. Attention à l'effet !"],
+    keys:["Le tireur passe au-dessus ou autour de ton mur. Décale-toi sur ta ligne avec ← et → (ou la souris).","Attends de voir le ballon, puis clique là où il va (ou ← ↑ →). Attention à l'effet !"]},
+  shootout:{touch:["Tu tires tous les penalties de ton équipe, et tu plonges sur tous ceux d'en face.","Pour tirer : garde le doigt appuyé pour doser, glisse pour viser, lâche pour frapper.","Dans les cages : regarde les appuis du tireur, et dès qu'il frappe, touche l'endroit où va le ballon."],
+    keys:["Tu tires tous les penalties de ton équipe, et tu plonges sur tous ceux d'en face.","Pour tirer : vise à la souris, maintiens le clic pour doser, lâche pour frapper (ou les flèches et Espace).","Dans les cages : regarde les appuis du tireur, et dès qu'il frappe, clique là où va le ballon (ou ← ↑ →)."]},
+  dribble:{touch:["Glisse le doigt à gauche ou à droite pour diriger ta course.","Un défenseur se baisse ? Il va se jeter. Attends la flèche verte, puis glisse vite de ce côté.","Les deux sont battus : glisse vers le but, vise loin du gardien et lâche pour frapper."],
+    keys:["Dirige ta course avec ← et → (ou à la souris, en glissant).","Un défenseur se baisse ? Il va se jeter. Attends la flèche verte, puis appuie de ce côté.","Les deux sont battus : clique dans le but, loin du gardien, pour frapper."]},
+  frappe:{touch:["Tu as le ballon à 30 mètres. Glisse à gauche ou à droite pour te démarquer.","Un défenseur se jette ? Attends la flèche verte, puis glisse vite de ce côté.","Glisse vers le but pour viser, loin du gardien, et lâche pour frapper. Un défenseur dans l'axe peut contrer."],
+    keys:["Tu as le ballon à 30 mètres. Démarque-toi avec ← et →.","Un défenseur se jette ? Attends la flèche verte, puis appuie de ce côté.","Clique dans le but, loin du gardien, pour frapper. Un défenseur dans l'axe peut contrer."]},
+  tacle:{touch:["Il file vers ton but et tu lui cours après. Glisse à gauche ou à droite pour te placer à côté de lui.","Jamais dans son dos : tu prendrais ses jambes, et c'est la faute.","L'anneau devient vert : tu peux avoir le ballon. Touche « Tacler »."],
+    keys:["Il file vers ton but et tu lui cours après. Place-toi à côté de lui avec ← et →.","Jamais dans son dos : tu prendrais ses jambes, et c'est la faute.","L'anneau devient vert : tu peux avoir le ballon. Tacle avec Espace ou un clic."]},
+  tete:{touch:["Corner pour ton équipe. Le cercle au sol montre où le ballon va tomber : glisse le doigt pour y courir.","Saute quand l'anneau devient vert, avant ton défenseur.","Pousse ta tête du côté libre du but, loin du gardien."],
+    keys:["Corner pour ton équipe. Le cercle au sol montre où le ballon va tomber : cours-y avec les flèches.","Saute quand l'anneau devient vert (Espace ou clic), avant ton défenseur.","Appuie sur ← ou → vers le côté libre du but, loin du gardien."]},
+  tete_def:{touch:["Centre dans ta surface. Le cercle au sol montre où le ballon va tomber : glisse le doigt pour y courir.","Leur attaquant y va aussi : passe devant lui.","Saute quand l'anneau devient vert. Trop tard, c'est lui qui la met."],
+    keys:["Centre dans ta surface. Le cercle au sol montre où le ballon va tomber : cours-y avec les flèches.","Leur attaquant y va aussi : passe devant lui.","Saute quand l'anneau devient vert (Espace ou clic). Trop tard, c'est lui qui la met."]},
+  aerien:{touch:["Le ballon arrive dans ta surface. Le cercle au sol montre où il va tomber : glisse le doigt pour y courir.","Leur attaquant y va aussi : arrive avant lui.","Saute quand l'anneau devient vert, et capte le ballon au plus haut."],
+    keys:["Le ballon arrive dans ta surface. Le cercle au sol montre où il va tomber : cours-y avec les flèches.","Leur attaquant y va aussi : arrive avant lui.","Saute quand l'anneau devient vert (Espace ou clic), et capte le ballon au plus haut."]},
+  passe:{touch:["Deux coéquipiers s'offrent, les défenseurs coupent les lignes. Glisse à gauche ou à droite pour ouvrir l'angle.","Une ligne pointillée est coupée, une ligne verte est libre.","Touche le coéquipier dont la ligne est verte. Le pressing arrive : ne traîne pas."],
+    keys:["Deux coéquipiers s'offrent, les défenseurs coupent les lignes. Décale-toi avec ← et → pour ouvrir l'angle.","Une ligne pointillée est coupée, une ligne verte est libre.","Clique sur le coéquipier dont la ligne est verte (ou Espace). Le pressing arrive : ne traîne pas."]},
+  transversale:{touch:["Ton ailier file de l'autre côté du terrain. Maintiens le doigt : la passe s'allonge.","Le cercle montre où le ballon va tomber. Lâche quand il devient vert, dans la course de ton ailier.","Trop court, c'est intercepté ; trop long, c'est en touche. Et le pressing arrive."],
+    keys:["Ton ailier file de l'autre côté du terrain. Maintiens Espace (ou le clic) : la passe s'allonge.","Le cercle montre où le ballon va tomber. Lâche quand il devient vert, dans la course de ton ailier.","Trop court, c'est intercepté ; trop long, c'est en touche. Et le pressing arrive."]}
+};
 // renvoie une promesse : true pour jouer, false pour laisser le jeu simuler
 // en carrière, un joueur de champ tire mais ne plonge pas : son gardien garde les cages
 const SHOOTOUT_CHAMP = ["Tu tires les penalties de ton équipe. Ton gardien, lui, s'occupe de ceux d'en face.","Choisis d'abord TON rang : le premier, ou le cinquième, celui qui peut tout décider.","Pour tirer, glisse du ballon vers le coin visé."];
+const SHOOTOUT_LIVE = {touch:"Garde le doigt appuyé pour doser, glisse pour viser, lâche pour frapper.",keys:"Vise à la souris, maintiens le clic pour doser, lâche pour frapper (ou les flèches et Espace)."};
 function miniBrief(kind,title,sub,opts){
-  const b0 = MINI_BRIEF[kind];
-  const b = b0&&kind==="shootout"&&typeof p!=="undefined"&&p&&p.pos!=="GB"?{...b0,steps:SHOOTOUT_CHAMP}:b0;
+  const mode = typeof matchMedia==="function"&&matchMedia("(pointer: coarse)").matches?"touch":"keys";
+  const live = typeof Action!=="undefined"&&Action.hoped(kind)&&ACTION_BRIEF[kind];
+  const b0 = live?{...MINI_BRIEF[kind],steps:live[mode]}:MINI_BRIEF[kind];
+  const b = b0&&kind==="shootout"&&typeof p!=="undefined"&&p&&p.pos!=="GB"?{...b0,steps:live?[...SHOOTOUT_CHAMP.slice(0,2),SHOOTOUT_LIVE[mode]]:SHOOTOUT_CHAMP}:b0;
   if(!b||typeof document==="undefined"||!document.body) return Promise.resolve(true);
   // le stade 3D se charge pendant qu’on lit la consigne
-  if(typeof Stade3D!=="undefined"&&["shoot","save","fk","fksave","shootout"].includes(kind)) Stade3D.load();
+  if(typeof Stade3D!=="undefined"&&live) Stade3D.load();
+  // déjà joué une fois en carrière : le choix « À JOUER » suffit, on entre directement dans le mini-jeu
+  // (sa consigne courte et son bouton « Simuler » restent affichés dessous)
+  // (la première fois qu'un geste se joue en direct, les commandes ont changé : on les explique)
+  let fresh = false;
+  if(live) try{ fresh = !localStorage.getItem("trajectoire_direct_"+kind); localStorage.setItem("trajectoire_direct_"+kind,"1"); }catch(e){}
+  const played = !fresh&&typeof loadMiniStats==="function"&&(loadMiniStats()[kind]?.n||0)>=1;
+  if(played&&opts?.eyebrow!=="Entraînement") return Promise.resolve(true);
   return new Promise(res=>{
     const el = document.createElement("div");
     el.className = "brief"; el.setAttribute("role","dialog"); el.setAttribute("aria-modal","true"); el.setAttribute("aria-label",title||b.title);
-    // déjà joué trois fois : la consigne se replie (on la rouvre d'un clic) et le compte à rebours est plus court
-    const known = typeof loadMiniStats==="function"&&(loadMiniStats()[kind]?.n||0)>=3;
-    const howto = `${typeof miniDemo==="function"?miniDemo(kind):""}<ol class="brief-steps">${b.steps.map(s=>`<li>${esc(s)}</li>`).join("")}</ol>`;
+    // à l'entraînement, déjà joué trois fois : la consigne se replie (on la rouvre d'un clic)
+    const known = !fresh&&typeof loadMiniStats==="function"&&(loadMiniStats()[kind]?.n||0)>=3;
+    const howto = `${typeof miniDemo==="function"?miniDemo(kind,!!live):""}<ol class="brief-steps">${b.steps.map(s=>`<li>${esc(touchTxt(s))}</li>`).join("")}</ol>`;
     el.innerHTML = `<div class="brief-card"><span class="brief-ic">${ic(b.icon)}</span><p class="brief-eyebrow">${esc(opts?.eyebrow||"Mini-jeu")}</p><h2>${esc(title||b.title)}</h2>${sub?`<p class="muted">${esc(sub)}</p>`:""}
       ${known?`<details class="brief-fold"><summary>Revoir la consigne</summary>${howto}</details>`:howto}
       <button class="btn primary brief-go" type="button">Je suis prêt</button><button class="btn ghost brief-sim" type="button">${esc(opts?.simLabel||"Laisser le jeu simuler")}</button>
-      <div class="brief-count" aria-live="assertive"></div></div>`;
+</div>`;
     document.body.appendChild(el);
     if(typeof miniDemoStart==="function") miniDemoStart(el);
     const done = v=>{ removeEventListener("keydown",key,true); el.remove(); res(v); };
-    const go = ()=>{
-      el.querySelector(".brief-go").setAttribute("disabled",""); el.querySelector(".brief-sim").setAttribute("disabled","");
-      if(matchMedia("(prefers-reduced-motion: reduce)").matches) return done(true);
-      const c = /** @type {HTMLElement} */ (el.querySelector(".brief-count")); el.classList.add("counting");
-      let n = 3; const tick = ()=>{ if(n===0) return done(true); c.textContent = String(n); c.classList.remove("pop"); void c.offsetWidth; c.classList.add("pop"); if(typeof sfx==="function") sfx("click"); n--; setTimeout(tick,known?420:650); };
-      tick();
-    };
-    const key = e=>{ if(el.classList.contains("counting")) return; if(e.key==="Enter"||e.code==="Space"){ e.preventDefault(); e.stopPropagation(); go(); } else if(e.key==="Escape"){ e.preventDefault(); e.stopPropagation(); done(false); } };
+    // pas de décompte : le mini-jeu a sa propre mise en place (« Lis la trajectoire… »)
+    const go = ()=>{ if(typeof sfx==="function") sfx("click"); done(true); };
+    const key = e=>{ if(e.key==="Enter"||e.code==="Space"){ e.preventDefault(); e.stopPropagation(); go(); } else if(e.key==="Escape"){ e.preventDefault(); e.stopPropagation(); done(false); } };
     addEventListener("keydown",key,true);
     el.querySelector(".brief-go").addEventListener("click",go);
     el.querySelector(".brief-sim").addEventListener("click",()=>done(false));
@@ -409,13 +443,14 @@ function showUne(u){
   el.className = "une-ov"; el.setAttribute("role","dialog"); el.setAttribute("aria-modal","true"); el.setAttribute("aria-label","La une du Quotidien du Ballon");
   el.innerHTML = `<div class="une"><div class="une-mast"><span>Le Quotidien du Ballon</span><span>${esc(u.date)}</span></div>
     <p class="une-k">${esc(u.k)}</p><h2>${u.h}</h2><div class="une-img" style="background-image:url('img/${u.img}.webp')"></div>
-    <p class="une-s">${u.s}</p><button class="btn primary une-go" type="button">Tourner la page</button></div>`;
+    <p class="une-s">${u.s}</p><button class="btn primary une-go" type="button">Tourner la page</button>${typeof exportMoment==="function"?`<button class="btn une-share" type="button">📤 Partager ce moment</button>`:""}</div>`;
   document.body.appendChild(el);
   if(typeof sfx==="function") sfx("click");
   const close = ()=>{ removeEventListener("keydown",key,true); el.remove(); };
   const key = e=>{ if(e.key==="Enter"||e.key==="Escape"||e.code==="Space"){ e.preventDefault(); e.stopPropagation(); close(); } };
   addEventListener("keydown",key,true);
   el.querySelector(".une-go").addEventListener("click",close);
+  el.querySelector(".une-share")?.addEventListener("click",e=>exportMoment(/** @type {HTMLElement} */ (e.currentTarget),u));
   /** @type {HTMLElement} */ (el.querySelector(".une-go")).focus({preventScroll:true});
 }
 
@@ -426,6 +461,8 @@ function miniImpact(root,good,text){
   st.querySelector(".mini-fx")?.remove();
   const fx = document.createElement("div"); fx.className = "mini-fx "+(good?"good":"bad"); fx.setAttribute("aria-hidden","true");
   fx.innerHTML = '<i class="mini-flash"></i>'+(text?'<b class="mini-slam">'+esc(text)+'</b>':"");
+  // un long verdict (« TRANSVERSALE PARFAITE ! ») rapetisse pour tenir dans la largeur du téléphone
+  const slam = /** @type {HTMLElement|null} */ (fx.querySelector(".mini-slam")); if(slam&&text.length>14) slam.style.fontSize = `min(4.6rem,${Math.round(1700/text.length)/10}vw)`;
   st.appendChild(fx);
   if(!rm){ st.classList.remove("fx-punch","fx-shake"); void st.offsetWidth; st.classList.add(good?"fx-punch":"fx-shake"); }
   setTimeout(()=>fx.remove(),1500);

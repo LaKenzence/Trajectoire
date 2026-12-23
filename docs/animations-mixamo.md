@@ -1,28 +1,16 @@
-# Animations Mixamo à ajouter
+# Le footballeur 3D et ses animations
 
-Le joueur 3D (`img/3d/joueur.glb`) contient aujourd'hui 26 mouvements. Les célébrations et les déceptions sont faites
-« à la main » (les bras sont orientés par le code), ce qui reste raide. Ces quatre animations de Mixamo les
-remplaceraient automatiquement : le jeu les utilise dès qu'elles sont dans le fichier, sinon il garde la version actuelle.
+`img/3d/joueur.glb` contient le footballeur du jeu : un corps, cinq coiffures et des gants, sur un squelette Mixamo.
 
-## À télécharger (gratuit, compte Adobe nécessaire)
+- **Le corps** est sculpté par le code (`tools/joueur.js`) : `node tools/joueur.js` relit le squelette et les mouvements du
+  fichier, refait les formes et réécrit le fichier. Pour changer une proportion, une coiffure ou un maillot, c'est là.
+- **Les couleurs et le visage** sont peints à l'affichage par `lookMat` dans `js/match/stade3d.js`.
+- **Les mouvements** : 26 viennent de Mixamo (course, frappes, plongeons, tacle…). La course balle au pied, les
+  célébrations, la déception et le saut de la tête sont écrits dans le code (`writeClips`, `js/match/stade3d.js`).
 
-Sur [mixamo.com](https://www.mixamo.com), avec le **même personnage** que les autres animations :
+## Ajouter un mouvement Mixamo
 
-| Nom court dans le jeu | Chercher sur Mixamo | Sert à | Réglages |
-| --- | --- | --- | --- |
-| `joie` | « Cheering » | célébration de base (bras au ciel) | In Place coché |
-| `joie_poing` | « Fist Pump » | célébration « le poing rageur » | In Place coché |
-| `joie_genou` | « Kneeling Victory » (ou « Victory ») | célébration « un genou à terre » | In Place coché |
-| `deception` | « Defeated » (ou « Disappointed ») | penalty raté, tacle manqué | In Place coché |
-
-Format de téléchargement : **FBX Binary, Without Skin, 30 images/s**.
-
-## Les intégrer
-
-1. Mettre les fichiers `.fbx` dans le même dossier que les autres animations Mixamo, avec ces noms exacts :
-   `cheering.fbx`, `fist pump.fbx`, `kneeling victory.fbx`, `defeated.fbx` (renommer si Mixamo propose un autre nom).
-2. Lancer la configuration « mixamo » (`node tools/mixamo.js`, port 5183), ouvrir la page et cliquer sur « Convertir ».
-   La liste `CLIPS` de `tools/mixamo.html` connaît déjà ces quatre noms ; un fichier absent est simplement ignoré.
-3. Remplacer `img/3d/joueur.glb` par le fichier produit.
-
-Rien d'autre à changer : `js/match/stade3d.js` utilise `joie`, `joie_poing`, `joie_genou` et `deception` s'ils existent.
+1. Le télécharger sur [mixamo.com](https://www.mixamo.com) (compte Adobe) : **FBX Binary, Without Skin, 30 images/s**.
+2. Lancer `node tools/mixamo.js` (port 5183), ouvrir la page et cliquer sur « Convertir ». La liste `CLIPS` de
+   `tools/mixamo.html` donne le nom de chaque fichier attendu.
+3. Remplacer `img/3d/joueur.glb` par le fichier produit, puis lancer `node tools/joueur.js` pour refaire le corps.

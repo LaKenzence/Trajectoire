@@ -78,17 +78,19 @@ Le jeu est écrit en français, la langue de référence ; l'anglais se choisit 
 | `coequipiers.js` | Les coéquipiers qui comptent : capitaine, meilleur pote, vétéran ou gamin, qui vieillissent, se souviennent de tes choix (`p.crew`), partent, reviennent en face au match clé, t'écrivent et apparaissent dans le film de carrière |
 | `direction.js` | Le dirigeant de chaque club (président ou directeur sportif, nommé, avec son caractère) : sa voix à l'été et en négociation, et sa mémoire des refus, départs et offres retirées (`p.bosses`) |
 | `panoplie.js` | Les récompenses du Panthéon : crampons, célébration, numéro, chant du public, choisis au Panthéon et visibles en 3D et dans le stade |
-| `partage.js` | La carte de fin de carrière au format story et le film de carrière exporté en vidéo (canvas et MediaRecorder) |
+| `partage.js` | La carte de fin de carrière au format story, la une d'un grand moment à partager (« Partager ce moment », avec le lien du jeu) et le film de carrière exporté en vidéo (canvas et MediaRecorder) |
 | `histoire.js` | Défi de la semaine (même classement que le défi du jour, `p.daily` porte la clé de la semaine) et mode Histoire en 5 chapitres |
 | `installation.js` | Version web seulement (page avec manifeste) : enregistre le service worker et affiche « Installer l'appli » sur l'accueil |
 | `sauvegardes.js` | Export et import de toutes les sauvegardes (code à copier ou fichier) |
 | `telephone.js` | Le téléphone : messages avec réponses rapides (agent, famille, coach, pote, rival, messages privés), fil des réseaux sociaux (tendances, commentaires, bad buzz auquel répondre, rumeurs de mercato, abonnés et compte certifié, habitués qui te suivent toute la carrière, live avec les abonnés) et adieux de fin de carrière |
 | `urgences.js` | Appels et messages urgents qui s'ouvrent seuls (offre de dernière minute, boulette, famille, brassard, sélection…) : `URGENTS` |
+| `sensations.js` | Les sensations : petite vibration à chaque bouton touché, jauges qui glissent et s'allument quand elles bougent, résultat d'un pari en or ou en rouge |
 | `habillage.js` | Icônes SVG, icône de chaque choix devinée d'après son texte, illustrations de secours, silhouette de l'accueil, barre de navigation et menu, lecture des animations Lottie |
 | `avatar.js` | Avatar du joueur (teint, coiffure, cheveux, barbe) en SVG, et son éditeur |
 | `noms.js` | Éditeur de noms : clubs et championnats renommés dans le navigateur du joueur (chargé juste après `donnees.js`) |
 | `entrainement.js` | Centre d'entraînement et statistiques des mini-jeux (envoyées au stockage partagé, collection `minis`) |
-| `defi-amis.js` | Défi entre amis : un code AMI-XXXXXX pour rejouer le même départ |
+| `defi-amis.js` | Défi entre amis : un code AMI-XXXXXX pour rejouer le même départ, envoyé comme lien (`?defi=AMI-XXXXXX` ouvre directement le défi) |
+| `cinq.js` | Les 5 du jour : cinq mini-jeux tirés de la date, les mêmes pour tous, un seul essai ; série de jours, résultat à partager en carrés, lien `?cinq=1` (`trajectoire_cinq`) |
 | `hiver.js` | Mercato d'hiver jouable et rééducation après une blessure |
 | `vestiaire.js` | Le vestiaire visible : coéquipiers, humeurs, pote, jaloux, capitaine |
 | **`js/match/`** | |
@@ -96,8 +98,11 @@ Le jeu est écrit en français, la langue de référence ; l'anglais se choisit 
 | `ordinaires.js` | Matchs de saison : une action jouée en cours de saison (championnat ou coupe), et la prolongation jouable des finales |
 | `dialogues.js` | Actions supplémentaires par poste (tirées en priorité parmi les moins récemment vues, avec variantes de texte dans `ACT_ALT`), phrase de contexte selon le score, réactions du banc et des tribunes, dialogues entre deux actions (`MATCH_TALKS`) |
 | `stade3d.js` | Le stade 3D des mini-jeux (Three.js chargé à la demande) et le footballeur animé de `img/3d/joueur.glb` ; repli en 2D sans connexion |
-| `penalty.js` | Coups de pied arrêtés jouables : penalty (placé, en force, Panenka), plongeon, tirs au but, coup franc avec mur et effet |
+| `penalty.js` | Coups de pied arrêtés jouables : penalty (placé, en force, Panenka), plongeon, tirs au but, coup franc avec mur et effet : le déroulé de la séance, et la version en 2D jouée sans 3D |
 | `conference.js` | Conférence de presse d'après-match, avec chrono |
+| `action.js` | Le dribble et la frappe de loin joués en direct, en 3D : `World` (les règles, sans dessin) et `Action` (commandes, caméras, ralenti) ; sans 3D, `duel.js` prend le relais |
+| `gestes.js` | Le tacle, la sortie aérienne, les têtes, la passe et la transversale joués en direct : pour chacun, ses règles et sa mise en scène ; `action.js` fournit l'écran et les commandes |
+| `arrets.js` | Penalty et coup franc joués en direct, au tir ou dans les cages : élan et puissance, effet en plein vol, gardien qui lit la visée ; même contrat que `gestes.js` |
 | `duel.js` | Les gestes de chaque poste joués au bon moment : dribble, tacle, sortie aérienne, passe ; réglage des mini-jeux |
 | `tournoi.js` | Championnat du Monde et Coupe Continentale joués l'été : groupes, quarts, demie, finale, tirs au but jouables |
 | `ambiance.js` | Sifflets, battements de cœur, météo, voix du commentateur |
