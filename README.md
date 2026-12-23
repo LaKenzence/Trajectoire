@@ -98,10 +98,11 @@ Le jeu est écrit en français, la langue de référence ; l'anglais se choisit 
 | `ordinaires.js` | Matchs de saison : une action jouée en cours de saison (championnat ou coupe), et la prolongation jouable des finales |
 | `dialogues.js` | Actions supplémentaires par poste (tirées en priorité parmi les moins récemment vues, avec variantes de texte dans `ACT_ALT`), phrase de contexte selon le score, réactions du banc et des tribunes, dialogues entre deux actions (`MATCH_TALKS`) |
 | `stade3d.js` | Le stade 3D des mini-jeux (Three.js chargé à la demande) et le footballeur animé de `img/3d/joueur.glb` ; repli en 2D sans connexion |
-| `penalty.js` | Coups de pied arrêtés jouables : penalty (placé, en force, Panenka), plongeon, tirs au but, coup franc avec mur et effet |
+| `penalty.js` | Coups de pied arrêtés jouables : penalty (placé, en force, Panenka), plongeon, tirs au but, coup franc avec mur et effet : le déroulé de la séance, et la version en 2D jouée sans 3D |
 | `conference.js` | Conférence de presse d'après-match, avec chrono |
 | `action.js` | Le dribble et la frappe de loin joués en direct, en 3D : `World` (les règles, sans dessin) et `Action` (commandes, caméras, ralenti) ; sans 3D, `duel.js` prend le relais |
 | `gestes.js` | Le tacle, la sortie aérienne, les têtes, la passe et la transversale joués en direct : pour chacun, ses règles et sa mise en scène ; `action.js` fournit l'écran et les commandes |
+| `arrets.js` | Penalty et coup franc joués en direct, au tir ou dans les cages : élan et puissance, effet en plein vol, gardien qui lit la visée ; même contrat que `gestes.js` |
 | `duel.js` | Les gestes de chaque poste joués au bon moment : dribble, tacle, sortie aérienne, passe ; réglage des mini-jeux |
 | `tournoi.js` | Championnat du Monde et Coupe Continentale joués l'été : groupes, quarts, demie, finale, tirs au but jouables |
 | `ambiance.js` | Sifflets, battements de cœur, météo, voix du commentateur |

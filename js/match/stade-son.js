@@ -114,3 +114,10 @@ SFX.chant = ()=>{ stadeChant(1); };
 // le but : la fanfare d'origine, plus la tribune qui explose
 const _goalSfx = SFX.goal;
 SFX.goal = ()=>{ _goalSfx(); stadeRoar(1); };
+// « ooooh » : le poteau, l'arrêt, le ballon qui frôle la lucarne ; des centaines de voix qui retombent ensemble
+SFX.ooh = ()=>{ const a = ac(), bus = stadeBus(); if(!a||!bus) return; const t = a.currentTime;
+  for(let i=0;i<16;i++) voice(a,bus,t+Math.random()*.12,.8+Math.random()*.5,190+Math.random()*170,.68,.05,i%3?"o":"u"); };
+// la tribune se lève quand le ballon part : un murmure qui enfle
+SFX.rise = ()=>{ const a = ac(), bus = stadeBus(); if(!a||!bus) return; const t = a.currentTime;
+  for(let i=0;i<9;i++) voice(a,bus,t+Math.random()*.25,.7+Math.random()*.3,150+Math.random()*120,1.35,.022,"o"); };
+SFX.roar = ()=>stadeRoar(.8);

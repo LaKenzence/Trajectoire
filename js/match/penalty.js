@@ -38,13 +38,75 @@ const Penalty = (() => {
 
   // ---------- déroulé ----------
   function play(opts) {
-    const wait = typeof Stade3D !== "undefined" ? Stade3D.whenReady(1200) : Promise.resolve(false);
-    return wait.then(() => start(opts));
+    // avec la 3D, tout se joue en direct (arrets.js, action.js) ; ici, la version en 2D (3D absente, animations réduites)
+    const wait = typeof Action !== "undefined" && Action.hoped(opts.mode) ? Action.ready() : Promise.resolve(false);
+    return wait.then(ok => ok && Action.can(opts.mode) ? live(opts) : start(opts));
   }
+  // le rapport du staff sur le tireur adverse, plus ou moins fiable selon ton niveau
+  const scout = (o, pref) => (Math.random() < 0.7 + o.skill * 0.25 ? pref : -pref) < 0 ? "gauche ◀" : "droit ▶";
+  const coachSays = (o, pref) => ` Ton entraîneur des gardiens : « Il tire souvent côté ${scout(o, pref)}. »`;
+  // les chances du bouton « Simuler »
+  const ODDS = { shoot: k => .58 + k * .3, save: k => .14 + k * .2, fk: k => .25 + k * .3, fksave: k => .55 + k * .2 };
+
+  // ---------- en direct ----------
+  function live(opts) {
+    LAST = null; S = null;
+    if (opts.mode === "shootout") return liveShootout(opts);
+    const o = opts, keep = o.mode === "save" || o.mode === "fksave", pref = Math.random() < 0.5 ? -1 : 1;
+    return Action.play({ ...o, kind: o.mode, sub: (o.sub || "") + (o.mode === "save" ? coachSays(o, pref) : ""), pref, number: keep ? null : o.number, sim: () => Math.random() < ODDS[o.mode](o.skill) }).then(r => {
+      LAST = r.out; const ok = r.success, n = +ok;
+      if (!r.skipped) comment(r.out, !keep, o.mode === "fk" || o.mode === "fksave");
+      return { success: ok, us: keep ? 0 : n, them: keep ? 1 - n : 0, mine: { shots: keep ? 0 : 1, goals: keep ? 0 : n, faced: keep ? 1 : 0, saves: keep ? n : 0 }, skipped: r.skipped };
+    });
+  }
+  function comment(out, ours, fk) {
+    const what = fk ? "Le coup franc" : "Le penalty";
+    say({ goal: ours ? `${what} est au fond !` : `${what} est transformé.`, saved: ours ? "Arrêté par le gardien !" : "Quel arrêt !", post: "Sur le poteau !", bar: "Sur la barre !", over: "Au-dessus !", wide: "À côté !", wall: "Dans le mur !" }[out]);
+  }
+  // la séance : une suite de face-à-face sur la même scène, avec le tableau des tirs
+  function liveShootout(opts) {
+    /** @type {any} */ const s = S = { live: true, opts: { ...opts }, us: [], them: [], kickIndex: 0, mine: { shots: 0, goals: 0, faced: 0, saves: 0 }, el: null }, o = s.opts;
+    // ce tir peut-il finir la séance ?
+    const last = (side, scored) => { s[side].push(scored); const w = decided(); s[side].pop(); return !!w; };
+    function kick() {
+      const tr = s.turn = turn(), pref = Math.random() < 0.5 ? -1 : 1;
+      if (tr.side === "us") {
+        const sh = tr.mine ? "me" : "m";
+        return { kind: "shoot", ids: { sh, gk: "gt", hero: sh }, number: tr.mine ? o.number || 9 : 7 + (s.us.length % 5) * 2, pressure: pressureNow(), quick: !tr.mine && !last("us", true), auto: false, start: tr.mine ? "C'est TON tir !" : `Tir n°${s.us.length + 1} de ton équipe` };
+      }
+      const auto = tr.ctl === "auto", gk = o.youGK ? "me" : "gu";
+      return { kind: "save", ids: { sh: "a", gk, hero: gk }, number: 7 + (s.them.length % 5) * 2, pressure: pressureNow(), auto, pref, quick: auto || !last("them", false), start: auto ? `${o.them.short || "L'adversaire"} s'avance…` : `Fiche du tireur : souvent côté ${scout(o, pref)}. Regarde ses appuis !` };
+    }
+    const series = {
+      cast: [{ id: "me", team: "us", you: true, gk: !!o.youGK, number: o.youGK ? 1 : o.number || 9 }, { id: "m", team: "us", number: 7 }, ...(o.youGK ? [] : [{ id: "gu", team: "us", gk: true, number: 1 }]), { id: "gt", team: "them", gk: true, number: 1 }, { id: "a", team: "them", number: 7 }],
+      first: () => { s.myRank = o.youGK ? null : 0; const k = kick(); s.myRank = null; return k; },
+      ask(el, go) {
+        s.el = el; renderBoard();
+        if (o.youGK) return go(kick());
+        const box = document.createElement("div"); box.innerHTML = RANKS; const menu = /** @type {HTMLElement} */ (box.firstElementChild); menu.hidden = false;
+        el.querySelector(".pen-stage").appendChild(menu); hintIn(el, "Quel tireur veux-tu être ?");
+        const pickRank = r => { removeEventListener("keydown", key, true); menu.remove(); s.myRank = r; if (r === 4) o.pressure = Math.min(0.9, (o.pressure || 0) + 0.2); go(kick()); el.querySelector("canvas:not(.pen-3d)")?.focus({ preventScroll: true }); };
+        const key = e => { if (!el.isConnected) return removeEventListener("keydown", key, true); if (/^[12]$/.test(e.key)) { e.preventDefault(); e.stopPropagation(); pickRank(e.key === "1" ? 0 : 4); } };
+        addEventListener("keydown", key, true);
+        menu.querySelectorAll("button").forEach(b => b.addEventListener("click", () => pickRank(+b.dataset.rank))); menu.querySelector("button").focus({ preventScroll: true });
+      },
+      next(res) {
+        const tr = s.turn, goal = !!res.goal; LAST = res.out; s[tr.side].push(goal); s.kickIndex++;
+        if (tr.side === "us" && tr.mine) { s.mine.shots++; if (goal) s.mine.goals++; }
+        if (tr.side === "them" && tr.mine) { s.mine.faced++; if (!goal) s.mine.saves++; }
+        renderBoard(); return decided() ? null : kick();
+      },
+      finale(el, end) { const won = decided() === "us", msg = `${won ? "Victoire" : "Défaite"} aux tirs au but ${goals(s.us)}-${goals(s.them)}${won ? " !" : "…"}`; el.querySelector(".mini-fx")?.remove(); el.classList.remove("replay"); el.classList.add("cine"); miniImpact(el, won, msg); say(msg); snd(won ? "goal" : "concede"); setTimeout(end, 2000); },
+      skip() { if (s.myRank == null) s.myRank = 0; simulate(); },
+      result() { const r = { success: decided() === "us", us: goals(s.us), them: goals(s.them), mine: s.mine }; if (S === s) S = null; return r; }
+    };
+    return Action.play({ ...o, series });
+  }
+  const hintIn = (el, txt) => { el.querySelector(".pen-hint").textContent = txt; };
   function start(opts) {
     return new Promise(resolve => {
       LAST = null;
-      if (S) { const old = S; close(); old.resolve({ success: false, us: 0, them: 0, mine: old.mine }); }
+      if (S && !S.live) { const old = S; close(); old.resolve({ success: false, us: 0, them: 0, mine: old.mine }); }
       S = { opts, resolve, us: [], them: [], kickIndex: 0, kick: null, flash: null, netShake: 0, state: "intro", t0: performance.now(), now: performance.now(), aim: null, power: 0,
         shake: 0, trail: [], parts: [], swipe: null, dt: 16,
         style: "place", curl: 0, mine: { shots: 0, goals: 0, faced: 0, saves: 0 }, kHome: HOME,
@@ -113,7 +175,7 @@ const Penalty = (() => {
         const real = isFk() || Math.abs(S.planned.tx - 400) < 60 ? 0 : Math.sign(S.planned.tx - 400);
         S.tell = Math.random() < 0.3 - S.opts.skill * 0.15 ? -real : real;
       }
-      hint(S.turn.ctl === "dive" ? (isFk() ? `${S.opts.them.short || "L'adversaire"} s'élance… suis le ballon !` : S.opts.mode === "shootout" ? `Fiche du tireur : souvent côté ${(Math.random() < 0.7 + S.opts.skill * 0.25 ? S.pref : -S.pref) < 0 ? "gauche ◀" : "droit ▶"}. Regarde ses appuis !` : `${S.opts.them.short || "L'adversaire"} s'élance… regarde ses appuis et plonge !`) : S.turn.side === "us" ? "Un coéquipier s'avance…" : `${S.opts.them.short || "L'adversaire"} s'avance…`);
+      hint(S.turn.ctl === "dive" ? (isFk() ? `${S.opts.them.short || "L'adversaire"} s'élance… suis le ballon !` : S.opts.mode === "shootout" ? `Fiche du tireur : souvent côté ${scout(S.opts, S.pref)}. Regarde ses appuis !` : `${S.opts.them.short || "L'adversaire"} s'élance… regarde ses appuis et plonge !`) : S.turn.side === "us" ? "Un coéquipier s'avance…" : `${S.opts.them.short || "L'adversaire"} s'avance…`);
     }
     renderBoard();
   }
@@ -166,28 +228,35 @@ const Penalty = (() => {
     }, o.mode === "shootout" ? 1800 : 1100);
   }
 
-  // simulation instantanée (bouton « Simuler ») : même logique de probabilité que le jeu
-  function skip() {
-    if (!S || S.state === "end") return;
-    S.skipped = true; LAST = null;
+  // la fin de la séance, sans la jouer
+  function simulate() {
     const o = S.opts, k = o.skill, M = S.mine;
-    showStyles(false); showGroup(".pen-rank", false);
     const mineShot = ok => { M.shots++; if (ok) M.goals++; return ok; }, mineFace = goal => { M.faced++; if (!goal) M.saves++; return goal; };
-    if (o.mode === "shoot") { S.us = [mineShot(Math.random() < .58 + k * .3)]; return finish(S.us[0] ? "us" : "them"); }
-    if (o.mode === "save") { S.them = [mineFace(Math.random() > .14 + k * .2)]; return finish(S.them[0] ? "them" : "us"); }
-    if (o.mode === "fk") { S.us = [mineShot(Math.random() < .25 + k * .3)]; return finish(S.us[0] ? "us" : "them"); }
-    if (o.mode === "fksave") { S.them = [mineFace(Math.random() > .55 + k * .2)]; return finish(S.them[0] ? "them" : "us"); }
     let guard = 0;
     while (!decided() && guard++ < 40) {
       if (S.kickIndex % 2 === 0) { const ok = Math.random() < (o.youGK ? .74 : .74 + k * .08); S.us.push(!o.youGK && S.us.length === (S.myRank || 0) ? mineShot(ok) : ok); }
       else { const goal = Math.random() < (o.youGK ? .8 - k * .12 : .74); S.them.push(o.youGK ? mineFace(goal) : goal); }
       S.kickIndex++;
     }
+  }
+  // simulation instantanée (bouton « Simuler ») : même logique de probabilité que le jeu
+  function skip() {
+    if (!S || S.state === "end") return;
+    S.skipped = true; LAST = null;
+    const o = S.opts;
+    showStyles(false); showGroup(".pen-rank", false);
+    if (o.mode !== "shootout") {
+      const keep = o.mode === "save" || o.mode === "fksave", ok = Math.random() < ODDS[o.mode](o.skill), M = S.mine;
+      if (keep) { M.faced++; if (ok) M.saves++; S.them = [!ok]; } else { M.shots++; if (ok) M.goals++; S.us = [ok]; }
+      return finish(ok ? "us" : "them");
+    }
+    simulate();
     renderBoard();
     finish(decided() || "them");
   }
 
   // ---------- interface ----------
+  const RANKS = `<div class="pen-styles pen-rank" role="group" aria-label="Ton rang de tireur" hidden><button type="button" data-rank="0"><kbd>1</kbd>Tirer en premier<small>Ouvrir la séance, donner le ton</small></button><button type="button" data-rank="4"><kbd>2</kbd>Tirer le cinquième<small>Le tir qui peut tout décider. Pression maximale</small></button></div>`;
   function build() {
     const o = S.opts, el = document.createElement("div");
     el.className = "penmode pen-set" + (o.mode === "shootout" ? " shootout" : "");
@@ -201,14 +270,13 @@ const Penalty = (() => {
     // aide de la sous-ligne : le rapport du staff sur le tireur adverse, plus ou moins fiable
     let sub = o.sub || "";
     if (o.mode === "save") {
-      const right = Math.random() < 0.7 + o.skill * 0.25 ? S.pref : -S.pref;
-      sub += ` Ton entraîneur des gardiens : « Il tire souvent côté ${right < 0 ? "gauche ◀" : "droit ▶"}. »`;
+      sub += coachSays(o, S.pref);
     }
     el.innerHTML = `<div class="pen-wrap">
       <div class="pen-top"><div class="pen-titles"><p class="pen-eyebrow"></p><p class="pen-sub"></p></div><div class="pen-board" aria-live="polite"></div></div>
       <div class="pen-stage"><canvas width="800" height="560" tabindex="0" role="img" aria-label="Le but, le gardien et le ballon. Espace pour viser et frapper, flèches pour plonger."></canvas></div>
       <p class="pen-hint" aria-live="polite"></p>
-      <div class="pen-styles pen-rank" role="group" aria-label="Ton rang de tireur" hidden><button type="button" data-rank="0"><kbd>1</kbd>Tirer en premier<small>Ouvrir la séance, donner le ton</small></button><button type="button" data-rank="4"><kbd>2</kbd>Tirer le cinquième<small>Le tir qui peut tout décider. Pression maximale</small></button></div>
+      ${RANKS}
       <div class="pen-styles pen-shot" role="group" aria-label="Type de tir" hidden>${Object.entries(STYLES).map(([k, n], i) => `<button type="button" data-style="${k}"><kbd>${i + 1}</kbd>${n}<small>${{ place: "Précis, tu choisis ton coin", force: "Imparable s'il est cadré, mais plus dur à viser", panenka: "Une pichenette au centre : génial ou ridicule" }[k]}</small></button>`).join("")}</div>
       <div class="pen-foot"><p class="pen-help"></p><button class="pen-skip" type="button">⏩ Simuler</button></div></div>`;
     el.querySelector(".pen-eyebrow").textContent = o.title;
@@ -218,17 +286,6 @@ const Penalty = (() => {
     el.querySelector(".pen-help").addEventListener("click", function () { this.classList.toggle("open"); });
     document.body.appendChild(el);
     S.el = el; S.cv = el.querySelector("canvas"); S.ctx = S.cv.getContext("2d");
-    S.v3 = typeof Stade3D !== "undefined" && Stade3D.ok() ? Stade3D.attach(el.querySelector(".pen-stage"), o) : null;
-    // en 3D, plein écran comme les duels : la scène prend toute la hauteur libre, le titre est posé dessus,
-    // et l'ouverture est filmée comme au cinéma (bandes noires, titre qui claque)
-    if (S.v3) {
-      el.classList.add("immersive", "cine");
-      const intro = document.createElement("div"); intro.className = "duel-intro"; intro.setAttribute("aria-hidden", "true");
-      intro.innerHTML = "<b></b><span></span>"; intro.querySelector("b").textContent = o.title; intro.querySelector("span").textContent = o.mode === "shootout" ? "Tirs au but" : o.mode === "fk" || o.mode === "fksave" ? "Coup franc" : "Penalty";
-      el.querySelector(".pen-stage").appendChild(intro);
-      const session = S;
-      requestAnimationFrame(() => requestAnimationFrame(() => { intro.classList.add("go"); setTimeout(() => { if (S === session) el.classList.remove("cine"); }, 1300); }));
-    }
     // au doigt : glisser depuis le ballon tire (direction = coin, vitesse = puissance, courbe = effet) ; un simple appui joue comme avant
     S.cv.addEventListener("pointerdown", e => {
       const w = toWorld(e);
@@ -265,7 +322,6 @@ const Penalty = (() => {
     if (!S) return;
     cancelAnimationFrame(S.raf);
     removeEventListener("keydown", S.onKey, true);
-    if (S.v3) S.v3.detach();
     S.el.remove();
     if (typeof crowdHush === "function") crowdHush(false);
     S = null;
@@ -287,7 +343,6 @@ const Penalty = (() => {
   function toScreen(e) { const r = S.cv.getBoundingClientRect(); return { x: (e.clientX - r.left) / r.width * W, y: (e.clientY - r.top) / r.height * H }; }
   function toWorld(e) {
     const r = S.cv.getBoundingClientRect(), sx = (e.clientX - r.left) / r.width * W, sy = (e.clientY - r.top) / r.height * H, o = camOrigin();
-    if (S.v3) return S.v3.toWorld(sx, sy, S.state === "flight");
     return { x: (sx - o.x) / CAM.s, y: (sy - o.y) / CAM.s };
   }
   const canSwipe = () => S.turn && (S.turn.ctl === "shoot" || S.turn.ctl === "fk") && (S.state === "style" || S.state === "aim");
@@ -308,8 +363,6 @@ const Penalty = (() => {
     // le talent et la pression décident de la précision du geste
     const err = (1 - S.opts.skill) * 14 + pressureNow() * 18;
     S.aim = { x: cl(b.x + dx * toGoal, 120, 680) + rnd(-err, err), y: G.b - 12 - height * (G.b - G.t - 24) + rnd(-err, err) };
-    // en 3D, le ballon va là où le doigt est lâché (prolongé au ras du sol si on lâche avant le but)
-    if (S.v3) { const g = S.v3.aimFromSwipe(s.s0, s.s1); S.aim = { x: cl(g.x, 120, 680) + rnd(-err, err), y: g.y + rnd(-err, err) }; }
     S.power = p;
     if (isFk()) {
       // l'effet : de quel côté le geste s'est courbé (écart maximal à la ligne droite)
@@ -709,8 +762,7 @@ const Penalty = (() => {
     if (good && !reduceMotion) for (let i = 0; i < 70; i++) { const a = rnd(0, Math.PI * 2), v = rnd(0.08, 0.42); S.parts.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 0.18, life: rnd(700, 1300), age: 0, c: Math.random() < 0.6 ? "#f5c542" : Math.random() < 0.5 ? "#ffffff" : "#9a7bff" }); }
     if ((k.player || k.youDive) && navigator.vibrate && navigator.userActivation?.hasBeenActive) { try { navigator.vibrate(good ? [30, 40, 90] : 180); } catch (e) {} }
     snd(good ? (scored ? "goal" : "trophy") : "concede");
-    const what = isFk() ? "Le coup franc" : "Le penalty";
-    if (S.opts.mode !== "shootout") say({ goal: ours ? `${what} est au fond !` : `${what} est transformé.`, saved: ours ? "Arrêté par le gardien !" : "Quel arrêt !", post: "Sur le poteau !", bar: "Sur la barre !", over: "Au-dessus !", wide: "À côté !", wall: "Dans le mur !" }[out]);
+    if (S.opts.mode !== "shootout") comment(out, ours, isFk());
     renderBoard();
     S.state = "after"; S.afterStart = S.now;
   }
@@ -772,7 +824,6 @@ const Penalty = (() => {
   }
 
   function render() {
-    if (S.v3) return render3d();
     const ctx = S.ctx, o = S.opts, now = S.now, cam = camOrigin(), d = S.dpr;
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.fillStyle = "#070c18"; ctx.fillRect(0, 0, S.cv.width, S.cv.height);
@@ -837,47 +888,13 @@ const Penalty = (() => {
       const age = (now - S.flash.start) / 1000, sc = reduceMotion ? 1 : 1 + Math.max(0, 0.35 - age) * 1.2;
       ctx.save();
       ctx.globalAlpha = cl(1.6 - age, 0, 1);
-      ctx.translate(400, S.v3 ? 120 : 360); ctx.scale(sc, sc);
+      ctx.translate(400, 360); ctx.scale(sc, sc);
       ctx.font = '800 76px "Barlow Condensed", Impact, sans-serif';
       ctx.textAlign = "center"; ctx.textBaseline = "middle";
       ctx.lineWidth = 8; ctx.strokeStyle = "rgba(8,13,24,.85)"; ctx.strokeText(S.flash.text, 0, 0);
       ctx.fillStyle = S.flash.color; ctx.fillText(S.flash.text, 0, 0);
       ctx.restore();
     }
-  }
-
-  // en 3D : le stade est rendu par Stade3D à partir de l'état du moteur ; ici, seulement le viseur, le geste et l'interface
-  function render3d() {
-    const ctx = S.ctx, o = S.opts, now = S.now, d = S.dpr, k = S.kick, v3 = S.v3;
-    const tr = S.turn || turn(), shooterSide = k ? k.side : tr.side;
-    const youShoot = shooterSide === "us" && (tr.ctl === "shoot" || tr.ctl === "fk");
-    const youKeep = shooterSide === "them" && tr.ctl === "dive";
-    v3.draw({ now, dt: S.dt, state: S.state, kick: k, ball: ballAt(k, now), rest: rest(), keeper: keeperPos(k, now), keeperHome: S.kHome,
-      shooterSide, youShoot, youKeep, run: S.state === "prep" ? cl((now - S.prepStart) / 1500, 0, 1) : 1, tell: S.state === "prep" ? S.tell : 0,
-      number: youShoot && tr.mine !== false ? (o.number || 9) : isFk() ? 10 : 7 + ((S.kickIndex - (S.state === "after" ? 1 : 0)) >> 1) % 5 * 2, wall: isFk() ? S.wall : null,
-      ballAtWall: k && k.fk ? fkBall(k, FK.wallU) : null, netShake: S.netShake, shake: S.shake, afterStart: S.afterStart, prepStart: S.prepStart });
-    ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, S.cv.width, S.cv.height);
-    ctx.setTransform(d, 0, 0, d, 0, 0);
-    // traînée : les dernières positions du ballon à l'écran
-    if (S.trailKick !== k) { S.trailKick = k; S.trail = []; }
-    if (k && now >= k.start && !reduceMotion) {
-      if (now <= flightEnd(k) + 250) { S.trail.push(v3.ballScreen()); if (S.trail.length > 14) S.trail.shift(); } else if (S.trail.length) S.trail.shift();
-      S.trail.forEach((q, i) => { const a = (i + 1) / S.trail.length; ctx.fillStyle = `rgba(245,197,66,${0.3 * a})`; ctx.beginPath(); ctx.arc(q.x, q.y, 2 + 5 * a, 0, 7); ctx.fill(); });
-    }
-    drawParts(v3.goalToScreen);
-    if (S.state === "aim" || S.state === "power" || S.state === "curl") {
-      const a0 = S.state === "aim" ? aimPoint(now) : S.aim, a = v3.goalToScreen(a0.x, a0.y);
-      ctx.strokeStyle = "#f5c542"; ctx.lineWidth = 2.5;
-      ctx.beginPath(); ctx.arc(a.x, a.y, 11, 0, 7); ctx.stroke();
-      line(a.x - 17, a.y, a.x - 6, a.y); line(a.x + 6, a.y, a.x + 17, a.y); line(a.x, a.y - 17, a.x, a.y - 6); line(a.x, a.y + 6, a.x, a.y + 17);
-    }
-    if (S.swipe && S.swipe.s1 && S.swipe.s0.y - S.swipe.s1.y > 20) {
-      const g = v3.aimFromSwipe(S.swipe.s0, S.swipe.s1), a = v3.goalToScreen(g.x, g.y);
-      ctx.strokeStyle = "rgba(245,197,66,.95)"; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(a.x, a.y, 12, 0, 7); ctx.stroke();
-      ctx.fillStyle = "rgba(245,197,66,.35)"; ctx.beginPath(); ctx.arc(a.x, a.y, 5, 0, 7); ctx.fill();
-    }
-    drawSwipeGuide(now, v3.nearToScreen);
-    drawHud(now);
   }
 
   // traînée du ballon en vol : ses dernières positions, de plus en plus pâles
@@ -890,22 +907,20 @@ const Penalty = (() => {
     S.trail.forEach((q, i) => { const a = (i + 1) / S.trail.length; ctx.fillStyle = `rgba(245,197,66,${0.28 * a})`; ctx.beginPath(); ctx.arc(q.x, q.y, q.r * (0.45 + 0.5 * a), 0, 7); ctx.fill(); });
   }
   // paillettes d'un geste réussi : elles retombent en s'éteignant
-  function drawParts(m) {
+  function drawParts() {
     const ctx = S.ctx;
     S.parts = S.parts.filter(q => (q.age += S.dt) < q.life);
     for (const q of S.parts) {
       q.x += q.vx * S.dt; q.y += q.vy * S.dt; q.vy += 0.0006 * S.dt;
-      const pt = m ? m(q.x, q.y) : q;
-      ctx.globalAlpha = 1 - q.age / q.life; ctx.fillStyle = q.c; ctx.fillRect(pt.x - 2, pt.y - 2, 4, 4);
+      ctx.globalAlpha = 1 - q.age / q.life; ctx.fillStyle = q.c; ctx.fillRect(q.x - 2, q.y - 2, 4, 4);
     }
     ctx.globalAlpha = 1;
   }
   // guide du geste : la flèche suit le doigt pendant le glissé ; avant, une flèche pulse au-dessus du ballon
-  function drawSwipeGuide(now, m) {
-    const ctx = S.ctx, b0 = rest(), M = m || ((x, y) => ({ x, y })), b = { ...b0, ...M(b0.x, b0.y) };
+  function drawSwipeGuide(now) {
+    const ctx = S.ctx, b = rest();
     if (S.swipe) {
-      const s = { ...S.swipe, pts: S.swipe.pts.map(q => M(q.x, q.y)), ...M(S.swipe.x0, S.swipe.y0) }, e = M(S.swipe.cur.x, S.swipe.cur.y);
-      s.x0 = s.x; s.y0 = s.y;
+      const s = S.swipe, e = s.cur;
       ctx.strokeStyle = "rgba(245,197,66,.9)"; ctx.lineWidth = 4; ctx.lineCap = "round";
       ctx.beginPath(); s.pts.forEach((q, i) => i ? ctx.lineTo(q.x, q.y) : ctx.moveTo(q.x, q.y)); ctx.lineTo(e.x, e.y); ctx.stroke();
       const a = Math.atan2(e.y - s.y0, e.x - s.x0);

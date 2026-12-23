@@ -112,7 +112,28 @@ const dCross = (you, say) => dPitch(`<path d="M110 176H210M160 176v-8" stroke="#
     <g>${dT([[0, "130 142"], [.1, "130 142"], [.42, "184 98"], [1, "184 98"]])}${dPlayer(you, true)}</g>
     <g><animateMotion dur="${DEMO_DUR}s" repeatCount="indefinite" path="M20 40Q110 -10 186 92" keyPoints="0;0;1;1" keyTimes="0;.08;.54;1" calcMode="linear"/>${dBall(6)}</g>
     ${dFinger("M244 142L286 112", .1, .4)}${dSay(say, .6, .9)}${dCap("Cours jusqu'au cercle, saute quand il est vert")}`);
+// la jauge des tirs : elle se remplit autour du viseur tant qu'on appuie
+const dGauge = (a, b) => `<circle r="15" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="5"/><circle r="15" fill="none" stroke="#3ee08f" stroke-width="5" stroke-dasharray="94" stroke-dashoffset="94" transform="rotate(-90)">${dA("stroke-dashoffset", [[0, 94], [a, 94], [b, 32], [.9, 32], [.91, 94], [1, 94]])}</circle><circle r="3" fill="#fff"/>`;
 const LIVE_DEMO = {
+  // on garde le doigt appuyé : la jauge se remplit autour du viseur, le gardien part trop tôt, on vise de l'autre côté
+  shoot: () => dGoalScene(`${dKeeper("#4f6bd8", [[0, "160 108"], [.4, "160 108"], [.6, "208 100"], [.9, "208 100"], [.92, "160 108"], [1, "160 108"]], [.44, .9, 70])}
+    <g>${dT([[0, "160 78"], [.14, "160 78"], [.44, "98 58"], [1, "98 58"]])}${dGauge(.12, .5)}</g>
+    <g>${dT([[0, "112 142"], [.14, "112 142"], [.52, "138 144"], [1, "138 144"]])}${dPlayer("#f7c548", true)}</g>
+    <g>${dT([[0, "160 150"], [.52, "160 150"], [.66, "98 58"], [.9, "98 58"], [.901, "160 150"], [1, "160 150"]])}${dBall()}</g>
+    ${dFinger("M262 150L262 150L200 130", .12, .5)}${dSay("BUT !", .66, .9)}${dCap("Maintiens pour doser, glisse pour viser, lâche")}`),
+  // les appuis du tireur trahissent son côté, puis on touche là où part le ballon
+  save: () => dGoalScene(`${dKeeper("#f7c548", [[0, "160 108"], [.12, "160 108"], [.3, "176 108"], [.5, "176 108"], [.62, "218 92"], [.9, "218 92"], [.92, "160 108"], [1, "160 108"]], [.5, .9, 70])}
+    <g>${dT([[0, "112 142"], [.16, "112 142"], [.42, "138 144"], [1, "138 144"]])}${dPlayer("#ff6b6b")}</g>
+    <g>${dT([[0, "160 150"], [.42, "160 150"], [.62, "226 64"], [.7, "246 140"], [.9, "246 140"], [.901, "160 150"], [1, "160 150"]])}${dBall()}</g>
+    ${dTap(226, 64, .5)}${dSay("ARRÊT !", .64, .9)}${dCap("Dès qu'il frappe, touche là où va le ballon")}`),
+  // on frappe, puis on glisse sur le côté pendant le vol : le ballon contourne le mur
+  fk: () => dGoalScene(`${dKeeper("#4f6bd8", [[0, "196 108"], [.6, "196 108"], [.72, "170 104"], [1, "170 104"]])}${dWall([112, 128, 144, 160], .34)}
+    <g opacity="0">${dShow(.38, .62)}<path d="M66 96l-10 10 10 10M50 96l-10 10 10 10" fill="none" stroke="#3ee08f" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></g>
+    <g><animateMotion dur="${DEMO_DUR}s" repeatCount="indefinite" path="M170 156C210 110 214 60 98 54" keyPoints="0;0;1;1" keyTimes="0;.34;.68;1" calcMode="linear"/>${dBall(7)}</g>
+    ${dFinger("M284 150L236 150", .4, .58)}${dSay("LUCARNE !", .7, .92)}${dCap("En plein vol, glisse sur le côté : le ballon tourne")}`),
+  fksave: () => dGoalScene(`${dKeeper("#f7c548", [[0, "185 108"], [.52, "185 108"], [.64, "120 92"], [.9, "120 92"], [.92, "185 108"], [1, "185 108"]], [.52, .9, -70])}${dWall([150, 166, 182, 198], .3)}
+    <g><animateMotion dur="${DEMO_DUR}s" repeatCount="indefinite" path="M100 160Q20 70 112 62L60 140" keyPoints="0;0;.8;1;1" keyTimes="0;.3;.6;.7;1" calcMode="linear"/>${dBall(7)}</g>
+    ${dTap(112, 64, .5)}${dSay("SORTI !", .66, .9)}${dCap("Attends de voir le ballon, puis touche là où il va")}`),
   dribble: () => dPitch(`<g opacity="0">${dA("opacity", [[0, 0], [.27, 0], [.28, 1], [.5, 1], [.51, 0], [1, 0]])}<path d="M132 96l-10 10 10 10M112 96l-10 10 10 10" fill="none" stroke="#3ee08f" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></g>
     <g>${dT([[0, "160 52"], [.3, "164 60"], [.46, "190 104"], [1, "190 104"]])}<circle r="24" fill="none" stroke="#ff4d3d" stroke-width="3" opacity="0">${dShow(.14, .4)}</circle>${dPlayer("#ff6b6b")}</g>
     <g>${dT([[0, "160 140"], [.3, "160 112"], [.42, "112 92"], [.6, "116 62"], [.85, "150 26"], [1, "150 26"]])}${dPlayer("#f7c548", true)}<g transform="translate(2 -17)">${dBall(5)}</g></g>
@@ -152,6 +173,7 @@ const LIVE_DEMO = {
     <g transform="translate(100 156)"><circle r="11" fill="#fff" fill-opacity=".9" stroke="#141633" stroke-width="2" opacity="0">${dShow(.1, .5)}</circle></g>
     ${dSay("TRANSVERSALE !", .77, .95)}${dCap("Maintiens, puis lâche quand le cercle est vert")}`)
 };
+LIVE_DEMO.shootout = LIVE_DEMO.shoot;
 function miniDemo(kind, live) {
   const d = live && LIVE_DEMO[kind] || MINI_DEMO[kind];
   return d ? `<div class="brief-demo"><svg viewBox="0 0 320 180" role="img" aria-label="Démonstration animée du geste">${d()}</svg></div>` : "";

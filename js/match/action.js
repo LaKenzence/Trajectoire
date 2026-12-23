@@ -2,9 +2,10 @@
 // Remplace, quand la 3D est là, le dribble et la frappe de loin de duel.js (qui restent en repli, en 2D).
 // Tout est en mètres et en secondes : le but adverse est à z = 0, tu pars de z ≈ 34 et tu cours vers lui ; x va de gauche
 // (négatif) à droite. `World` contient les règles, sans aucun dessin (on peut donc les simuler) ; `Action` fait le reste.
-// Les autres gestes (tacle, sortie, têtes, passe, transversale) ont leurs règles dans gestes.js et passent par le même écran.
+// Les autres gestes (tacle, sortie, têtes, passe, transversale) ont leurs règles dans gestes.js, les coups de pied arrêtés
+// dans arrets.js ; tous passent par le même écran.
 // Action.play({kind, skill, pressure, finish, …}) renvoie une promesse {success, goal, skipped}.
-const ACTION_KINDS = ["dribble", "frappe", ...Object.keys(Gestes)];
+const ACTION_KINDS = ["dribble", "frappe", ...Object.keys(Gestes), ...Object.keys(Arrets), "shootout"];
 const World = (() => {
   const lerp = (a, b, t) => a + (b - a) * t, cl = (v, a, b) => Math.max(a, Math.min(b, v)), rnd = (a, b) => a + Math.random() * (b - a);
   const GW = 3.66, GH = 2.44, RUN = 6, STEER = 4.4, BURST = 7, BURST_T = .27, WIDE = 8;
@@ -164,10 +165,12 @@ const Action = (() => {
     const tm = setTimeout(() => { el = document.createElement("div"); el.className = "act-load"; el.setAttribute("role", "status"); el.textContent = "Les projecteurs s'allument…"; document.body.appendChild(el); }, 250);
     return Stade3D.whenReady(8000).then(ok => { clearTimeout(tm); if (el) el.remove(); return ok; });
   }
+  const rules = kind => Gestes[kind] || Arrets[kind] || null;
+  // opts.series : une séance de plusieurs tirs sur la même scène (penalty.js) : { cast, first(), ask(el, go), next(res), finale(el, end), result(), skip() }
   function play(opts) {
     return new Promise(resolve => {
       if (D) close();
-      const g = Gestes[opts.kind] || null, w = (g || World).create(opts);
+      const S = opts.series, o = S ? { ...opts, ...S.first() } : opts, g = rules(o.kind), w = (g || World).create(o);
       D = { opts, resolve, w, g, mouse: null, ptrs: 0, state: "intro", now: performance.now(), st: 0, end: 0, scale: 1, rec: [], keys: {}, aim: null, ptr: null, dirs: {}, shake: 0, cam: null, best: null };
       build(); D.raf = requestAnimationFrame(frame);
     });
@@ -175,19 +178,20 @@ const Action = (() => {
 
   function build() {
     const o = D.opts, el = D.el = document.createElement("div"), q = s => /** @type {any} */ (el.querySelector(s));
-    el.className = "penmode immersive cine action"; el.setAttribute("role", "dialog"); el.setAttribute("aria-modal", "true"); el.setAttribute("aria-label", t(o.title));
+    el.className = "penmode immersive cine action" + (D.g && D.g.set ? " set" : "") + (o.series ? " series" : ""); el.setAttribute("role", "dialog"); el.setAttribute("aria-modal", "true"); el.setAttribute("aria-label", t(o.title));
     el.innerHTML = `<div class="pen-wrap"><div class="pen-top"><div class="pen-titles"><p class="pen-eyebrow"></p><p class="pen-sub"></p></div></div>
       <div class="pen-stage"><canvas width="800" height="600" tabindex="0" role="img" aria-label="L'action en 3D, vue dans ton dos. Flèches gauche et droite pour te diriger, clic dans le but pour frapper."></canvas>
-        <div class="duel-intro" aria-hidden="true"><b></b><span></span></div><div class="act-replay" aria-hidden="true">Ralenti</div>${D.g ? `<button class="act-btn" type="button" tabindex="-1">${D.g.button}</button>` : ""}</div>
+        <div class="duel-intro" aria-hidden="true"><b></b><span></span></div><div class="act-replay" aria-hidden="true">Ralenti</div>${D.g && D.g.button ? `<button class="act-btn" type="button" tabindex="-1">${D.g.button}</button>` : ""}</div>
       <p class="pen-hint" aria-live="polite"></p><div class="pen-foot"><p class="pen-help"></p><button class="pen-skip" type="button">⏩ Simuler</button></div></div>`;
     q(".pen-eyebrow").textContent = q(".duel-intro b").textContent = o.title;
     q(".pen-sub").textContent = q(".duel-intro span").textContent = o.sub || "";
+    if (o.series) q(".pen-top").insertAdjacentHTML("beforeend", '<div class="pen-board" aria-live="polite"></div>');
     let help = t(D.g ? D.g.help[touch() ? "touch" : "keys"] : HELP[touch() ? "touch" : "keys"][o.kind]);
     if (o.kind === "dribble" && !D.w.finish) help = help.split(". ").slice(0, 2).join(". ") + ".";
     q(".pen-help").textContent = help; q(".pen-help").addEventListener("click", function () { this.classList.toggle("open"); });
     document.body.appendChild(el);
     const stage = q(".pen-stage"), cv = D.cv = q("canvas:not(.pen-3d)"); D.ctx = cv.getContext("2d");
-    D.v3 = Stade3D.attachAction(stage, o, D.g ? D.g.cast : [{ id: "me", team: "us", you: true }, { id: "d0", team: "them", number: 4 }, { id: "d1", team: "them", number: 5 }, { id: "gk", team: "them", gk: true, number: 1 }]);
+    D.v3 = Stade3D.attachAction(stage, o, o.series ? o.series.cast : D.g ? D.g.cast : [{ id: "me", team: "us", you: true }, { id: "d0", team: "them", number: 4 }, { id: "d1", team: "them", number: 5 }, { id: "gk", team: "them", gk: true, number: 1 }]);
     D.dpr = Math.min(2, window.devicePixelRatio || 1);
     D.fit = () => {
       if (!D) return; const r = stage.getBoundingClientRect(); if (!r.width || !r.height) return;
@@ -196,8 +200,8 @@ const Action = (() => {
     };
     D.fit(); D.ro = new ResizeObserver(() => D && D.fit()); D.ro.observe(stage);
     q(".pen-skip").addEventListener("click", skip); q(".pen-skip").hidden = !!o.noSkip;
-    cv.addEventListener("pointerdown", down); cv.addEventListener("pointermove", move); cv.addEventListener("pointerup", up); cv.addEventListener("pointercancel", () => { if (D) { D.ptr = null; D.aim = null; D.w.steer = 0; } });
-    if (D.g) {
+    cv.addEventListener("pointerdown", down); cv.addEventListener("pointermove", move); cv.addEventListener("pointerup", up); cv.addEventListener("pointercancel", e => { if (D && D.g && D.g.pointer) D.g.pointer(D.w, "up", e, null, D.v3); else if (D) { D.ptr = null; D.aim = null; D.w.steer = 0; } });
+    if (D.g && D.g.button) {
       const b = q(".act-btn");
       b.addEventListener("pointerdown", e => { e.preventDefault(); if (!D) return; if (D.state === "end") return down(e); try { b.setPointerCapture(e.pointerId); } catch (x) {} press(); });
       b.addEventListener("pointerup", () => press(null, true)); b.addEventListener("pointercancel", () => press(null, true));
@@ -206,11 +210,28 @@ const Action = (() => {
     cv.focus({ preventScroll: true });
   }
   function hint(s) { if (D && D.hint !== s) { D.hint = s; D.el.querySelector(".pen-hint").textContent = s; } }
-  function close() { if (!D) return; cancelAnimationFrame(D.raf); removeEventListener("keydown", D.onKey, true); removeEventListener("keyup", D.onKey, true); D.ro.disconnect(); D.v3.detach(); D.el.remove(); D = null; }
-  function leave() { const r = D.resolve, res = D.w.res, skipped = !!D.skipped; close(); r({ success: !!res.success, goal: res.goal, skipped }); }
+  function close() { if (!D) return; hush(false); cancelAnimationFrame(D.raf); removeEventListener("keydown", D.onKey, true); removeEventListener("keyup", D.onKey, true); D.ro.disconnect(); D.v3.detach(); D.el.remove(); D = null; }
+  function leave() {
+    const S = D.opts.series, r = D.resolve, res = D.w.res, skipped = !!D.skipped, n = S && !skipped && !D.done ? S.next(res) : null;
+    if (n) return again(n);
+    // la fin de la séance : le score s'affiche avant de rendre la main
+    if (S && !skipped && !D.done) { D.done = true; D.state = "ask"; const me = D; S.finale(D.el, () => { if (D === me) leave(); }); return; }
+    const out = S ? S.result() : { success: !!res.success, goal: res.goal, out: skipped ? null : res.out };
+    close(); r({ ...out, skipped });
+  }
+  // le tir suivant d'une séance : même scène, mêmes acteurs, un nouveau face-à-face
+  function again(o) {
+    Object.assign(D, { g: rules(o.kind), state: "play", rec: [], replay: null, end: 0, aim: null, ptr: null, mouse: null, keys: {}, cam: null, acc: 0, scale: 1, flash: null, boom: false, cutTo: false, slide: null });
+    D.w = D.g.create({ ...D.opts, ...o }); D.el.classList.remove("cine", "cine-win", "cine-lose", "replay"); D.el.querySelector(".mini-fx")?.remove();
+    D.start = o.start; hint(t(o.start || D.g.start)); hush(true);
+    D.el.querySelector(".pen-help").textContent = t(D.g.help[touch() ? "touch" : "keys"]);
+  }
+  // tout le stade retient son souffle avant un coup de pied arrêté
+  function hush(on) { if (D.g && D.g.set && typeof crowdHush === "function") crowdHush(on); }
   function skip() {
     if (!D || D.state === "end") return;
-    const ok = Math.random() < .45 + (D.opts.skill || .5) * .3;
+    if (D.opts.series) D.opts.series.skip();
+    const ok = D.opts.sim ? D.opts.sim() : Math.random() < .45 + (D.opts.skill || .5) * .3;
     D.skipped = true; D.w.res = { success: ok, goal: null, why: "SIMULÉ" }; leave();
   }
 
@@ -272,6 +293,7 @@ const Action = (() => {
     if (!D) return; e.preventDefault();
     if (D.state === "end") { if (D.now - D.end > 900) leave(); return; }
     if (D.state !== "play") return;
+    if (D.g && D.g.pointer) { try { D.cv.setPointerCapture(e.pointerId); } catch (x) {} return D.g.pointer(D.w, "down", e, at(e), D.v3); }
     if (D.g) return gesteDown(e);
     try { D.cv.setPointerCapture(e.pointerId); } catch (x) {}
     const q = at(e); D.ptr = { x0: q.x, y0: q.y, t0: e.timeStamp, x: q.x, y: q.y, hist: [{ x: q.x, t: e.timeStamp }], used: false };
@@ -279,6 +301,7 @@ const Action = (() => {
   }
   function move(e) {
     if (!D || D.state !== "play") return;
+    if (D.g && D.g.pointer) return D.g.pointer(D.w, "move", e, at(e), D.v3);
     if (D.g) return gesteMove(e);
     const q = at(e), P = D.ptr;
     if (!P) { if (e.pointerType === "mouse" && canAim()) D.aim = overGoal(q) ? { ...aimAt(q), idle: true } : null; return; }
@@ -294,6 +317,7 @@ const Action = (() => {
     if (Math.abs(q.x - P.x0) > 130) P.x0 = q.x - Math.sign(q.x - P.x0) * 130;
   }
   function up(e) {
+    if (D && D.g && D.g.pointer) return D.state === "play" ? D.g.pointer(D.w, "up", e, at(e), D.v3) : undefined;
     if (D && D.g) return gesteUp(e);
     if (!D || !D.ptr) return;
     const P = D.ptr, q = at(e); D.ptr = null; D.w.steer = 0;
@@ -307,7 +331,7 @@ const Action = (() => {
   function key(e) {
     if (!D) return;
     e.stopPropagation();
-    if (document.activeElement?.closest(".pen-skip")) return;
+    if (document.activeElement?.closest(".pen-skip,.pen-styles")) return;
     const code = { KeyA: "ArrowLeft", KeyQ: "ArrowLeft", KeyD: "ArrowRight", KeyW: "ArrowUp", KeyZ: "ArrowUp", KeyS: "ArrowDown" }[e.code] || e.code, on = e.type === "keydown";
     const go = code === "Space" || code === "Enter";
     if (!go && !AIM_KEYS[code]) return;
@@ -315,6 +339,7 @@ const Action = (() => {
     if (on && e.repeat) return;
     D.keys[code] = on;
     if (D.state === "end") { if (on && go && D.now - D.end > 900) leave(); return; }
+    if (D.g && D.g.key) { if (D.state === "play") D.g.key(D.w, code, on, D.keys); return; }
     if (D.g) { if (go) press(null, !on); return; }
     if (D.state !== "play" || !on) return;
     if (threat()) { if (code === "ArrowLeft" || code === "ArrowRight") dodge(AIM_KEYS[code][0]); }
@@ -323,6 +348,7 @@ const Action = (() => {
   // au clavier : ← → dirigent la course ; ↑ sort le viseur, que les flèches déplacent ensuite, et Espace frappe
   function keysHeld(dt) {
     const k = D.keys, x = (k.ArrowRight ? 1 : 0) - (k.ArrowLeft ? 1 : 0), y = (k.ArrowUp ? 1 : 0) - (k.ArrowDown ? 1 : 0);
+    if (D.g && D.g.held) { D.g.held(D.w, x, y, dt, D.keyed); D.keyed = !!(x || y); return; }
     if (D.g) return gesteHeld();
     if (D.ptr) return;
     if (canAim() && (y || D.aim?.keys)) { const a = D.aim?.keys ? D.aim : { x: 0, y: .8, keys: true }; D.aim = { x: cl(a.x + x * 5 * dt, -4.4, 4.4), y: cl(a.y + y * 2.6 * dt, .2, 3), keys: true }; D.w.steer = 0; }
@@ -337,34 +363,53 @@ const Action = (() => {
     for (const e of w.events.splice(0)) {
       if (e.n === "annonce") { hint("Il va se jeter…"); if (D.ptr) { D.ptr.used = false; D.ptr.x0 = D.ptr.x; D.ptr.hist = [D.ptr.hist[D.ptr.hist.length - 1]]; } D.aim = null; }
       if (e.n === "crochet") { snd("click"); D.croch = { t: w.t, dir: e.dir }; D.shake = .35; D.v3.puff(w.me.x, w.me.z, 1.2, 7); }
-      if (e.n === "efface") { hint(w.beaten < 2 && w.kind === "dribble" ? "Encore un !" : "La voie est libre !"); if (e.beau) { D.best = w.t; flash("EFFACÉ !", "#5fe39a"); snd("click"); if (navigator.vibrate && navigator.userActivation?.hasBeenActive) try { navigator.vibrate(25); } catch (x) {} } }
+      if (e.n === "efface") { hint(w.beaten < 2 && w.kind === "dribble" ? "Encore un !" : "La voie est libre !"); if (e.beau) { D.best = w.t; D.slowTo = D.now + 420; flash("EFFACÉ !", "#5fe39a"); snd("click"); if (navigator.vibrate && navigator.userActivation?.hasBeenActive) try { navigator.vibrate(25); } catch (x) {} } }
       if (e.n === "glisse") { snd("click"); D.slide = w.me; D.shake = .3; }
       if (e.n === "rate") flash("RATÉ, REPARS !", "#ffb35c");
       if (e.n === "tot") flash("TROP TÔT !", "#ffb35c");
       if (e.n === "centre") { snd("click"); hint(D.g.start); }
+      if (e.n === "elan" && !D.g.dive) hint(w.dive ? "Regarde ses appuis…" : w.auto ? "" : touch() ? "Glisse pour viser, lâche pour frapper" : "Lâche pour frapper");
+      if (e.n === "part_tot") hint("Il part déjà d'un côté !");
+      if (e.n === "part") { snd("click"); D.kickAt = w.t; D.shake = .5; D.v3.puff(w.spot.x, w.spot.z, 1.3, 9); hint(w.dive ? "Plonge !" : w.fk && !w.auto ? touch() ? "Glisse sur le côté pour donner de l'effet !" : "← → pour donner de l'effet !" : ""); if (w.fk) snd("rise"); }
       if (e.n === "saut") D.v3.puff(w.me.x, w.me.z, .8, 4);
       if (e.n === "tire") hint(touch() ? "Glisse vers le but et lâche !" : "Clique dans le but !");
       if (e.n === "jette") D.slide = w.defs[e.i];
       if (e.n === "frappe") { snd("click"); hint(""); D.kickAt = w.t; D.boom = true; }
-      if (e.n === "but" || e.n === "poteau" || e.n === "arret" || e.n === "contre") D.shake = e.n === "but" ? 1 : .7;
+      if (e.n === "but" || e.n === "poteau" || e.n === "arret" || e.n === "contre") { D.shake = e.n === "but" ? 1 : .7; }
+      if (e.n === "goal" || e.n === "post" || e.n === "bar" || e.n === "wall" || e.n === "saved") D.shake = e.n === "goal" ? 1 : .7;
       if (e.n === "gagne" || e.n === "perdu") over(e.n === "gagne", e.why);
     }
   }
   function over(ok, why) {
     D.state = "end"; D.end = D.now; D.aim = null; D.w.steer = 0;
     D.el.classList.add("cine", ok ? "cine-win" : "cine-lose"); hint("");
-    miniImpact(D.el, ok, t(why)); snd(ok ? "goal" : "concede");
+    miniImpact(D.el, ok, t(why)); hush(false); react(ok);
     if (navigator.vibrate && navigator.userActivation?.hasBeenActive) try { navigator.vibrate(ok ? [30, 40, 80] : 160); } catch (e) {}
     // le ralenti : l'action revue depuis le filet (un but) ou de face (un dribble)
+    if (D.g && D.g.replay) { if (ok && !D.w.quick) D.replay = { a: D.w.kickT - .35, b: D.w.hitT + .5, from: 1500 }; return; }
     if (ok && !D.g?.noReplay) { const hit = D.w.t, a = D.w.shot ? D.kickAt - .55 : (D.best || hit) - .75; D.replay = { a, b: hit + (D.w.shot ? .5 : .35), from: 1750 }; }
+  }
+
+  // le stade répond : il explose sur une réussite, lâche un « ooooh » quand c'est passé tout près, grogne sinon
+  function react(ok) {
+    const w = D.w, out = w.res.out || (w.shot && { poteau: "post", arret: "saved", cote: "wide", dessus: "over", contre: "wall" }[w.shot.out]);
+    D.near = !ok && !!out && out !== "wall" && out !== "goal"; const quiet = !!D.opts.small;
+    if (ok) snd(w.res.goal || !w.shot && !w.dive && !w.auto ? "goal" : "trophy"); else if (!D.near) snd("concede");
+    if (!quiet && (D.near || ok && w.dive)) snd(ok ? "roar" : "ooh");
+  }
+  // l'humeur des tribunes, de 0 (assises) à 1 (debout, elles sautent) : elles se lèvent quand le ballon part vers le but
+  function mood() {
+    const w = D.w, e = D.now - D.end;
+    if (D.state === "end") return w.res.success ? 1 : D.near && e < 900 ? .5 : 0;
+    return D.state !== "play" ? 0 : w.phase === "flight" || w.shot || w.phase === "shoot" ? .42 : w.phase === "wind" ? .25 : 0;
   }
 
   // ---------- les corps : de l'état du monde aux animations ----------
   function gesteSnapshot() {
-    const w = D.w, e = D.state === "end" ? (D.now - D.end) / 1000 : -1, A = D.g.bodies(w, D.state === "intro" ? D.now / 1000 : w.t, e), a = A.me;
-    if (D.state === "intro") a.ring = null;
-    if (w.res && e > .55 && !w.held && (a.anim === "attente" || a.anim === "gb_attente")) { a.anim = "attente"; if (w.res.success) a.cheer = true; else a.despair = cl((e - .55) / .3, 0, 1); }
-    const o = w.out, net = o && o.z < 0 && w.t - w.hitT > o.T ? { x: o.x, y: o.y, k: Math.max(0, 1 - (w.t - w.hitT - o.T) * .9) } : null;
+    const w = D.w, e = D.state === "end" ? (D.now - D.end) / 1000 : -1, A = D.g.bodies(w, D.state === "intro" ? D.now / 1000 : w.t, e), a = A[w.hero || "me"];
+    if (D.state === "intro" && a) a.ring = null;
+    if (a && !D.g.set && w.res && e > .55 && !w.held && (a.anim === "attente" || a.anim === "gb_attente")) { a.anim = "attente"; if (w.res.success) a.cheer = true; else a.despair = cl((e - .55) / .3, 0, 1); }
+    const o = w.out, net = D.g.net ? D.g.net(w) : o && o.z < 0 && w.t - w.hitT > o.T ? { x: o.x, y: o.y, k: Math.max(0, 1 - (w.t - w.hitT - o.T) * .9) } : null;
     return { actors: A, ball: { ...w.ball }, net, focus: D.g.free ? { x: w.to.x, z: w.to.z } : { x: w.me.x, z: w.me.z - 4 } };
   }
   function snapshot() {
@@ -419,11 +464,14 @@ const Action = (() => {
     const d = threat() || w.defs.find(q => q.st === "wait" && m.z - q.z < 9 && m.z > q.z);
     if (d && !w.shot) { const s = d.st === "wait" ? 0 : d.lean; c.p[1] += .75; c.p[0] += s * .7; c.l[1] -= .3; c.l[2] += 2; if (d.st !== "wait" && tall) c.fov -= 4; }
     if (w.phase === "shoot") { c.l = [lerp(m.x, 0, .55), tall ? 1 : .8, Math.max(0, m.z - 13)]; c.p[0] = m.x * 1.05; c.fov -= D.aim && !D.aim.idle ? 7 : 3; }
-    if (w.shot) { const b = w.ball, far = cl(b.z, 0, 40), wall = w.defs.filter(q => q.st !== "down" && q.z < m.z).map(q => q.z + 4.5);
-      c = { p: [m.x * .8, wall.length ? 3.5 : h - .3, Math.max(lerp(far + 7, m.z + back - 1.4, .45), ...wall)], l: [b.x * .7, Math.max(.8, b.y * .7), Math.min(0, far - 6)], fov: fov - 8 }; }
+    if (w.shot) { // elle part avec le ballon et arrive devant le but en même temps que lui, par-dessus le dernier défenseur
+      const b = w.ball, far = cl(b.z, 0, 40), wall = w.defs.filter(q => q.st !== "down" && q.z < m.z && b.z > q.z - 5).map(q => q.z + 4.5);
+      c = { p: [m.x * .8, w.defs.some(q => q.st !== "down" && q.z < m.z) ? 3.4 : h - .1, Math.max(lerp(far + 8, m.z + back - 1.4, .14), ...wall)], l: [b.x * .7, Math.max(.8, b.y * .7), Math.min(0, far - 6)], fov: fov - 8 }; }
     if (e >= 0) {
-      const u = smooth((e - .45) / .7);
-      if (g && g.noReplay) c = { ...c }; else if (w.res.success) c = mix(c, { p: [m.x + 1.3, 1.25, m.z - front * (tall ? 4.4 : 3.6)], l: [m.x, tall ? 1.15 : 1.25, m.z], fov: tall ? 46 : 38 }, u);
+      // un tir marqué : le but d'abord, puis une coupe franche sur toi (le ballon et la caméra sont loin)
+      const cut = w.res.success && (w.shot || g?.set && !w.dive && !w.auto), u = cut ? +(e > .95) : smooth((e - .45) / .7);
+      if (cut && u && !D.cutTo) { D.cutTo = true; D.cam = null; }
+      if (g && g.noReplay || w.quick || g?.set && !w.res.success) c = { ...c }; else if (w.res.success) c = mix(c, { p: [m.x + 1.3, 1.25, m.z - front * (tall ? 4.4 : 3.6)], l: [m.x, tall ? 1.15 : 1.25, m.z], fov: tall ? 46 : 38 }, u);
       else c = mix(c, { p: [m.x + 1.8, 1.9, m.z + 3.6], l: [m.x, .8, m.z - .5], fov: tall ? 54 : 42 }, u * .8);
     }
     let k = D.cam ? 1 - Math.pow(.0009, D.dt / 1000) : 1;
@@ -438,6 +486,7 @@ const Action = (() => {
   }
   const mix = (a, b, u) => ({ p: a.p.map((v, i) => lerp(v, b.p[i], u)), l: a.l.map((v, i) => lerp(v, b.l[i], u)), fov: lerp(a.fov, b.fov, u) });
   function replayCam(r, v) {
+    if (D.g && D.g.replay) return D.g.replay(D.w, r, v, D.vh > W);
     const tall = D.vh > W, u = cl((r.t - r.a) / (r.b - r.a), 0, 1), b = v.ball, s = D.w.shot;
     // perchée derrière le but, au-dessus du filet : la frappe arrive vers toi et finit sous tes pieds
     if (D.g?.front) return { p: [D.w.me.x + 3.4, .7, D.w.me.z + 5.4], l: [lerp(D.w.me.x, b.x, .4), 1.3, D.w.me.z], fov: tall ? 50 : 36 };
@@ -458,7 +507,7 @@ const Action = (() => {
       v = { ...rep, cam: replayCam(r, rep) };
       for (const id in v.actors) v.actors[id] = { ...v.actors[id], ring: null };
     } else v.cam = camera(v);
-    v.now = D.now; v.shake = rep ? 0 : D.shake; v.jump = D.state === "end" && w.res.success && !!w.shot; v.focus = rep ? { x: rep.ball.x, z: Math.max(3, rep.ball.z) } : v.focus;
+    v.now = D.now; v.shake = rep ? 0 : D.shake; v.jump = mood(); v.party = D.state === "end" && w.res.success && (!!w.shot || !!w.res.goal || w.kind === "tete"); v.focus = rep ? { x: rep.ball.x, z: Math.max(3, rep.ball.z) } : v.focus;
     // de l'herbe vole sous une glissade, et au départ du ballon
     if (!rep && D.slide) { const d = D.slide; if (d.st === "lunge" || d.st === "down" && d.at < .5) { if ((D.dustN = (D.dustN || 0) + 1) % 3 === 0) D.v3.puff(d.x, d.z, .9, 2); } else D.slide = null; }
     if (D.boom && w.shot && w.shot.t >= w.shot.wind) { D.boom = false; D.shake = .5; D.v3.puff(w.ball.x, w.ball.z, 1.3, 9); }
@@ -498,9 +547,11 @@ const Action = (() => {
   // le temps ralentit quand un défenseur se jette et quand tu vises ; ton niveau te donne un peu plus de temps
   function tempo() {
     const w = D.w, s = cl(D.opts.skill ?? .5, 0, 1);
+    if (D.g && D.g.tempo) return D.g.tempo(w);
+    if (D.now < D.slowTo) return .34;
     if (threat()) return lerp(.82, .66, s);
     if (w.phase === "shoot") return D.aim && !D.aim.idle ? .45 : w.kind === "dribble" ? .75 : .9;
-    if (w.shot && !w.res) return w.shot.t < w.shot.wind ? .9 : .85;
+    if (w.shot && !w.res) return w.shot.t < w.shot.wind ? .9 : (w.shot.t - w.shot.wind) / w.shot.T > .62 ? .36 : .8;
     return 1;
   }
   function frame(ts) {
@@ -511,19 +562,22 @@ const Action = (() => {
     D.raf = requestAnimationFrame(frame);
   }
   function advance(real) {
+    if (D.state === "ask") return;
     if (D.state === "intro") {
       // le titre ne part qu'une fois la première image affichée
       if (!D.go) { if ((D.frames = (D.frames || 0) + 1) > 2) { D.go = true; D.el.querySelector(".duel-intro").classList.add("go"); } return; }
       D.st += real;
-      if (D.st > 1350) { D.state = "play"; D.el.classList.remove("cine"); hint(D.g ? D.g.start : touch() ? "Glisse à gauche ou à droite" : "← → pour te diriger"); D.w.t = 0; }
+      if (D.st > 1350) { D.state = "play"; D.el.classList.remove("cine"); hush(true);
+        if (D.opts.series?.ask) { D.state = "ask"; const me = D; D.opts.series.ask(D.el, o => { if (D === me) again(o); }); return; }
+        hint(D.g ? t(D.opts.start || D.g.start) : touch() ? "Glisse à gauche ou à droite" : "← → pour te diriger"); D.w.t = 0; }
       return;
     }
     D.scale = lerp(D.scale, tempo(), .2);
     if (D.state === "play") keysHeld(real / 1000);
     // des pas courts et réguliers : le jeu est le même à 30 ou à 120 images par seconde
-    D.acc = Math.min(.1, (D.acc || 0) + real / 1000 * (D.state === "end" ? .6 : D.scale));
+    D.acc = Math.min(.1, (D.acc || 0) + real / 1000 * (D.state === "end" ? D.now - D.end < 320 ? .25 : .6 : D.scale));
     while (D.acc >= 1 / 120) { D.acc -= 1 / 120; (D.g || World).step(D.w, 1 / 120); if (D.state === "play") events(); }
-    if (D.state === "end" && !D.replay && D.now - D.end > 1900) leave();
+    if (D.state === "end" && !D.replay && D.now - D.end > (D.w.quick ? 1350 : 1900)) leave();
   }
   return { play, can, hoped, ready, active: () => !!D, debug: () => D };
 })();

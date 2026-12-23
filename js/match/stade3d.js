@@ -1,14 +1,11 @@
-// Trajectoire · Le stade en 3D des coups de pied arrêtés (penalty, tirs au but, coup franc, côté tireur ou gardien)
-// Le moteur de penalty.js garde toutes ses règles en coordonnées 2D (le plan du but) ; ce module ne fait que le dessin :
-// il convertit ces coordonnées en mètres, place le stade, les joueurs animés et la caméra, et rend les points
-// écran et jeu pour les glissés et les jauges. Three.js est chargé à la demande ; sans lui (hors ligne, WebGL absent,
-// tests), Stade3D.ok() reste faux et penalty.js dessine en 2D comme avant.
+// Trajectoire · Le stade en 3D des mini-jeux : le décor, les joueurs animés, les lumières et la caméra, en mètres
+// Le but est dans le plan z = 0, le terrain s'étend vers les z positifs. Les règles sont ailleurs (action.js, gestes.js,
+// arrets.js) : ce module ne fait que le dessin. Three.js est chargé à la demande ; sans lui (hors ligne, WebGL
+// absent, tests), Stade3D.ok() reste faux et les mini-jeux se dessinent en 2D.
 const Stade3D = (() => {
   // Three.js et ses modules par jsDelivr (la même copie de Three pour tous), le joueur dans img/3d
   const CDN = "https://cdn.jsdelivr.net/npm/three@0.160.0/", MODEL = "img/3d/joueur.glb";
   const W = 800, H = 560;
-  // le plan du but en 2D (penalty.js) : 340 px de large pour 7,32 m, 142 px de haut pour 2,44 m
-  const GL = 230, GR = 570, GT = 120, GB = 262, PXH = 340 / 7.32, PXV = 142 / 2.44;
   const GW = 3.66, GH = 2.44;
   const reduceMotion = typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
   const lerp = (a, b, t) => a + (b - a) * t, cl = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -65,7 +62,7 @@ const Stade3D = (() => {
     Q.was = 0;
     if (avg > 21 && Q.k > .5) { Q.was = avg; Q.k *= .8; repaint(); }
   }
-  function repaint() { const r = Q.ratio(R.cw), s = R.size; if (Math.abs(R.renderer.getPixelRatio() - r) < .01) return; R.renderer.setPixelRatio(r); if (R.win) R.renderer.setSize(s[0], s[1], false); else if (s) { R.size = null; resize(s[0], s[1]); } }
+  function repaint() { const r = Q.ratio(R.cw), s = R.size; if (Math.abs(R.renderer.getPixelRatio() - r) < .01) return; R.renderer.setPixelRatio(r); if (s) { R.size = null; resize(s[0], s[1]); } }
 
   // ---------- textures dessinées ----------
   function canvasTex(w, h, draw, repeat) {
@@ -459,7 +456,6 @@ const Stade3D = (() => {
   // ---------- les joueurs : le footballeur stylisé (tools/joueur.js), animé par de vrais mouvements filmés ----------
   // instants clés mesurés dans les fichiers (secondes) : contact du pied ; pour le gardien, le moment où il est en l'air,
   // bras tendus (pour les plongeons, c'est avant qu'il ne retombe au sol, vers 1,35 s)
-  const HIT = { penalty: .73, frappe_course: .42 };
   const DIVES = {
     gb_plongeon_g: { ext: 1.1, span: .4, hand: "LeftHand" }, gb_plongeon_d: { ext: 1.05, span: .4, hand: "RightHand" },
     gb_arret: { ext: .4, span: .3, hand: "RightHand" }, gb_arret_haut: { ext: .83, span: .5, hand: "RightHand" }, gb_ramasse: { ext: .73, span: .4, hand: "RightHand" }
@@ -480,8 +476,6 @@ const Stade3D = (() => {
     // mesures prises une fois sur un exemplaire caché : le pied au contact, les mains au bout du plongeon
     const probe = SU.clone(M.scene), mx = new T.AnimationMixer(probe);
     const at = (clip, t, bone) => { mx.stopAllAction(); mx.clipAction(clip).play(); mx.setTime(t); probe.updateMatrixWorld(true); return new T.Vector3().setFromMatrixPosition(probe.getObjectByName("mixamorig5" + bone).matrixWorld); };
-    M.info.penFoot = at(clips.penalty, HIT.penalty, "RightFoot");
-    M.info.kickFoot = at(inPlace.frappe_course, HIT.frappe_course, "RightFoot");
     for (const [n, d] of Object.entries(DIVES)) M.info[n] = at(inPlace[n], d.ext, d.hand);
     writeClips(probe, mx);
   }
@@ -725,11 +719,6 @@ const Stade3D = (() => {
     pointBone(A.bone("RightForeArm"), mix(down, left.clone().addScaledVector(UP(), .35)));
     turnBone(A.bone("Head"), left, .35 * e);
   }
-  // positionne un acteur pour qu'un point de son corps (mesuré, repère du modèle) tombe sur un point du terrain
-  function placeAt(A, local, target, theta) {
-    const off = local.clone().setY(0).applyAxisAngle(UP(), theta);
-    A.g.position.set(target.x - off.x, 0, target.z - off.z); A.g.rotation.y = theta;
-  }
 
   // ---------- une séance : les acteurs aux couleurs des équipes ----------
   const SKINS = ["#f8d3b4", "#eab98c", "#c98e66", "#a0643f", "#6b4129"], HAIRS = ["#2a1c14", "#5b3820", "#1b1512", "#d8a94e", "#8a4524"];
@@ -773,38 +762,6 @@ const Stade3D = (() => {
   const hslComma = c => typeof c === "string" ? c.replace(/hsl\(\s*([\d.]+)(?:deg)?\s+([\d.]+)%\s+([\d.]+)%\s*\)/, "hsl($1, $2%, $3%)") : c;
   const team3 = t => t ? { ...t, a: hslComma(t.a), b: hslComma(t.b) } : t;
   const teams3 = o => ({ ...o, us: team3(o.us), them: team3(o.them) });
-  function attach(stage, opts) {
-    opts = teams3(opts);
-    if (!ok()) return null;
-    const cv = R.renderer.domElement;
-    cv.className = "pen-3d"; cv.setAttribute("aria-hidden", "true");
-    stage.classList.add("has-3d"); stage.prepend(cv);
-    fitStage(stage); R.ball.visible = true;
-    // les acteurs de la séance (reconstruits à chaque fois : couleurs, peau et numéro changent)
-    R.actors.clear();
-    const fk = opts.mode === "fk" || opts.mode === "fksave";
-    const mk = (o, shadow) => { const a = makeActor(o, shadow); R.actors.add(a.g); return a; };
-    const A = {
-      us: mk({ ...teamLook(opts.us, !opts.youGK, opts.look, false), build: null, number: opts.number || 9 }, true),
-      them: mk({ ...teamLook(opts.them, false, null, false), build: null, number: 9 }, true),
-      gkUs: mk({ ...teamLook(opts.us, !!opts.youGK, opts.look, true), number: 1 }, true),
-      gkThem: mk({ ...teamLook(opts.them, false, null, true), number: 1 }, true),
-      wall: fk ? Array.from({ length: 5 }, () => mk({ ...teamLook(opts.mode === "fk" ? opts.them : opts.us, false, null, false), number: 2 + ((Math.random() * 20) | 0) })) : [],
-      extras: []
-    };
-    // les autres joueurs, au bord de la surface, pour que le terrain ne soit pas vide
-    for (let i = 0; i < (fk ? 3 : 0); i++) {
-      const team = i % 2 ? opts.them : opts.us, p = mk({ ...teamLook(team, false, null, false), number: 3 + i * 2 });
-      const side = i % 2 ? 1 : -1, x = fk ? (i - 1.5) * 3.2 + (Math.random() - .5) : side * (19 + (i >> 1) * 2), z = fk ? 6.5 + Math.random() * 4 : 14 + (i >> 1) * 2.5;
-      p.g.position.set(x, 0, z); p.g.rotation.y = fk ? Math.PI + (Math.random() - .5) * .6 : -side * Math.PI / 2 + Math.PI; p.ph = Math.random() * 10;
-      A.extras.push(p);
-    }
-
-    dressStadium(opts.us, opts.them); venue(opts);
-    R.sun.target.position.set(0, 0, fk ? 13 : 6); R.sun.position.set(-12, 30, fk ? 33 : 26);
-    R.view = { A, fk, opts, stage, kickSeen: null, lift: 0, z0: fk ? 22 : 11, introAt: null, dive: null };
-    return { draw, goalToScreen, nearToScreen, toWorld, ballScreen, aimFromSwipe, detach };
-  }
   function detach() {
     if (!R) return;
     const cv = R.renderer.domElement; cv.parentElement?.classList.remove("has-3d"); cv.remove();
@@ -827,7 +784,7 @@ const Stade3D = (() => {
     const A = {};
     cast.forEach((c, i) => {
       const team = c.team === "us" ? opts.us : opts.them;
-      const a = makeActor({ ...teamLook(team, !!c.you, c.you ? opts.look : null, !!c.gk), number: c.number || (c.you ? opts.number || 10 : 2 + i * 3) }, true);
+      const a = makeActor({ ...teamLook(team, !!c.you, c.you ? opts.look : null, !!c.gk), number: c.number || (c.you ? opts.number || 10 : 2 + i * 3) }, !c.flat);
       R.actors.add(a.g); A[c.id] = a;
     });
     const side = opts.kind === "tacle" || opts.kind === "aerien" || opts.kind === "tete_def" ? 1 : -1;
@@ -955,6 +912,7 @@ const Stade3D = (() => {
       if (!st) continue;
       a.g.position.set(st.x, st.y || 0, st.z); a.g.rotation.set(0, st.ry, 0);
       a.root.rotation.z = st.lean || 0; a.root.rotation.x = st.tilt || 0;
+      if (st.num != null) setNumber(a, st.num);
       if (st.dive) {
         // le plongeon : l'extension tombe sur l'arrivée du ballon, et la main arrive au point visé
         const D = DIVES[st.dive.name], hand = M.info[st.dive.name], e = cl(st.dive.u, 0, 1), land = ease((st.dive.u - 1) * 1.6);
@@ -979,10 +937,10 @@ const Stade3D = (() => {
     R.ball.scale.setScalar(cl(R.ball.position.distanceTo(cam.position) / 11, 1.05, 2.2));
     // l'ombre portée suit l'action : le carré éclairé reste centré sur toi
     const c = v.focus || v.ball; R.sun.target.position.set(c.x, 0, c.z); R.sun.position.set(c.x - 12, 30, c.z + 14);
-    frame(cam, t, !!v.jump);
+    frame(cam, t, v.jump, v.party);
   }
   // une image : avec le halo des projecteurs si le module est là ; le public vit avec le temps, saute sur un but
-  function frame(cam, t, jump) {
+  function frame(cam, t, jump, party = jump) {
     if (R.rain && R.rain.visible && !reduceMotion) {
       const dt = Math.min(50, t - (R.rainT || t)), pos = R.rain.geometry.attributes.position, a = pos.array, sp = R.rain.userData.speed * dt;
       for (let i = 1; i < a.length; i += 3) { a[i] -= sp; if (a[i] < 0) a[i] += 18; }
@@ -990,9 +948,9 @@ const Stade3D = (() => {
       pos.needsUpdate = true;
     }
     R.rainT = t;
-    if (R.crowd) { R.crowd.U.uTime.value = t; R.crowd.U.uJump.value += ((jump ? 1 : 0) - R.crowd.U.uJump.value) * .12; }
+    if (R.crowd) { R.crowd.U.uTime.value = t; R.crowd.U.uJump.value += (+jump - R.crowd.U.uJump.value) * .12; }
     const dt = cl(t - (R.fxT || t), 0, 60); R.fxT = t;
-    if (jump && !R.jumped) R.fx.party(R.ball.position.x * .6, 1, Math.max(1.5, R.ball.position.z)); R.jumped = !!jump;
+    if (party && !R.jumped) R.fx.party(R.ball.position.x * .6, 1, Math.max(1.5, R.ball.position.z)); R.jumped = !!party;
     R.fx.step(dt, R.ball, cam);
     perf(t); R.renderer.render(R.scene, cam);
   }
@@ -1000,222 +958,17 @@ const Stade3D = (() => {
     const cw = stage.clientWidth || 0; if (!cw || cw === R.cw) return;
     R.cw = cw; repaint();
   }
-  // taille du rendu (800 × 560 pour les coups de pied arrêtés, 800 × 420 pour les duels)
+  // taille du rendu (en pixels, ajustée à la scène)
   function resize(w, h) {
-    if (R.size && !R.win && R.size[0] === w && R.size[1] === h) return;
-    if (R.win) { R.win = null; R.camera.clearViewOffset(); }
+    if (R.size && R.size[0] === w && R.size[1] === h) return;
     R.size = [w, h]; R.renderer.setPixelRatio(Q.ratio(R.cw)); R.renderer.setSize(w, h, false); R.camera.aspect = w / h; R.camera.updateProjectionMatrix();
   }
-  // coups de pied arrêtés : les jauges gardent leur cadre de 800 × 560, centré ; le stade, lui, remplit tout l'écran.
-  // La caméra garde donc le cadre de 800 × 560 et on dessine simplement plus large (ou plus haut) autour
-  function fitStage(stage) {
-    const cw = stage.clientWidth || W, ch = stage.clientHeight || H, s = Math.min(ch, cw * 1.3) / H, w = Math.round(cw / s), h = Math.round(ch / s);
-    if (R.win && R.win.w === w && R.win.h === h && R.cw === cw) return;
-    R.cw = cw; R.win = { x: (W - w) / 2, y: (H - h) / 2, w, h }; R.size = [w, h];
-    R.renderer.setPixelRatio(Q.ratio(cw)); R.renderer.setSize(w, h, false);
-    R.camera.aspect = W / H; R.camera.setViewOffset(W, H, R.win.x, R.win.y, w, h);
-  }
-
-  // ---------- conversions entre 2D et 3D ----------
-  // le ballon : sa taille dit sa profondeur (15 px au point de penalty, 6,5 px sur la ligne de but)
-  function ball3(v, b) {
-    const r0 = v.rest.r, z0 = R.view.z0, g0 = v.rest.y + v.rest.r;
-    const u = (r0 - b.r) / (r0 - 6.5);
-    const z = z0 * (1 - u), x = (b.x - 400) / PXH;
-    const y = Math.max(.11, (lerp(g0, GB, u) - b.y) / (PXV * Math.max(4, b.r) / 6.5));
-    return { x, y, z, u };
-  }
-  const goal3 = (x, y) => ({ x: (x - 400) / PXH, y: (GB - y) / PXV, z: 0 });
+  // un point de la scène (en mètres) en pixels du rendu
   function project(x, y, z) {
     const p = new T.Vector3(x, y, z).project(R.camera);
-    const [w, h] = R.size || [W, H], o = R.win || { x: 0, y: 0 };
-    return { x: (p.x + 1) / 2 * w + o.x, y: (1 - p.y) / 2 * h + o.y };
+    const [w, h] = R.size || [W, H];
+    return { x: (p.x + 1) / 2 * w, y: (1 - p.y) / 2 * h };
   }
-  function goalToScreen(x, y) { const g = goal3(x, y); return project(g.x, g.y, g.z); }
-  function ballScreen() { const p = R.ball.position; return project(p.x, p.y, p.z); }
-  // près du ballon, l'écran et le jeu sont liés par une simple mise à l'échelle autour du ballon : un glissé du ballon
-  // vers un coin du but à l'écran donne le même geste qu'en 2D
-  function nearScale() {
-    const v = R.lastView, b = R.restScreen, mid = (GB - 191) / PXV;
-    const gc = project(0, mid, 0), gl = project(-GW, mid, 0), gr = project(GW, mid, 0);
-    return { b, kx: (GR - GL) / Math.max(40, gr.x - gl.x), ky: (v.rest.y - 191) / Math.max(40, b.y - gc.y) };
-  }
-  function nearToScreen(wx, wy) { const v = R.lastView, s = nearScale(); return { x: s.b.x + (wx - v.rest.x) / s.kx, y: s.b.y + (wy - v.rest.y) / s.ky }; }
-  function toWorld(sx, sy, onGoal) {
-    if (onGoal) {
-      // rayon depuis la caméra jusqu'au plan du but (z = 0)
-      const o0 = R.win, ndc = new T.Vector3((sx - o0.x) / o0.w * 2 - 1, -((sy - o0.y) / o0.h * 2 - 1), .5).unproject(R.camera), o = R.camera.position;
-      const d = ndc.sub(o), t = -o.z / d.z, X = o.x + d.x * t, Y = o.y + d.y * t;
-      return { x: 400 + X * PXH, y: GB - Y * PXV };
-    }
-    const v = R.lastView, s = nearScale();
-    return { x: v.rest.x + (sx - s.b.x) * s.kx, y: v.rest.y + (sy - s.b.y) * s.ky };
-  }
-
-  // le point visé par un glissé (coordonnées écran du début et de la fin) : là où le doigt est lâché, sur le plan du but ;
-  // lâché sous la ligne de but, le geste est prolongé jusqu'au ras du sol
-  function aimFromSwipe(a, b) {
-    const hit = (x, y) => toWorld(x, y, true), low = GB - 14;
-    let g = hit(b.x, b.y);
-    if (g.y > low) {
-      const dx = b.x - a.x, dy = b.y - a.y;
-      if (dy < -4) for (let s = 1; s < 10; s += .05) { const q = hit(a.x + dx * s, a.y + dy * s); if (q.y <= low) { g = q; break; } }
-      g.y = Math.min(g.y, low);
-    }
-    return g;
-  }
-
-  // ---------- une image ----------
-  // v : l'état du moteur, déjà traduit par penalty.js (voir render3d)
-  function draw(v) {
-    const V = R.view, A = V.A, t = v.now, k = v.kick;
-    R.lastView = v; fitStage(V.stage);
-    // ballon
-    const b = ball3(v, v.ball);
-    if (k && k !== V.kickSeen) {
-      V.kickSeen = k; V.lift = 0; V.kickAt = t;
-      // en coup franc, si le ballon passe au-dessus du mur, on s'assure qu'il le survole vraiment à l'image
-      if (V.fk && v.wall && !k.blockU && k.fk) {
-        const at = ball3(v, v.ballAtWall), wx = (v.wall.cx - 400) / PXH, half = v.wall.half / PXH + .3;
-        if (Math.abs(at.x - wx) < half && at.y < 2.15) V.lift = 2.15 - at.y;
-      }
-    }
-    if (!k) V.kickSeen = null;
-    let by = b.y;
-    if (k && V.lift && b.u > 0 && b.u < 1) by += V.lift * Math.sin(Math.PI * b.u);
-    R.ball.position.set(b.x, by, b.z);
-    if (k && t > k.start) { R.ball.rotation.x -= .35 * (v.dt / 16); R.ball.rotation.z += (k.curl || 0) * .2; }
-    else R.ball.rotation.set(0, 0, 0);
-    const restB = ball3(v, v.rest);
-    const after = (v.state === "after" || v.state === "end") && k, scored = after && k.outcome === "goal";
-    const good = after && (k.side === "us" ? scored : !scored), sinceAfter = after ? t - v.afterStart : 0;
-
-    // gardien : celui de l'équipe qui ne tire pas
-    const gkTeam = v.shooterSide === "us" ? "them" : "us";
-    const gk = gkTeam === "us" ? A.gkUs : A.gkThem, gkOff = gkTeam === "us" ? A.gkThem : A.gkUs;
-    gk.g.visible = true; gkOff.g.visible = false;
-    const kp = goal3(v.keeper.x, v.keeper.y), home = goal3(v.keeperHome.x, v.keeperHome.y);
-    gk.g.rotation.y = 0; gk.g.position.set(kp.x, 0, .3);
-    if (k && k.dive && t >= k.dive.start) {
-      // le plongeon choisi une fois par tir, d'après le point visé : un côté, ou face à lui (haut, milieu, au sol)
-      if (!V.dive || V.dive.k !== k) {
-        const f = goal3(k.dive.x, k.dive.y), side = f.x - home.x;
-        const name = Math.abs(side) > .85 ? (side > 0 ? "gb_plongeon_g" : "gb_plongeon_d") : f.y > 1.75 ? "gb_arret_haut" : f.y > .55 ? "gb_arret" : "gb_ramasse";
-        V.dive = { k, name, f };
-      }
-      const D = DIVES[V.dive.name], hand = M.info[V.dive.name], f = V.dive.f;
-      // l'extension tombe à l'arrivée du ballon (jamais avant la fin du plongeon du moteur) ; ensuite il retombe
-      const arrive = Math.max(k.dive.start + k.dive.dur, k.start + k.dur * (k.blockU || 1));
-      const e = cl((t - k.dive.start) / (arrive - k.dive.start), 0, 1);
-      const ct = e < 1 ? D.ext - D.span + Math.pow(e, .8) * D.span : Math.min(D.ext + .9, D.ext + (t - arrive) / 1000);
-      gk.pose(V.dive.name, ct, t, { fade: 80 });
-      // le corps est déplacé pour que la main arrive au point visé ; un ballon haut le fait décoller
-      const ee = ease(e), land = ease(cl((t - arrive) / 450, 0, 1));
-      gk.g.position.x = lerp(home.x, f.x - hand.x, ee);
-      gk.g.position.y = Math.max(0, f.y - hand.y - .1) * ee * (1 - land);
-      // l'arrêt : il se relève à l'endroit où il est tombé et exulte, tourné vers le public
-      if (after && k.outcome === "saved" && t - arrive > 550) {
-        gk.pose("attente", t / 1000, t, { loop: true, fade: 260 });
-        gk.g.position.y = 0; gk.g.position.x = lerp(home.x, f.x - hand.x * .4, ee);
-        cheer(gk, t, 0);
-      }
-    } else gk.pose("gb_attente", t / 1000, t, { loop: true });
-
-    // tireur : il regarde le but
-    const sh = v.shooterSide === "us" ? A.us : A.them, shOff = v.shooterSide === "us" ? A.them : A.us;
-    sh.g.visible = true; shOff.g.visible = false;
-    if (v.number != null) setNumber(sh, v.number);
-    const theta = Math.atan2(-restB.x, -restB.z), fwd = new T.Vector3(Math.sin(theta), 0, Math.cos(theta));
-    const spot = new T.Vector3(restB.x, 0, restB.z).addScaledVector(fwd, -.16);
-    sh.g.position.y = 0;
-    if (v.youShoot) {
-      // toi : prêt derrière le ballon, puis la frappe (un mouvement sans élan, déclenché par ton geste)
-      // en attendant, un pas en arrière et sur le côté ; à la frappe, il avance sur le ballon
-      placeAt(sh, M.info.kickFoot, spot, theta);
-      const left = new T.Vector3(Math.cos(theta), 0, -Math.sin(theta)), back = fwd.clone().multiplyScalar(-1).addScaledVector(left, .7);
-      const step = k ? 1 - ease(cl((t - k.start + 140) / 220, 0, 1)) : 1;
-      sh.g.position.addScaledVector(back, step);
-      if (!k) sh.pose("attente", t / 1000, t, { loop: true });
-      else if (v.state === "after" && t - v.afterStart > 300) {
-        if (k.outcome === "goal") { sh.pose("attente", t / 1000, t, { loop: true, fade: 200 }); cheer(sh, t, theta); }
-        else { sh.pose("attente", t / 1000, t, { loop: true, fade: 200 }); despair(sh, theta, cl((t - v.afterStart - 300) / 250, 0, 1)); }
-      } else sh.pose("frappe_course", HIT.frappe_course - .12 + Math.max(0, t - k.start) / 1000, t, { fade: 70 });
-    } else {
-      // l'adversaire ou un coéquipier : la vraie course d'élan, calée pour que le pied touche le ballon au départ du tir
-      placeAt(sh, M.info.penFoot, spot, theta);
-      let ct = 0;
-      if (k) ct = HIT.penalty + Math.max(0, t - k.start) / 1000;
-      else if (v.state === "prep") ct = Math.max(0, (t - v.prepStart - 1500) / 1000 + HIT.penalty);
-      if (after && sinceAfter > 450) {
-        sh.pose("attente", t / 1000, t, { loop: true, fade: 220 });
-        if (scored) cheer(sh, t, theta); else despair(sh, theta, cl((sinceAfter - 450) / 250, 0, 1));
-      } else sh.pose("penalty", ct, t, { ip: false, fade: 0 });
-      // les appuis trahissent (ou feintent) le côté du tir
-      if (v.tell && !k && ct > .3) { sh.g.updateMatrixWorld(true); turnBone(sh.bone("Spine1"), fwd, -v.tell * .22 * cl((ct - .3) / .4, 0, 1)); }
-    }
-
-    // le mur, face au ballon ; il saute une fois sur deux
-    A.wall.forEach((p, i) => {
-      const w = v.wall; p.g.visible = !!w && i < w.xs.length;
-      if (!p.g.visible) return;
-      p.g.position.set((w.xs[i] - 400) / PXH, 0, V.z0 * (1 - .36)); p.g.rotation.y = Math.atan2(restB.x - p.g.position.x, restB.z - p.g.position.z);
-      const jt = k && w.jumping ? cl((t - k.start) / 650, 0, 1) : 0;
-      p.pose("attente", t / 1000 + i * 1.7, t, { loop: true });
-      p.g.position.y = Math.sin(Math.PI * jt) * .45;
-    });
-    // les autres attendent ; sur un but, ils exultent
-    A.extras.forEach(p => { p.g.position.y = 0; p.pose("attente", t / 1000 + p.ph, t, { loop: true }); if (scored) cheer(p, t + p.ph * 300, p.g.rotation.y); });
-
-    // filet qui gonfle à l'endroit du but
-    const pos = R.back.geometry.attributes.position, base = R.back.userData.base;
-    if (v.netShake > 0 && k) {
-      const hx = (k.tx - 400) / PXH, hy = (GB - k.ty) / PXV - GH / 2;
-      for (let i = 0; i < pos.count; i++) {
-        const x = base[i * 3], y = base[i * 3 + 1], d = Math.hypot(x - hx, (y - hy) * .9);
-        pos.array[i * 3 + 2] = base[i * 3 + 2] - Math.exp(-d * d / .9) * .9 * v.netShake * (1 + .25 * Math.sin(t / 40));
-      }
-      pos.needsUpdate = true; R.netDirty = true;
-    } else if (R.netDirty) { pos.array.set(base); pos.needsUpdate = true; R.netDirty = false; }
-    // le public saute sur un but
-    R.stands.position.y = good ? Math.abs(Math.sin(t / 110)) * .25 : 0;
-
-    // caméra : derrière le ballon, elle descend du ciel à l'arrivée, puis avance un peu pendant le vol
-    const cam = R.camera, behindX = restB.x * .55 + (V.fk ? .8 : .7);
-    let px = behindX, py = V.fk ? 3.4 : 2.8, pz = restB.z + (V.fk ? 8.5 : 7.3), lx = restB.x * .22, ly = V.fk ? -.5 : .2, lz = 0;
-    if (v.state === "intro" && !reduceMotion) {
-      if (V.introAt == null) V.introAt = t;
-      const e = ease((t - V.introAt) / 1500);
-      px = lerp(-9, px, e); py = lerp(7.5, py, e); pz = lerp(pz + 9, pz, e); ly = lerp(3, ly, e);
-    }
-    if (k && t > k.start && !reduceMotion) {
-      const e = ease((t - k.start) / (k.dur * 1.4));
-      pz -= .6 * e; lx = lerp(lx, b.x * .45, e); ly = lerp(ly, Math.min(1.6, by * .6 + .7), e);
-    }
-    // après le tir, la caméra s'avance comme un ralenti télé : vers le filet sur un but, vers le gardien sur un arrêt
-    if (k && v.state === "after" && !reduceMotion) {
-      const e = ease((t - v.afterStart - 250) / 2200) * .55;
-      const fx = k.outcome === "goal" ? R.ball.position.x * .8 : gk.g.position.x, fy = k.outcome === "goal" ? Math.max(.6, R.ball.position.y) : .8;
-      px = lerp(px, fx * .5 + (fx > 0 ? -1.2 : 1.2), e); py = lerp(py, 1.7, e); pz = lerp(pz, restB.z * .45, e);
-      lx = lerp(lx, fx, e); ly = lerp(ly, fy, e); lz = lerp(lz, k.outcome === "goal" ? -.8 : .3, e);
-    }
-    // ton but : après le filet, un second plan revient sur toi, de face, pour la célébration
-    if (v.youShoot && scored && !reduceMotion && sinceAfter > 850) {
-      const e2 = ease((sinceAfter - 850) / 900), lf = new T.Vector3(Math.cos(theta), 0, -Math.sin(theta)), sp = sh.g.position;
-      px = lerp(px, sp.x + fwd.x * 4.6 + lf.x * 1.4, e2); py = lerp(py, 1.55, e2); pz = lerp(pz, sp.z + fwd.z * 4.6 + lf.z * 1.4, e2);
-      lx = lerp(lx, sp.x, e2); ly = lerp(ly, 1.15, e2); lz = lerp(lz, sp.z, e2);
-    }
-    if (v.shake > 0 && !reduceMotion) { px += Math.sin(t * .09) * .05 * v.shake; py += Math.cos(t * .11) * .04 * v.shake; }
-    cam.position.set(px, py, pz); cam.lookAt(lx, ly, lz);
-    cam.updateMatrixWorld();
-    // le point du ballon au repos, à l'écran (pour le geste) : mesuré caméra au repos, pas pendant le vol
-    if (!k) R.restScreen = project(restB.x, restB.y, restB.z);
-    else if (!R.restScreen) R.restScreen = project(restB.x, restB.y, restB.z);
-    // de loin, le ballon grossit un peu pour rester lisible (comme dans tous les jeux de foot)
-    R.ball.scale.setScalar(cl(R.ball.position.distanceTo(cam.position) / 10, 1, 2.4));
-    frame(cam, t, !!good);
-  }
-
-  // debug : le modèle et la scène (pour les essais dans la console)
   // ---------- portraits : le footballeur 3D en buste, rendu une fois en image pour les avatars du jeu ----------
   // o : { skin, hair (couleurs #rrggbb), bald, shirt } ; renvoie une image (data URL) ou null si la 3D n'est pas prête
   let PR = null;
@@ -1238,5 +991,5 @@ const Stade3D = (() => {
     PR.rd.render(PR.sc, PR.cam); mat.dispose();
     try { const u = PR.rd.domElement.toDataURL("image/webp", .86); return u.startsWith("data:image/webp") ? u : PR.rd.domElement.toDataURL("image/png"); } catch (e) { return null; }
   }
-  return { load, whenReady, ok, off: () => state === "off", attach, attachDuel, attachAction, portrait, debug: () => ({ M, R, T, SU }) };
+  return { load, whenReady, ok, off: () => state === "off", attachDuel, attachAction, portrait, debug: () => ({ M, R, T, SU }) };
 })();

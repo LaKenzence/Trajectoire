@@ -345,6 +345,16 @@ const MINI_BRIEF = {
 };
 // les mêmes, quand l'action se joue en direct, en 3D (action.js) : au doigt, puis au clavier et à la souris
 const ACTION_BRIEF = {
+  shoot:{touch:["Garde le doigt appuyé : ton joueur s'élance et la jauge monte autour du viseur.","Glisse pour viser un coin, puis lâche pour frapper. Trop fort, le ballon s'envole.","Le gardien lit ta visée. S'il part trop tôt, change de côté au dernier moment. Un tout petit élan au centre, et c'est la panenka."],
+    keys:["Vise à la souris et maintiens le clic (ou les flèches et Espace) : ton joueur s'élance et la jauge monte.","Lâche pour frapper. Trop fort, le ballon s'envole.","Le gardien lit ta visée. S'il part trop tôt, change de côté au dernier moment. Un tout petit élan au centre, et c'est la panenka."]},
+  save:{touch:["Tu es dans les cages. Glisse à gauche ou à droite pour te décaler sur ta ligne.","Pendant l'élan, regarde de quel côté penche le tireur. Il peut feinter !","Dès qu'il frappe, touche l'endroit où va le ballon. Parti trop tôt, il te voit et change de côté."],
+    keys:["Tu es dans les cages. Décale-toi sur ta ligne avec ← et → (ou la souris).","Pendant l'élan, regarde de quel côté penche le tireur. Il peut feinter !","Dès qu'il frappe, clique là où va le ballon (ou ← ↑ →). Parti trop tôt, il te voit et change de côté."]},
+  fk:{touch:["Garde le doigt appuyé pour doser, glisse pour viser, lâche pour frapper.","La ligne pointillée montre le départ du ballon : doucement, il passe au-dessus du mur ; fort, il faut le contourner.","Pendant le vol, glisse à gauche ou à droite : le ballon prend de l'effet et trompe le gardien."],
+    keys:["Vise à la souris, maintiens le clic pour doser, lâche pour frapper (ou les flèches et Espace).","La ligne pointillée montre le départ du ballon : doucement, il passe au-dessus du mur ; fort, il faut le contourner.","Pendant le vol, bouge la souris sur le côté (ou ← →) : le ballon prend de l'effet et trompe le gardien."]},
+  fksave:{touch:["Le tireur passe au-dessus ou autour de ton mur. Glisse pour te décaler sur ta ligne.","Attends de voir le ballon, puis touche l'endroit où il va. Attention à l'effet !"],
+    keys:["Le tireur passe au-dessus ou autour de ton mur. Décale-toi sur ta ligne avec ← et → (ou la souris).","Attends de voir le ballon, puis clique là où il va (ou ← ↑ →). Attention à l'effet !"]},
+  shootout:{touch:["Tu tires tous les penalties de ton équipe, et tu plonges sur tous ceux d'en face.","Pour tirer : garde le doigt appuyé pour doser, glisse pour viser, lâche pour frapper.","Dans les cages : regarde les appuis du tireur, et dès qu'il frappe, touche l'endroit où va le ballon."],
+    keys:["Tu tires tous les penalties de ton équipe, et tu plonges sur tous ceux d'en face.","Pour tirer : vise à la souris, maintiens le clic pour doser, lâche pour frapper (ou les flèches et Espace).","Dans les cages : regarde les appuis du tireur, et dès qu'il frappe, clique là où va le ballon (ou ← ↑ →)."]},
   dribble:{touch:["Glisse le doigt à gauche ou à droite pour diriger ta course.","Un défenseur se baisse ? Il va se jeter. Attends la flèche verte, puis glisse vite de ce côté.","Les deux sont battus : glisse vers le but, vise loin du gardien et lâche pour frapper."],
     keys:["Dirige ta course avec ← et → (ou à la souris, en glissant).","Un défenseur se baisse ? Il va se jeter. Attends la flèche verte, puis appuie de ce côté.","Les deux sont battus : clique dans le but, loin du gardien, pour frapper."]},
   frappe:{touch:["Tu as le ballon à 30 mètres. Glisse à gauche ou à droite pour te démarquer.","Un défenseur se jette ? Attends la flèche verte, puis glisse vite de ce côté.","Glisse vers le but pour viser, loin du gardien, et lâche pour frapper. Un défenseur dans l'axe peut contrer."],
@@ -365,13 +375,15 @@ const ACTION_BRIEF = {
 // renvoie une promesse : true pour jouer, false pour laisser le jeu simuler
 // en carrière, un joueur de champ tire mais ne plonge pas : son gardien garde les cages
 const SHOOTOUT_CHAMP = ["Tu tires les penalties de ton équipe. Ton gardien, lui, s'occupe de ceux d'en face.","Choisis d'abord TON rang : le premier, ou le cinquième, celui qui peut tout décider.","Pour tirer, glisse du ballon vers le coin visé."];
+const SHOOTOUT_LIVE = {touch:"Garde le doigt appuyé pour doser, glisse pour viser, lâche pour frapper.",keys:"Vise à la souris, maintiens le clic pour doser, lâche pour frapper (ou les flèches et Espace)."};
 function miniBrief(kind,title,sub,opts){
+  const mode = typeof matchMedia==="function"&&matchMedia("(pointer: coarse)").matches?"touch":"keys";
   const live = typeof Action!=="undefined"&&Action.hoped(kind)&&ACTION_BRIEF[kind];
-  const b0 = live?{...MINI_BRIEF[kind],steps:live[matchMedia("(pointer: coarse)").matches?"touch":"keys"]}:MINI_BRIEF[kind];
-  const b = b0&&kind==="shootout"&&typeof p!=="undefined"&&p&&p.pos!=="GB"?{...b0,steps:SHOOTOUT_CHAMP}:b0;
+  const b0 = live?{...MINI_BRIEF[kind],steps:live[mode]}:MINI_BRIEF[kind];
+  const b = b0&&kind==="shootout"&&typeof p!=="undefined"&&p&&p.pos!=="GB"?{...b0,steps:live?[...SHOOTOUT_CHAMP.slice(0,2),SHOOTOUT_LIVE[mode]]:SHOOTOUT_CHAMP}:b0;
   if(!b||typeof document==="undefined"||!document.body) return Promise.resolve(true);
   // le stade 3D se charge pendant qu’on lit la consigne
-  if(typeof Stade3D!=="undefined"&&(live||["shoot","save","fk","fksave","shootout"].includes(kind))) Stade3D.load();
+  if(typeof Stade3D!=="undefined"&&live) Stade3D.load();
   // déjà joué une fois en carrière : le choix « À JOUER » suffit, on entre directement dans le mini-jeu
   // (sa consigne courte et son bouton « Simuler » restent affichés dessous)
   // (la première fois qu'un geste se joue en direct, les commandes ont changé : on les explique)
