@@ -35,7 +35,7 @@ function concNew(kind,installed){
 // l'avantage au début d'une saison : le niveau, la confiance du coach, et ce qui s'est passé l'an dernier
 function concStart(c){
   const last = {toi:6,lui:-6}[c.verdict]||0;
-  return Math.round(clamp(50+(p.lvl-c.lvl)*2+((p.rel?.trust??50)-50)*.15+last-(c.installed&&c.seasons===1?5:0),25,75));
+  return Math.round(clamp(47+(p.lvl-c.lvl)*2+((p.rel?.trust??50)-50)*.15+last-(c.installed&&c.seasons===1?5:0),25,75));
 }
 function concLeave(why,to){
   const c = p.conc; if(!c) return;
@@ -258,8 +258,8 @@ const CONC_SCENES = [
 ];
 for(const s of CONC_SCENES){ s.conc = true; s.cond = ()=>false; }
 /** @type {any[]} */ (EVENTS).push(...CONC_SCENES);
-// une star recrutée « à ton poste » alors qu'un concurrent est déjà là : une seule bataille à la fois
-{ const g = EVENTS.find(e=>e.id==="galactique"); if(g){ const was = g.cond; g.cond = ()=>was()&&!concNow(); } }
+// une autre recrue « à ton poste » alors qu'un concurrent est déjà là : une seule bataille à la fois
+for(const id of ["galactique","rival"]){ const g = EVENTS.find(e=>e.id===id); if(g){ const was = g.cond; g.cond = ()=>was()&&!concNow(); } }
 
 // la scène du concurrent due à ce moment de la saison, ou rien
 function concNext(){
@@ -278,7 +278,7 @@ function concNext(){
 const CONC_NEWS = ["Il a été le meilleur à l'entraînement, cette semaine.","Le coach lui a parlé longtemps, après la séance.","Il est entré samedi, et il a tout changé.","Il a encore fini la séance le dernier."];
 function concRival(c){
   if(!Object.keys(c.seen).length) return null;
-  c.adv = Math.round(clamp(c.adv-RI(4,8)-(c.kind==="bosseur"||c.kind==="releve"?1:0),5,95));
+  c.adv = Math.round(clamp(c.adv-RI(2,5)-(c.kind==="bosseur"||c.kind==="releve"?1:0),5,95));
   c.news = [p.year,p.evIdx,RI(0,CONC_NEWS.length-1)];
   return null;
 }
@@ -343,8 +343,8 @@ const concPlay = ()=>{ const c = concNow(); return c?(c.mem.ensemble==="oui"&&!c
 function concVerdict(L){
   const c = concNow(); if(!c||c.year!==p.year) return null;
   const n = c.n, both = c.mem.ensemble==="oui"&&!concGk(), s = c.adv+(+L.rating-6.7)*6, rel = c.kind==="releve";
-  const res = both?"deux":s>=54&&L.apps>=17?"toi":s<=45&&L.apps<=27?"lui":"partage";
-  const his = both?RI(26,33):clamp((concGk()?38:40)-L.starts-RI(0,6),1,36);
+  const res = both?"deux":s>=54&&L.apps>=17||L.apps>=31?"toi":s<=45&&L.apps<=27?"lui":"partage";
+  const his = both?RI(26,33):res==="partage"?clamp(44-L.apps+RI(-3,3),10,30):clamp((concGk()?38:40)-L.starts-RI(0,6),1,36);
   c.verdict = res;
   let t, left = null;
   if(res==="deux") t = `Un poste, deux joueurs : le coach a fini par changer de système. ${esc(n)} joue dix mètres plus loin, et vous vous trouvez les yeux fermés.`;

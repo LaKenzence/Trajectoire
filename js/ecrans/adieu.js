@@ -34,7 +34,7 @@ function adieuGens(){
     :cfSay("vasseur","Il n'applaudit pas. Il a sorti un carnet, et il cherche une page blanche."));
   const k = p.vie?.kids||0, moi = clubColors(A.us).a;
   if(k) add(`<p class="cf-nar">${k>1?"Tes enfants portent ton maillot, avec ton nom dans le dos. Il leur descend jusqu'aux genoux.":"Ton enfant porte ton maillot, avec ton nom dans le dos. Il lui descend jusqu'aux genoux."}${p.vie?.couple?" À côté, quelqu'un te cherche des yeux depuis l'échauffement.":""}</p>`);
-  else if(p.vie?.couple) add(`<p class="cf-nar">Au premier rang, quelqu'un te cherche des yeux depuis l'échauffement. Et t'a trouvé avant toi.</p>`);
+  else if(p.vie?.couple) add(`<p class="cf-nar">Au premier rang, quelqu'un agite la main depuis l'échauffement. Cette fois, tu l'as vu.</p>`);
   const all = p.crew?[...p.crew.list,...p.crew.gone].filter(x=>x.n!==A.face.n&&x.n!==A.next.n&&x.aff>=5).sort((a,b)=>b.aff-a.aff):[];
   for(const x of all.slice(0,2)) add(adSay(x.n,CREW_ROLES[x.role]?.n||"Coéquipier",
     x.mem.seances==="oui"?"« Vingt minutes par jour. Tu vois, ça a servi. »":x.mem.crampons?"« Tu portes les miens, j'espère ? »":x.mem.aide==="oui"?"« J'ai fait six cents kilomètres. Tu m'avais bien fait trois assiettes de pâtes. »"
