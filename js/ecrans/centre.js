@@ -36,11 +36,11 @@ const CF_WHO = {
 };
 // les portraits (img/perso/, JPEG de 320 px) : on déclare ici ceux qui existent ; les autres prennent un visage de img/visages/
 const CF_PORTRAITS = new Set(["vasseur","kessler","sacha","nino","ferri","proche-gm","proche-mere","proche-pere","proche-frere","proche-soeur"]);
-function cfPortrait(who){ const k = who==="par"?"proche-"+cfC().par:who; return CF_PORTRAITS.has(k)?`img/perso/${k}.jpg`:null; }
+function cfPortrait(who){ if(who!=="par"&&relR()) return null; const k = who==="par"?"proche-"+cfC().par:who; return CF_PORTRAITS.has(k)?`img/perso/${k}.jpg`:null; }
 function cfSay(who,text,r){
-  const w = CF_WHO[who], pic = cfPortrait(who);
+  const w = CF_WHO[who], pic = cfPortrait(who), rel = relVisage(who);
   const name = who==="par"?cfPar().appel:w.n, role = r||(who==="par"?cfCap(cfPar().n):w.r);
-  return `<div class="cf-say cf-${who}">${pic?`<img class="cf-portrait" src="${pic}" alt="" width="60" height="60" decoding="async">`:npcAvatar("coequipier",w.n||who,46,w.col)}<div><b>${esc(name)}<small>${esc(role)}</small></b><p>${T(text)}</p></div></div>`;
+  return `<div class="cf-say cf-${who}">${rel||(pic?`<img class="cf-portrait" src="${pic}" alt="" width="60" height="60" decoding="async">`:npcAvatar("coequipier",w.n||who,46,w.col))}<div><b>${esc(name)}<small>${esc(role)}</small></b><p>${T(text)}</p></div></div>`;
 }
 const cfNar = (...ps)=>ps.filter(Boolean).map(x=>`<p class="cf-nar">${T(x)}</p>`).join("");
 const cfImg = (src,alt)=>`<div class="cf-img" role="img" aria-label="${esc(alt)}" style="background-image:url('${src}')"></div>`;
@@ -137,7 +137,7 @@ function cfMini(kind,fallback,cb){
 const CF_BEATS = [
   /* ---- Le dimanche de l'essai ---- */
   {id:"essai",k:"essai"},
-  {id:"apres",k:"scene",img:"img/essai-pluie.webp",body:c=>({
+  {id:"apres",k:"scene",when:c=>!c.releve,img:"img/essai-pluie.webp",body:c=>({
     but:cfNar("Le filet tremble. Tes coéquipiers d'un jour te sautent dessus. Le coup de sifflet final tombe dans la foulée : 1-0."),
     rate:cfNar(({post:"Le ballon frappe le poteau, revient dans les pieds d'un défenseur, qui dégage loin.",bar:"La barre. Le bruit du ballon sur le métal résonne dans tout le stade.",over:"Le ballon s'envole au-dessus de la barre et rebondit sur le parking.",wide:"Le ballon frôle le poteau et file à côté."})[c.mem.rateHow]||"Le gardien plonge du bon côté. Le ballon s'écrase dans ses gants.")+cfNar("Coup de sifflet final, 0-0. Tu restes au point de penalty, sans bouger."),
     laisse:cfNar("Un grand gaucher prend le ballon. Il frappe au-dessus. Coup de sifflet final, 0-0. Dans la tribune, le carnet se rouvre.")
@@ -423,18 +423,18 @@ function centreRoute(){
   if(!b) return cfEndScreen();
   const head = c.head&&b.sn?`<div class="cf-title"><span>Saison ${b.sn} · ${15+b.sn} ans</span><h1>${CF_SEASONS[b.sn]}</h1></div>`:"";
   const label = c.head?"Le centre de formation":c.season?`Saison ${c.season} · ${p.age} ans`:"Le jour de l'essai";
-  if(b.k==="essai") return cfEssaiScreen();
-  if(b.k==="nom") return cfNomScreen();
+  if(b.k==="essai") return c.releve?relEssaiScreen():cfEssaiScreen();
+  if(b.k==="nom") return c.releve?relNomScreen():cfNomScreen();
   if(b.k==="proche") return centreRender(cfRes(c)+cfSay("vasseur","« Et la personne sous le parapluie, là-haut, c'est qui ? »")+`<div class="decide">${Object.values(CF_PARENTS).map((x,i)=>`<button class="btn" onclick="cfPickPar('${Object.keys(CF_PARENTS)[i]}')">${choiceLead(x.l,i)}<span class="cf-bt">${x.l}</span></button>`).join("")}</div>`,label);
   if(b.k==="poste") return centreRender(cfRes(c)+cfSay("vasseur","« Lundi, huit heures. Dernière chose : tu joues où, d'habitude ? »")+`<div class="decide">${Object.keys(CF_POSTE).map((k,i)=>`<button class="btn" onclick="cfPickPoste('${k}')">${choiceLead(CF_POSTE[k],i,{GB:"glove",DEF:"shield",MIL:"brain",ATT:"ball"}[k])}<span class="cf-bt">${cfCap(CF_POSTE[k])}</span></button>`).join("")}</div>`,label);
   if(b.k==="match") return cfMatchScreen(b,label);
   ambient(false);
   if(b.k==="fin") return cfFilmScreen();
   const chs = b.ch(c);
-  centreRender(cfRes(c)+head+(cfBeatImg(b,c)?cfImg(cfBeatImg(b,c),""):"")+b.body(c)+`<div class="decide">${cfBtns(chs,"cfChoose")}</div>`,label);
+  centreRender(cfRes(c)+head+(cfBeatImg(b,c)?cfImg(cfBeatImg(b,c),""):"")+b.body(c)+relPlus(b.id,c)+`<div class="decide">${cfBtns(chs,"cfChoose")}</div>`,label);
 }
 // une étape tirée au sort (pool) n'arrive que si elle fait partie du tirage de cette partie
-const cfActive = (b,c)=>!b.pool||(c.pool||[]).includes(b.id);
+const cfActive = (b,c)=>(!b.when||b.when(c))&&(!b.pool||(c.pool||[]).includes(b.id));
 function cfAdvance(){
   const c = cfC();
   c.head = false;
@@ -677,18 +677,20 @@ function cfEndScreen(){
     ${missing.length?`<p class="cf-nar cf-tease">Et si… ${esc(CF_ENDS[pick(missing)].hint)}</p>`:`<p class="cf-nar cf-tease">Tu as vu toutes les fins. Vasseur referme son carnet.</p>`}
     <button class="btn primary" onclick="cfToCareer()">${cfCareerLabel(c)} →<small>${esc(cfCareerClub(c).name)}${c.out==="exil"?" · Belgique":""} · ta carrière continue, et ces gens-là aussi</small></button>
     <button class="btn" onclick="cfFilmScreen()">Revoir le film</button>
-    <button class="btn ghost" onclick="startCentre(slot)">Recommencer depuis l'essai</button>`,"Trois ans plus tard");
+    <button class="btn ghost" onclick="cfRestart()">Recommencer depuis l'essai</button>`,"Trois ans plus tard");
 }
 
 /* ============ Lancement ============ */
 // une nouvelle carrière commence par le match d'essai ; la création détaillée reste possible (cfClassic)
-function startCentre(k){
+// R : la relève, quand on joue le gamin du carnet (releve.js)
+function startCentre(k,R){
   slot = k||slot||"1"; wipe();
   newPlayer({name:"Inconnu",country:"FR",pos:"ATT",trait:"tech",origin:"quartier",ent:"parent",life:"pro"});
   const club = CLUBS.find(x=>x.name===CF_CLUB)||p.club;
   p.club = {...club}; p.clubsHist = [club.name]; p.moments = []; p.lvl = 48; p.age = 16;
   const looks = {vasseur:{...randomLook(),beard:1,hairC:5,hair:1},sacha:{...randomLook(),beard:0},par:randomLook(),kessler:randomLook(),nino:{...randomLook(),beard:0},ferri:{...randomLook(),beard:2}};
   p.centre = {v:2,i:0,season:0,conf:45,sacha:0,lien:0,perf:0,mem:{},par:"mere",looks,m:null,res:"",out:null,pool:cfDraw(),head:false};
+  if(R) relPose(R);
   save(); route();
 }
 function cfClassic(){ const k = slot; wipe(); p = null; slot = k; draft = {}; createStep(0); }
@@ -705,7 +707,8 @@ const cfCareerLabel = c=>c.out==="valmont"?"Rejoindre Valmont":cfPro(c)?"Commenc
 function cfToCareer(){
   const c = p.centre; if(!c||!c.out) return;
   const pro = cfPro(c), club = cfCareerClub(c), racing = CLUBS.find(x=>x.name===CF_CLUB)||club;
-  p.year = 2026+p.age-16;
+  const an0 = c.releve?.an||2026; // l'année de l'essai
+  p.year = an0+p.age-16;
   p.club = {...club}; p.clubsHist = [club.name]; p.contract = pro?3:2; p.salary = pro?40:18;
   if(pro) p.lvl = clamp(p.lvl+3,20,99);
   // ce que les trois ans ont révélé de toi
@@ -715,9 +718,10 @@ function cfToCareer(){
   if(c.mem.veille==="train") p.moral = clamp(p.moral+5,5,100);
   // Sacha devient ton rival de carrière : au Racing si le contrat était pour Sacha (ou pour vous deux), ailleurs sinon
   const sClub = pro&&c.out!=="double"&&c.out!=="valmont"?pick(CLUBS.filter(x=>x.country==="FR"&&x.str<racing.str-8).sort((a,b)=>b.str-a.str).slice(0,3)):racing;
-  p.rival = {name:"Sacha Lenoir",country:"FR",lvl:clamp(p.lvl+RI(-3,2)+(pro?-2:3),30,99),pot:RI(84,92),club:{...sClub},
+  p.rival = {name:relNoms("Sacha Lenoir"),country:"FR",lvl:clamp(p.lvl+RI(-3,2)+(pro?-2:3),30,99),pot:RI(84,92),club:{...sClub},
     apps:0,goals:0,assists:0,clean:0,trophies:0,stars:0,caps:0,best:0,h2h:{w:0,d:0,l:0},retired:false,cf:true};
-  p.moments = [`2026 · Essai au Racing Port-Marée${c.mem.essai==="but"?" : penalty marqué":c.mem.essai==="rate"?" : penalty raté":""}`];
+  p.moments = [`${an0} · Essai au Racing Port-Marée${c.mem.essai==="but"?" : penalty marqué":c.mem.essai==="rate"?" : penalty raté":""}`];
+  if(c.releve) p.moments.push(`${an0} · Rémi Vasseur écrit son nom dans le carnet`);
   if(c.out==="renvoye") p.moments.push(`${p.year} · Le centre du Racing ne le garde pas`);
   p.moments.push(pro?`${p.year} · Premier contrat pro ${auC(club.name)}${c.out==="double"?", le même jour que Sacha Lenoir":c.out==="valmont"?", avant même la fin du centre":""}`:`${p.year} · Premier contrat à ${club.name}`);
   c.s0 = p.seasons.length; // repère du fil des premières saisons pro (cfArcNext)
@@ -853,7 +857,7 @@ CF_EVENTS.push(
       {t:"Prendre un café à emporter, tu es pressé",fx:{form:1,moral:-1},
         why:"Il te le sert sans un mot. Sur le gobelet, au feutre, il a écrit : « Bon. » Tu ne sais pas si c'est un compliment."}
     ]},
-  {id:"cfCarnet",scene:"echo",weight:4,arc:[11,0],img:()=>"img/gare-pluie.webp",cond:()=>cfOnce("cfCarnet")&&cfSeasonsPro()>=11&&p.age>=28&&!p.retired,
+  {id:"cfCarnet",scene:"echo",weight:4,arc:[11,0],img:()=>"img/gare-pluie.webp",cond:()=>cfOnce("cfCarnet")&&!p.cf.releve&&cfSeasonsPro()>=11&&p.age>=28&&!p.retired,
     txt:()=>T("Un matin d'hiver, un appel de {par}. Une voix que tu ne lui connais pas.")+cfSay("par","« Rémi Vasseur est mort cette nuit. Le club a appelé ici, ils n'avaient que notre numéro. Celui de ta fiche d'inscription, à seize ans. »")
       +`L'enterrement a lieu sous la pluie, évidemment. Au fond du cimetière, une trentaine d'anciens du centre, des pros, des pas-pros, des gamins qui ont tout arrêté. ${cfM().vasseurAide==="venu"?"Le garçon que tu étais allé voir sur le banc de touche est là, en survêtement du Racing. Il a dix-neuf ans. Il te salue d'un signe de tête.":cfM().vasseurAide==="non"?"Quelqu'un te glisse à l'oreille que Vasseur avait gardé ton numéro dans son portefeuille. Il ne l'a jamais rappelé.":"Personne ne parle. Tout le monde a l'air d'attendre qu'il dise « Bien. Et moins bien. »"} À la sortie, sa fille te tend un vieux carnet à la couverture gondolée.`
       +cfSay("par","« Il avait écrit ton nom dessus. Juste ton nom. Elle a dit qu'il en avait un pour chacun. »"),
@@ -950,7 +954,9 @@ function cfSeasonCard(L){
   if(!p.cf||!L) return "";
   const c = p.cf, T0 = L.tr.join(" | "), firstTr = L.tr.length&&p.trophies.length===L.tr.length;
   let who = null, line = "";
-  if(L.star){ who = "vasseur"; line = "« Ballon d'Étoile. J'ai rouvert le carnet à la page de ton essai. J'ai ajouté une ligne. »"; }
+  const rel = relSeasonLine(L);
+  if(rel){ who = "vasseur"; line = rel; }
+  else if(L.star){ who = "vasseur"; line = "« Ballon d'Étoile. J'ai rouvert le carnet à la page de ton essai. J'ai ajouté une ligne. »"; }
   else if(/Coupe des Champions|Championnat du Monde/.test(T0)){ who = "par"; line = "« Je n'ai pas réussi à regarder les dernières minutes. J'étais dans le couloir. Les voisins ont crié pour moi. »"; }
   else if(L.rival&&L.rival.note&&/Ballon/.test(L.rival.note)&&p.rival&&p.rival.cf){ who = "sacha"; line = c.mem.dil==="sacha"?"« Tu vois ? Il fallait me laisser ce penalty, à dix-huit ans. Ça porte chance. »":"« Ton tour viendra. Peut-être. »"; }
   else if(firstTr){ who = "par"; line = "« Ton premier trophée. Je l'ai pris en photo sur l'écran de la télé. Elle est floue. Je l'adore. »"; }

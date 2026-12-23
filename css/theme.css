@@ -618,6 +618,9 @@ body{overflow-x:hidden}
 @media (prefers-reduced-motion:reduce){.une{animation:none}}
 
 /* portrait peint d'un personnage dans un dialogue (img/perso/) */
+/* la relève : ton ancien joueur a vieilli */
+.rel-age{flex:none;display:inline-block;line-height:0;border-radius:50%;filter:grayscale(.65) sepia(.12) contrast(.92)}
+.cf-say .rel-age>*{border-radius:50%;box-shadow:0 0 0 2px rgba(247,197,72,.35)}
 .cf-portrait{width:60px;height:60px;border-radius:50%;object-fit:cover;flex:none;box-shadow:0 0 0 2px rgba(247,197,72,.35),0 6px 16px rgba(0,0,0,.4)}
 
 /* ============ Le téléphone : un vrai appareil, ses applis, ses conversations ============ */

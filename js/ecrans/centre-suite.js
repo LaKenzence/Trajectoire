@@ -67,7 +67,7 @@ const CF_SUITE = [
       {t:"Répondre oui par retour de courrier",fx:{moral:4,trust:cfTrace("jubile","oui")},
         why:"Une semaine plus tard, un colis : ton survêtement du centre, à ta taille de seize ans. Un mot est épinglé dessus : « Au cas où tu aurais oublié d'où tu viens. »"},
       {t:"L'appeler : « Vous, à la retraite ? »",fx:{moral:5,trust:cfTrace("jubile","appel")},
-        get why(){ return cfSay("vasseur","« J'ai soixante-huit ans, et un genou qui en a quatre-vingts. » Un silence. « Et puis j'ai fini le dernier carnet. »")+"Il raccroche le premier. Comme toujours."; }},
+        get why(){ return cfSay("vasseur",p.cf.releve?"« Je suis arrivé ici à seize ans. Je ne suis jamais vraiment reparti. » Un silence. « Et puis j'ai fini le dernier carnet. »":"« J'ai soixante-huit ans, et un genou qui en a quatre-vingts. » Un silence. « Et puis j'ai fini le dernier carnet. »")+"Il raccroche le premier. Comme toujours."; }},
       {t:"Répondre que ton calendrier est trop chargé",fx:{form:2,moral:-2,trust:cfTrace("jubile","non")},
         why:"« Je comprends. » Il laisse ton nom sur la feuille de match quand même. Au crayon."}
     ]},
@@ -176,6 +176,7 @@ const CF_EPI = [
           :cfSeen("cfCarnet")?"Sur tes genoux, le carnet de Vasseur."
           :"Sur tes genoux, un carnet neuf. Il est arrivé par la poste, avec un mot à l'écriture penchée : « Tu verras, on n'écrit presque rien. R. V. »",
           "Tu portes un imperméable. Tu ne sais plus à quel moment tu en as acheté un.",
+          p.cf.releve?"Il y a des années, tu étais en bas, sous la même pluie, et c'est Vasseur qui te regardait d'ici.":"",
           cfSeen("cfParapluie")?"À tes pieds, un vieux parapluie aux baleines tordues. Au cas où.":"",
           m.nino&&m.nino!=="oubli"?"Sur la touche, c'est Nino qui a le sifflet.":"")
         +(s>=1?cfNar("Sacha s'assoit à côté de toi, deux cafés à la main.")+cfSay("sacha","« J'en vois un. Je ne te dirai pas lequel. »","Même essai que toi")

@@ -173,6 +173,7 @@ function endScreen(){
   <div class="card"><h3>Moments marquants</h3><ul class="log">${p.moments.map((m,i)=>({m,i,y:parseInt(m,10)||0})).sort((a,b)=>a.y-b.y||a.i-b.i).map(({m})=>`<li>${esc(m)}</li>`).join("")}</ul></div>`]
   ])}
   <button class="btn primary" onclick="${p.weekly?"weeklyScreen()":p.daily?"dailyScreen()":p.friend?"friendsScreen()":"startCentre(slot)"}">${p.friend?"Retour aux défis entre amis":p.weekly?"Retour au défi de la semaine":p.daily?"Retour au défi du jour":"Nouvelle carrière"}</button>
+  ${relBtn()}
   ${p.daily||p.friend?"":`<button class="btn" style="text-align:center;border-color:var(--accent)" onclick="startHeir()">👶 Continuer la dynastie<small>Ton enfant reprend le flambeau à 16 ans, dans cet emplacement</small></button>`}
   <button class="btn" style="text-align:center" onclick="exportCard(this)">🖼️ Télécharger ma carte en image</button>
   ${typeof filmVideoOk==="function"&&filmVideoOk()?`<button class="btn" style="text-align:center" onclick="exportFilm(this)">🎞️ Exporter le film en vidéo<small>Une trentaine de secondes, format vertical</small></button>`:""}
