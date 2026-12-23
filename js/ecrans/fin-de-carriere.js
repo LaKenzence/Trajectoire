@@ -84,7 +84,7 @@ function chooseAfter(k){
   const kids = p.vie?.kids||0, couple = p.vie?.couple;
   const t = `Tu t'installes au bord de la mer${kids?` avec ${kids>1?"tes enfants":"ton enfant"}`:""}${couple?" et la personne qui a toujours été là":""}. Tu joues encore en vétérans le dimanche, et tu marques toujours.`;
   p.after = {k,n:AFTER[k].n,t};
-  save(); endScreen();
+  save(); afterDone();
 }
 const afterStoryOpts = ()=>AFTER_STORIES[p.afterStory.k].steps[p.afterStory.i].ch;
 function afterStoryScreen(){
@@ -106,7 +106,7 @@ function afterStoryChoose(j){
   const tier = A.s>=3?2:A.s>=1?1:0;
   p.after = {k:A.k,n:AFTER[A.k].n,t:`${A.log.join(" ")} ${story.end[tier]()}`};
   delete p.afterStory;
-  save(); endScreen();
+  save(); afterDone();
 }
 
 /* ============ Bilan final ============ */
@@ -227,6 +227,7 @@ function careerFilmFrames(){
     fr.push(filmFrame("Toujours là",T("{Par}, dans la tribune, le jour de ton dernier match."),cfSay("par","« Je suis venu{e} à tous les matchs que j'ai pu. Les autres, je les ai regardés en cachette, le son coupé, le cœur à cent à l'heure. »")));
   }
   const cr = typeof crewFilmFrame==="function"?crewFilmFrame():null; if(cr) fr.push(cr);
+  if(p.cf?.epi?.done) fr.push(filmFrame("Des années plus tard","Un dimanche de pluie. Un carnet. Un nom de plus."));
   const t = careerTitles()[0], g = careerGrade();
   fr.push(`<section class="cf-frame"><span class="cf-age">${p.age} ans · ${p.seasons.length} saison${p.seasons.length>1?"s":""}</span><h1 class="cf-endt">« ${esc(t.n)} »</h1><p class="cf-ft">${esc(g.label)} · ${g.v}/100</p></section>`);
   return fr;
@@ -452,7 +453,7 @@ function endCoach(){
   const t = `${nPl(k.hist.length,"saison")} sur le banc, ${k.clubs.length} ${k.clubs.length>1?"clubs entraînés":"club entraîné"}${titles?`, ${nPl(titles,"trophée")} dont ${nPl(leagues,"titre")} de champion${cdc?` et ${nPl(cdc,"Coupe")} des Champions`:""}`:", sans trophée, mais avec le respect de tes joueurs"}. ${k.lvl>=85?"Les écoles d'entraîneurs étudient tes méthodes.":k.lvl>=70?"Un entraîneur respecté partout où il est passé.":"Le banc t'aura appris l'humilité."}`;
   p.after = {k:"coach",n:"Entraîneur",t};
   p.coachHist = k.hist; p.coachTrophies = k.trophies;
-  save(); endScreen();
+  save(); afterDone();
 }
 function coachCard(){
   if(!p.coachHist?.length) return "";

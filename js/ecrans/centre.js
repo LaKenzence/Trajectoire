@@ -37,9 +37,9 @@ const CF_WHO = {
 // les portraits (img/perso/, JPEG de 320 px) : on déclare ici ceux qui existent ; les autres prennent un visage de img/visages/
 const CF_PORTRAITS = new Set(["vasseur","kessler","sacha","nino","ferri","proche-gm","proche-mere","proche-pere","proche-frere","proche-soeur"]);
 function cfPortrait(who){ const k = who==="par"?"proche-"+cfC().par:who; return CF_PORTRAITS.has(k)?`img/perso/${k}.jpg`:null; }
-function cfSay(who,text){
+function cfSay(who,text,r){
   const w = CF_WHO[who], pic = cfPortrait(who);
-  const name = who==="par"?cfPar().appel:w.n, role = who==="par"?cfCap(cfPar().n):w.r;
+  const name = who==="par"?cfPar().appel:w.n, role = r||(who==="par"?cfCap(cfPar().n):w.r);
   return `<div class="cf-say cf-${who}">${pic?`<img class="cf-portrait" src="${pic}" alt="" width="60" height="60" decoding="async">`:npcAvatar("coequipier",w.n||who,46,w.col)}<div><b>${esc(name)}<small>${esc(role)}</small></b><p>${T(text)}</p></div></div>`;
 }
 const cfNar = (...ps)=>ps.filter(Boolean).map(x=>`<p class="cf-nar">${T(x)}</p>`).join("");
@@ -400,7 +400,7 @@ function cfToday(c){
   if(c.mem.ecole==="garde") L.push(T("Ton bac est rangé dans un tiroir. {Par} sait exactement lequel."));
   if(c.mem.ferri==="cafe") L.push(pro?"Dario Ferri a pris sa retraite l'an dernier. Le jour de son dernier match, il t'a tendu le brassard dans le vestiaire, sans un mot.":"Dario Ferri t'envoie un message à chaque anniversaire. Toujours le même : « Deux sucres. »");
   const mot = c.conf>=62?"Oui.":c.conf>=45?"Peut-être.":"Non.";
-  L.push(`Vasseur a pris sa retraite. Dans son vieux carnet, à la page de ton essai, il n'y a qu'une ligne : « ${c.mem.cel==="redemande"?"A redemandé le ballon.":mot} »`);
+  L.push(`Vasseur est toujours au bout du même couloir. Dans son vieux carnet, à la page de ton essai, il n'y a qu'une ligne : « ${c.mem.cel==="redemande"?"A redemandé le ballon.":mot} »`);
   return L;
 }
 function cfEndsSeen(){ try{ return JSON.parse(localStorage.getItem("trajectoire_centre_fins"))||{}; }catch(e){ return {}; } }
@@ -409,7 +409,7 @@ function cfRecordEnd(k){ const s = cfEndsSeen(); if(!s[k]){ s[k] = cfPrenom(); t
 /* ============ Les écrans ============ */
 function centreRender(html,label){
   // le jour de l'essai, il pleut aussi sur les écrans de texte
-  const rain = label==="Le jour de l'essai";
+  const rain = label==="Le jour de l'essai"||label==="Un dimanche de pluie";
   $("#app").innerHTML = `<div class="cf${rain?" cf-rain":""}"><div class="cf-top"><button class="linkbtn" onclick="home()">← Accueil</button><span>${label||"Le centre de formation"}</span></div><div class="fade" tabindex="-1">${typeof takeToast==="function"?takeToast():""}${html}</div></div>`;
   window.scrollTo(0,0);
   /** @type {HTMLElement} */ (document.querySelector("#app .fade"))?.focus?.({preventScroll:true});
@@ -822,9 +822,9 @@ CF_EVENTS.push(
 const cfSeasonsPro = ()=>p.seasons.length-(p.cf?.s0??0);
 const cfNinoTxt = ()=>{
   const m = cfM(), mine = (p.used||{}).cfNino;
-  if(mine) return `Ton protégé a vingt ans. Ce soir, il joue son premier match chez les pros. Contre ${esc(p.club.name)}. Contre toi. Dans le couloir, il ne sait pas s'il doit te serrer la main ou te sauter dans les bras.`+cfSay("nino","« Tu m'as appris à ne jamais regarder le banc. Ce soir, je vais regarder que toi. Désolé d'avance. »");
+  if(mine) return `Ton protégé a vingt ans. Ce soir, il joue son premier match chez les pros. Contre ${esc(p.club.name)}. Contre toi. Dans le couloir, il ne sait pas s'il doit te serrer la main ou te sauter dans les bras.${m.ninoMatch?" Dans son sac, il a gardé le billet du match où tu l'avais invité.":""}`+cfSay("nino","« Tu m'as appris à ne jamais regarder le banc. Ce soir, je vais regarder que toi. Désolé d'avance. »");
   if(m.nino==="oubli") return `Sur la feuille de match de l'adversaire, un nom qui ne te dit rien : Nino. Vingt ans, premier match chez les pros. À l'échauffement, il ne te quitte pas des yeux. Puis tu le vois : un vieux ballon dégonflé, posé au pied de son banc, comme un porte-bonheur. Le tiroir. La lettre. Ça te revient d'un coup.`;
-  return `Un message d'un numéro inconnu : « C'est Nino. Celui du ballon dégonflé. Je signe pro demain. Mon premier contrat. Je voulais que tu sois le premier à le savoir. » En pièce jointe, une photo floue : un gamin de neuf ans sous la pluie, un gribouillis sur un ballon. Ton gribouillis.`;
+  return `Un message d'un numéro inconnu : « C'est Nino. Celui du ballon dégonflé. Je signe pro demain. Mon premier contrat. Je voulais que tu sois le premier à le savoir. » En pièce jointe, une photo floue : un gamin de neuf ans sous la pluie, un gribouillis sur un ballon. Ton gribouillis.${m.ninoMatch?" Et une deuxième : le billet du match où tu l'avais invité, encadré.":""}`;
 };
 CF_EVENTS.push(
   {id:"cfNinoPro",scene:"vestiaire",weight:4,arc:[8,1],cond:()=>cfOnce("cfNinoPro")&&!!cfM().nino&&cfSeasonsPro()>=8&&!p.retired,
@@ -858,11 +858,11 @@ CF_EVENTS.push(
       +`L'enterrement a lieu sous la pluie, évidemment. Au fond du cimetière, une trentaine d'anciens du centre, des pros, des pas-pros, des gamins qui ont tout arrêté. ${cfM().vasseurAide==="venu"?"Le garçon que tu étais allé voir sur le banc de touche est là, en survêtement du Racing. Il a dix-neuf ans. Il te salue d'un signe de tête.":cfM().vasseurAide==="non"?"Quelqu'un te glisse à l'oreille que Vasseur avait gardé ton numéro dans son portefeuille. Il ne l'a jamais rappelé.":"Personne ne parle. Tout le monde a l'air d'attendre qu'il dise « Bien. Et moins bien. »"} À la sortie, sa fille te tend un vieux carnet à la couverture gondolée.`
       +cfSay("par","« Il avait écrit ton nom dessus. Juste ton nom. Elle a dit qu'il en avait un pour chacun. »"),
     ch:[
-      {t:"L'ouvrir à la première page, là, sous la pluie",fx:{moral:7,moment:()=>"Lit enfin ce que Vasseur avait écrit le jour de l'essai"},
-        get why(){ return `Ton nom, la date, « pluie ». Et en dessous, une seule ligne, soulignée deux fois : « ${cfM().penOk===false?"Il a raté. Il a regardé le ballon jusqu'au bout. Celui-là.":"Il a pris le ballon sans demander. Celui-là."} » Plus bas, d'une encre plus récente, une autre écriture tremblée : « Je ne m'étais pas trompé. »`; }},
-      {t:"Le donner au centre, pour les gamins d'aujourd'hui",fx:{moral:4,rep:2},
+      {t:"L'ouvrir à la première page, là, sous la pluie",fx:{moral:7,trust:()=>{ p.cf.mem.carnet = "lu"; return 0; },moment:()=>"Lit enfin ce que Vasseur avait écrit le jour de l'essai"},
+        get why(){ return `Ton nom, la date, « pluie ». Et en dessous, une seule ligne, soulignée deux fois : « ${({rate:"Il a raté. Il a regardé le ballon jusqu'au bout. Celui-là.",laisse:"Il a laissé le ballon à un autre. Il ne l'a pas quitté des yeux. Celui-là."})[cfM().essai]||"Il a pris le ballon sans demander. Celui-là."} » Plus bas, d'une encre plus récente, une autre écriture tremblée : « Je ne m'étais pas trompé. »`; }},
+      {t:"Le donner au centre, pour les gamins d'aujourd'hui",fx:{moral:4,rep:2,trust:()=>{ p.cf.mem.carnet = "donne"; return 0; }},
         why:"Il est sous une vitrine, maintenant, dans le couloir qui mène aux terrains. Les gamins passent devant tous les matins sans le regarder. Un jour, l'un d'eux s'arrêtera."},
-      {t:"Le garder fermé. Certaines choses doivent le rester",fx:{form:3,moral:2},
+      {t:"Le garder fermé. Certaines choses doivent le rester",fx:{form:3,moral:2,trust:()=>{ p.cf.mem.carnet = "ferme"; return 0; }},
         why:"Il est dans ton sac de match. Tu ne l'ouvres pas. Mais les soirs de grand match, tu poses la main dessus, dans le vestiaire, avant d'entrer."}
     ]},
   {id:"cfSachaAdieu",scene:"rival",weight:6,cond:()=>cfOnce("cfSachaAdieu")&&!!p.rival?.cf&&p.age>=31&&!p.retired,
@@ -894,11 +894,12 @@ CF_EVENTS.push(
         get why(){ return T("{Pr} raconte la pluie, l'homme au carnet, le penalty. Ce n'est pas tout à fait comme dans ton souvenir. {Pr} se souvient surtout de toi, avant le match, qui avais peur et ne voulais pas le montrer.")+" "+T("« Tu avais peur. Et tu y es allé quand même. C'est tout ce que j'ai retenu. »"); }}
     ]}
 );
-// la scène du fil due à ce moment de la saison (une par moment au plus), ou rien
+// la scène du fil due à ce moment de la saison (une par moment au plus), ou rien ; arc:[saison pro, moment minimum, dernière
+// saison possible] : sans troisième valeur, la scène ne peut sortir que cette saison-là
 function cfArcNext(){
   if(!p.cf||p.retired||p.daily||p.friend) return null;
   const idx = p.seasons.length-(p.cf.s0??0);
-  return CF_EVENTS.find(e=>e.arc&&e.arc[0]===idx&&p.evIdx>=e.arc[1]&&!ui.seenThisSeason?.includes(e.id)&&e.cond())||null;
+  return CF_EVENTS.find(e=>e.arc&&idx>=e.arc[0]&&idx<=(e.arc[2]??e.arc[0])&&p.evIdx>=e.arc[1]&&!ui.seenThisSeason?.includes(e.id)&&e.cond())||null;
 }
 EVENTS.push(...CF_EVENTS);
 

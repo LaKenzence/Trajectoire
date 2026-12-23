@@ -24,6 +24,7 @@ function makeOffers(){
     if(lc) offers.push({club:lc,years:1,salary:p.salary,loan:true});
   }
   chapterOffers(offers);
+  cfOffers(offers);
   return offers.sort((a,b)=>b.club.str-a.club.str);
 }
 function toOffseason(){

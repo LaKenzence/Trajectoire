@@ -488,6 +488,10 @@ test("à la retraite, le film de la carrière passe avant le bilan, avec les gen
   g.run(CENTRE_PUIS_CARRIERE);
   g.run(`p.seasons = [{y:"2028-29",age:18,club:p.club.name,cc:"FR",apps:30,goals:9,assists:3,clean:0,rating:"7.00",rank:3,lvl:70,tr:1}];
     p.moments.push("2031 · Ballon d'Étoile !"); p.retired = "test"; p.after = {k:"calme",n:"Profiter",t:"…"}; ui.quick = false; route();`);
+  // d'abord l'épilogue : un dimanche de pluie, un nom dans le carnet
+  assert.match(g.lastRender(), /Quarante gamins, trois places/);
+  g.run("for(let n=0;n<4;n++) cfEpiChoose(0)");
+  assert.strictEqual(g.run("p.cf.epi.done"), true);
   const film = g.lastRender();
   assert.match(film, /Le film de ta carrière/);
   assert.match(film, /Sacha/);
@@ -622,6 +626,84 @@ test("après le centre : les deux premières saisons pro ont leurs scènes écri
     for (const id of ["cfCasier", "cfNinoLettre", "cfVasseurAppel"]) assert.ok(seen.includes(id), `${out} : ${id} absent (${seen.join(" ")})`);
     assert.ok(seen.indexOf("cfCasier") < seen.indexOf("cfNinoLettre"), `${out} : ordre du fil`);
   }
+});
+
+// un joueur sorti du centre, à la saison pro voulue, avec les souvenirs voulus
+const apresCentre = (mem, { pos = "ATT", sacha = 0, out = "signe", saison = 0, used = {}, seed = 41 } = {}) => {
+  const g = createGame({ seed });
+  g.run(`startCentre("1"); ui.quick = true; p.name = "Léo Suite"; p.pos = "${pos}"; { const c = p.centre; c.out = "${out}"; c.mem = ${JSON.stringify(mem)}; c.sacha = ${sacha}; c.par = "gm"; c.i = CF_BEATS.length; } cfToCareer();
+    for(let i=0;i<${saison};i++) p.seasons.push({y:(2028+i)+"-"+(29+i),age:18+i,club:p.club.name,cc:"FR",apps:30,goals:5,assists:3,clean:0,rating:"7.00",rank:3,lvl:70,tr:0});
+    p.age = 18+${saison}; p.phase = "event"; p.evCount = 3; p.seeds = []; p.used = ${JSON.stringify(used)}; ui.seenThisSeason = [];`);
+  return g;
+};
+
+test("la suite du centre : Sacha revient entre les saisons 4 et 8, et le penalty rejoué dépend de celui de dix-huit ans", () => {
+  const vues = (mem, o) => {
+    const g = apresCentre(mem, { ...o, saison: 3 }), ids = [];
+    for (let s = 3; s <= 8; s++) {
+      g.run("p.evIdx = 0; ui.seenThisSeason = [];");
+      for (let k = 0; k < 2; k++) {
+        const id = g.run(`p.evIdx = ${k}; (()=>{ const e = cfArcNext(); if(!e) return ""; const vis = e.ch.filter(c=>!c.cond||c.cond()); if(vis.length<2) throw new Error("choix manquants : "+e.id);
+          const t = evText(e)+vis.map(c=>c.t+(c.why||"")+(c.risk?c.risk.good.txt+c.risk.bad.txt:"")).join(); if(/undefined|NaN|\\{\\w+\\}/.test(t)) throw new Error("texte cassé "+e.id+" : "+t);
+          ui.seenThisSeason.push(e.id); p.curEv = e.id; ui.quick = true; const i = e.ch.indexOf(vis[0]); applyFx(e.ch[i].risk?e.ch[i].risk.good:e.ch[i].fx); p.used[e.id] = 1; return e.id; })()`);
+        if (id) ids.push(id);
+      }
+      g.run("p.seasons.push({...p.seasons.at(-1)}); p.age++;");
+    }
+    return ids;
+  };
+  const tout = { dil: "sacha", nino: "mot", ferri: "cafe", genou: "cache", offre: "refuse", reseaux: "rit", casier: "garde", nuit: "porte", couvre: "ment" };
+  for (const pos of ["ATT", "GB"]) {
+    const ids = vues(tout, { pos });
+    for (const id of ["cfSachaMer", "cfSachaTemoin", "cfVasseurPart", "cfSachaPenalty", "cfGenou", "cfValmontRappel", "cfVideo", "cfPorte", "cfFerriCafe", "cfNinoPro"]) assert.ok(ids.includes(id), `${pos} : ${id} absent (${ids.join(" ")})`);
+    assert.ok(ids.indexOf("cfVasseurPart") < ids.indexOf("cfSachaPenalty"));
+  }
+  // sans les souvenirs correspondants, ces suites n'arrivent pas
+  assert.ok(!vues({}, { out: "valmont" }).some(id => ["cfGenou", "cfValmontRappel", "cfVideo", "cfPorte"].includes(id)));
+  // le ballon laissé à dix-huit ans revient ; gardé, il ne revient pas, sauf si l'amitié a tout rattrapé
+  const choix = (mem, sacha, pos) => apresCentre(mem, { sacha, pos, saison: 7, used: { cfVasseurPart: 1 } })
+    .run("(()=>{ const e = cfArcNext(); return e.id+' : '+e.ch.filter(c=>c.cond()).map(c=>c.t).join(' | '); })()");
+  assert.match(choix({ dil: "sacha" }, 0, "ATT"), /cfSachaPenalty.*Prendre le ballon/);
+  assert.match(choix({ dil: "sacha" }, 0, "GB"), /prendre sa place dans les buts/);
+  assert.match(choix({ dil: "moi" }, 0, "ATT"), /Lui souffler/);
+  assert.match(choix({ dil: "moi" }, 3, "ATT"), /Prendre le ballon/);
+});
+
+test("Valmont tient parole : dire oui au rappel amène l'offre l'été suivant, une seule fois", () => {
+  const g = apresCentre({ offre: "vasseur" }, { saison: 4 });
+  g.run(`p.flags.cfValmont = true; globalThis.__o = []; cfOffers(__o); cfOffers(__o);`);
+  assert.strictEqual(g.run("__o.length"), 1);
+  assert.strictEqual(g.run("__o[0].club.name"), "Olympique Valmont");
+});
+
+test("le carnet de Vasseur parle du penalty de l'essai, pas de celui du match du contrat", () => {
+  const ligne = (essai, penOk) => apresCentre({ essai, penOk }).run(`CF_EVENTS.find(e=>e.id==="cfCarnet").ch[0].why`);
+  assert.match(ligne("but", false), /Il a pris le ballon sans demander/);
+  assert.match(ligne("rate", true), /Il a raté/);
+  assert.match(ligne("laisse", true), /Il a laissé le ballon à un autre/);
+});
+
+test("l'épilogue suit toutes les vies d'après, survit à une reprise et ne se joue qu'une fois", () => {
+  for (const [mem, used, sacha] of [[{ essai: "rate", carnet: "lu", nino: "mot" }, { cfCarnet: 1, cfParapluie: 1 }, 2], [{ essai: "laisse" }, {}, 0], [{ essai: "but", carnet: "donne", nino: "oubli" }, { cfCarnet: 1 }, -2]]) {
+    for (let kid = 0; kid < 3; kid++) {
+      const g = apresCentre(mem, { saison: 5, used, sacha });
+      g.run(`ui.quick = false; p.retired = "test"; chooseAfter("calme");`);
+      assert.match(g.lastRender(), /Quarante gamins, trois places/);
+      g.run(`cfEpiChoose(1); cfEpiChoose(${kid}); globalThis.__n = p.cf.epi.nom; p = null; resume(slot);`);
+      assert.strictEqual(g.run("p.cf.epi.nom"), g.run("__n"));
+      assert.match(g.lastRender(), /Ton nom/);
+      g.run("cfEpiChoose(2); cfEpiChoose(0);");
+      assert.match(g.lastRender(), /Le film de ta carrière/);
+      g.run("filmEnd()");
+      assert.match(g.lastRender(), /Bilan de carrière/);
+      assert.ok(g.run("p.moments.some(m=>/un nom de plus dans le carnet/.test(m))"));
+      for (const h of g.renders) assert.doesNotMatch(h.replace(/<[^>]+>/g, " "), /undefined|NaN|\{\w+\}/);
+    }
+  }
+  // une carrière sans le centre va droit au bilan
+  const g = createGame({ seed: 8 });
+  g.run(`newPlayer({name:"Sans Centre",country:"FR",pos:"MIL",trait:"tech",origin:"quartier",ent:"ami",life:"pro"}); p.retired = "test"; chooseAfter("calme");`);
+  assert.match(g.lastRender(), /Bilan de carrière/);
 });
 
 test("un mini-jeu interrompu par un rechargement compte comme manqué, au même endroit seulement", () => {

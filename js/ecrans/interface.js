@@ -365,7 +365,7 @@ function routeScreen(){
   if(typeof uneFlush==="function") uneFlush();
   if(p.centre) return centreRoute();
   if(p.phase!=="match") ambient(false);
-  if(p.retired) return p.after?(!p.filmSeen&&!p.daily&&!p.friend&&!ui.quick?careerFilm():endScreen()):p.coach?coachRoute():afterScreen();
+  if(p.retired) return p.after?(typeof cfEpiDue==="function"&&cfEpiDue()?cfEpiScreen():!p.filmSeen&&!p.daily&&!p.friend&&!ui.quick?careerFilm():endScreen()):p.coach?coachRoute():afterScreen();
   if(p.phase==="tirage") return tirageScreen();
   if(p.phase==="goal") return goalScreen();
   if(p.phase==="event") return eventScreen();
@@ -468,7 +468,7 @@ function choose(i){
   const e = EVENTS.find(x=>x.id===p.curEv), c = e.ch[i];
   let txt, deltas;
   if(c.mini&&ui.forced==null&&!ui.quick&&typeof Penalty!=="undefined"&&minisOn("pen")){
-    const opp = pick(CLUBS.filter(x=>x.country===p.club.country&&x.name!==p.club.name));
+    const opp = c.opp?c.opp():pick(CLUBS.filter(x=>x.country===p.club.country&&x.name!==p.club.name));
     playMini(c.mini,MINI_TITLES[c.mini],opp).then(ok=>{ ui.forced = ok; choose(i); });
     return;
   }
