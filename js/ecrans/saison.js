@@ -152,7 +152,8 @@ function seasonScreen(){
   render(`${tip("season")}<div class="muted">Bilan de la saison ${p.seasons.at(-1).y}</div>
   <button class="btn story-btn" onclick="seasonStoryOpen()">📖 Ta saison en 5 cartes</button>
   <div class="paper"><div class="mast"><span>Le Quotidien du Ballon</span><span>${p.year+1}</span></div><h3>${h[0]}</h3><p>${h[1]}</p></div>
-  ${L.calm?`<div class="card pace calm"><span class="pace-k">⏩ Saison de transition</span><p>${L.match?`Match clé : ${esc(L.match.title)} · <b>${L.match.score}${L.match.tab||""}</b>, ${{w:"une victoire",d:"un match nul",l:"une défaite"}[L.match.res]}${L.match.myG?`, avec ${L.match.myG} but${L.match.myG>1?"s":""} de toi`:""}.`:"Une saison sans histoires."}</p></div>`:""}
+  ${tabsHtml("season","Bilan de la saison",[
+  ["resume","Résumé",`${L.calm?`<div class="card pace calm"><span class="pace-k">⏩ Saison de transition</span><p>${L.match?`Match clé : ${esc(L.match.title)} · <b>${L.match.score}${L.match.tab||""}</b>, ${{w:"une victoire",d:"un match nul",l:"une défaite"}[L.match.res]}${L.match.myG?`, avec ${L.match.myG} but${L.match.myG>1?"s":""} de toi`:""}.`:"Une saison sans histoires."}</p></div>`:""}
   ${typeof cfSeasonCard==="function"?cfSeasonCard(L):""}
   ${storyCard()}
   ${L.tr.length?`<div class="card celebrate"><div class="tr-anim" aria-hidden="true"></div>${L.tr.map(t=>`<div class="trophy" style="font-size:1.1rem">🏆 ${t}</div>`).join("")}</div>`:""}
@@ -173,18 +174,18 @@ function seasonScreen(){
     <div class="delta">${ds}</div>
     ${L.proj?`<p class="proj-end">${L.proj.i} <b>Projet de la saison · ${esc(L.proj.n)}</b><br>${esc(L.proj.t)}</p>${L.proj.d.length?`<div class="delta">${deltaHtml(L.proj.d)}</div>`:""}`:""}
     ${L.d.moral<=-6||L.d.rep<=-5?`<p class="muted" style="margin:6px 0 0;font-size:.85rem">${[L.d.moral<=-6?"L'euphorie retombe : ton moral suit la saison que tu viens de vivre.":"",L.d.rep<=-5?"On oublie vite : ta réputation suit ce que tu montres sur le terrain.":""].filter(Boolean).join(" ")}</p>`:""}
-  </div>
-  ${r?`<div class="card"><h3>⚔️ Ton rival : ${esc(p.rival.name)} ${flag(p.rival.country)}</h3>
+  </div>`],
+  ["classement","Classement",L.full?standingsHtml(L):""],
+  ["matchs","Matchs",`${L.cdc?cdcHtml(L.cdc):""}${L.cal?calendarHtml(L.cal):""}`],
+  ["monde","Monde",`${r?`<div class="card"><h3>⚔️ Ton rival : ${esc(p.rival.name)} ${flag(p.rival.country)}</h3>
     <div class="vs"><b class="${p.lvl>=r.lvl?"w":""}">${p.lvl}</b><span class="lbl">niveau</span><b class="${r.lvl>p.lvl?"w":""}">${r.lvl}</b>
     ${p.pos==="GB"?`<b class="${L.clean>=r.clean?"w":""}">${L.clean}</b><span class="lbl">clean sheets</span><b class="${r.clean>L.clean?"w":""}">${r.clean}</b>`:`<b class="${L.goals>=r.goals?"w":""}">${L.goals}</b><span class="lbl">buts</span><b class="${r.goals>L.goals?"w":""}">${r.goals}</b>`}
     <b>${L.assists}</b><span class="lbl">passes</span><b>${r.assists}</b></div>
     <p class="muted" style="margin:8px 0 0">${flag(r.cc)} ${esc(r.club)}${r.note?` · <b style="color:var(--text)">Il ${r.note}.</b>`:""}</p></div>`:""}
-  ${L.cal?calendarHtml(L.cal):""}
   ${L.ballon?ballonHtml(L.ballon):""}
   ${L.ballon&&L.ballon.myRank<=5?`<button class="btn" style="text-align:center" onclick="ceremonyOpen()">🎬 Revoir la cérémonie du Ballon d'Étoile</button>`:""}
-  ${L.cdc?cdcHtml(L.cdc):""}
-  ${L.full?standingsHtml(L):""}
-  ${L.news?newsHtml(L.news):""}
+  ${L.news?newsHtml(L.news):""}`,!!(r?.note||L.ballon)]
+  ])}
   ${p.tourney&&!p.tourney.done?`<button class="btn primary" onclick="startTourney()">✈️ Partir ${esc(tAu(p.tourney.name))} →</button>`:`<button class="btn primary" onclick="toOffseason()">Passer à l'intersaison →</button>`}`);
   if(L.tr.length){ playLottie("trophee",document.querySelector(".tr-anim"),false); if(!ui.confettiShown){ ui.confettiShown = true; confetti(); } }
   // nommé au Ballon d'Étoile : la cérémonie s'ouvre d'elle-même, une seule fois

@@ -73,7 +73,7 @@ dico("en", {
 "Le match clé se joue en quatre actions. « Plutôt sûr », « Risqué » et « Très risqué » indiquent tes chances. À la mi-temps, tu donnes la consigne":"The key match is played in four actions. “Fairly safe”, “Risky” and “Very risky” show your odds. At half-time, you give the instruction",
 "Le bilan montre tes stats, le classement, ton objectif et ton rival. « Ma carte », en haut, résume toute ta carrière":"The review shows your stats, the table, your goal and your rival. “My card”, at the top, sums up your whole career",
 "Les actions marquées « À jouer » lancent un mini-jeu. Tu peux t'y entraîner au calme depuis l'accueil (Centre d'entraînement), ou les désactiver":"Actions marked “Playable” start a mini-game. You can practise them in peace from the home screen (Training centre), or turn them off",
-"L'été, tu restes ou tu pars : négocie les offres, lance une bataille d'enchères quand deux clubs te veulent, et dépense tes points de talent plus bas":"In summer, you stay or you go: negotiate offers, start a bidding war when two clubs want you, and spend your talent points below",
+"L'été, tu restes ou tu pars : négocie les offres, lance une bataille d'enchères quand deux clubs te veulent, et dépense tes points de talent dans l'onglet Talents":"In summer, you stay or you go: negotiate offers, start a bidding war when two clubs want you, and spend your talent points in the Talents tab",
 "Compris":"Got it","Taille du texte : {n:0} %":"Text size: {0}%",
 "Mini-jeux : tous":"Mini-games: all","Mini-jeux : coups de pied arrêtés seulement":"Mini-games: set pieces only","Mini-jeux : désactivés":"Mini-games: off",
 "Navigation":"Navigation","Carrière":"Career","Téléphone":"Phone","Menu":"Menu","Ma vie":"My life","Agent, famille, logement, placements":"Agent, family, home, investments",
@@ -962,4 +962,10 @@ dico("en", {
 "En plein vol, glisse sur le côté : le ballon tourne":"In flight, swipe sideways: the ball bends",
 "Attends de voir le ballon, puis touche là où il va":"Wait until you see the ball, then tap where it's going",
 "SORTI":"KEPT OUT"
+});
+
+/* ============ Bilan de saison et intersaison en onglets ============ */
+dico("en", {
+"Bilan de la saison":"Season review","Contrat":"Contract",
+"À choisir avant de signer ou de rester":"To choose before you sign or stay","Ta rééducation":"Your rehab","Un talent":"A talent"
 });
