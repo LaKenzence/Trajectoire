@@ -36,7 +36,9 @@ const ACH = [
  {id:"joignable",i:"📞",n:"Toujours joignable",d:"Répondre à 8 appels urgents",t:s=>s.urgents>=8},
  {id:"famille",i:"🏡",n:"Bonheur simple",d:"Se marier et avoir 3 enfants pendant sa carrière",t:s=>s.married&&s.kids>=3},
  {id:"cinq",i:"🎯",n:"Cinq sur cinq",d:"Réussir un sans-faute aux 5 du jour",t:()=>cinqLoad().perfect>0},
- {id:"serie7",i:"🔥",n:"Assidu",d:"Jouer les 5 du jour sept jours de suite",t:()=>cinqLoad().best>=7}
+ {id:"serie7",i:"🔥",n:"Assidu",d:"Jouer les 5 du jour sept jours de suite",t:()=>cinqLoad().best>=7},
+ {id:"complet",i:"🏅",n:"Athlète complet",d:"Décrocher une médaille à l'entraînement dans chaque mini-jeu",t:()=>medalDone().all},
+ {id:"or5",i:"🥇",n:"Pluie d'or",d:"Décrocher 5 médailles d'or à l'entraînement",t:()=>medalDone().gold>=5}
 ];
 function loadHof(){ try{ return JSON.parse(localStorage.getItem("trajectoire_hof"))||{ach:{},careers:[]}; }catch(e){ return {ach:{},careers:[]}; } }
 function saveHof(h){ try{ localStorage.setItem("trajectoire_hof",JSON.stringify(h)); }catch(e){} }

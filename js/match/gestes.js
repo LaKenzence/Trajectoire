@@ -8,8 +8,9 @@ const Gestes = (() => {
   const ev = (w, n, d) => w.events.push({ n, ...d });
   const RATE = .8333 / .54, STILL = 1.1;
   function finish(w, ok, why) { if (w.res) return; w.phase = "over"; w.res = { success: ok, why, goal: null, at: w.t }; ev(w, ok ? "gagne" : "perdu", { why }); }
+  // s : ton niveau ; v : ce que te laisse l'adversaire ; e : le duel entre les deux
   const base = (o, x) => ({ kind: o.kind, finish: false, t: 0, phase: "run", steer: 0, steerZ: 0, events: [], res: null, shot: null, defs: [], beaten: 0,
-    s: cl(o.skill ?? .5, 0, 1), pr: cl(o.pressure || 0, 0, 1), ball: { x: 0, y: .11, z: 0 }, ...x });
+    s: cl(o.skill ?? .5, 0, 1), v: Foe.ease(o), e: Foe.even(o), pr: cl(o.pressure || 0, 0, 1), ball: { x: 0, y: .11, z: 0 }, ...x });
   // avance un corps vers la vitesse voulue
   function drive(m, vx, vz, dt, k = 9) { m.vx += (vx - m.vx) * Math.min(1, dt * k); m.vz += (vz - m.vz) * Math.min(1, dt * k); m.x += m.vx * dt; m.z += m.vz * dt; }
   function goTo(m, x, z, v, dt) { const dx = x - m.x, dz = z - m.z, l = Math.hypot(dx, dz) || 1, k = v * Math.min(1, l / .8); drive(m, dx / l * k, dz / l * k, dt); return l; }
@@ -31,7 +32,7 @@ const Gestes = (() => {
     create(o) {
       const x = rnd(-3, 3), side = Math.random() < .5 ? -1 : 1;
       const w = base(o, { att: body(x, 32, { tx: x, next: .7, vz: -5 }), me: body(x + side * .3, 36.2, { vz: -5, st: "run", at: 0 }), tries: 0 });
-      w.reach = .5 + w.s * .22 - w.pr * .06; w.vMe = 7 + w.s * .7; w.vAtt = 5.5 + w.pr * .35; return w;
+      w.reach = .5 + w.s * .22 - w.pr * .06; w.vMe = 7 + w.s * .7; w.vAtt = 5.5 + w.pr * .35 + (w.s - w.v) * .5; return w;
     },
     // l'angle de la glissade : vers l'endroit où sera le ballon
     angle(w) { const m = w.me, T = .24; return cl(Math.atan2(w.ball.x + w.att.vx * T - m.x, -(w.ball.z + w.att.vz * T - m.z)), -1.15, 1.15); },
@@ -99,7 +100,7 @@ const Gestes = (() => {
     const k = o.kind, s = Math.random() < .5 ? -1 : 1, gb = k === "aerien", up = k === "tete";
     const w = base(o, { phase: "wait", side: s, from: { x: s * rnd(17, 20), z: up ? 1.5 : rnd(8, 13) }, to: gb ? { x: rnd(-3.6, 3.6), z: rnd(3.2, 5.6) } : { x: rnd(-4, 4), z: up ? rnd(5.5, 8) : rnd(5.5, 9) }, jumpAt: null, jumps: 0, mark: 0 });
     w.at = .7; w.T = rnd(2, 2.35) - w.pr * .15; w.hc = gb ? 2.55 : 2.2;
-    w.win = .09 + w.s * .07 - w.pr * .02; w.R = .8 + w.s * .35 - w.pr * .1; w.v = (gb ? 4.7 : 5.2) + w.s * .8;
+    const c = lerp(w.e, w.v, .4); w.win = .062 + c * .12 - w.pr * .02; w.R = .72 + c * .5 - w.pr * .1; w.v = (gb ? 4.7 : 5.2) + w.s * .8;
     const a = rnd(-.9, .9) + (up ? 0 : Math.PI), d = rnd(4.2, 5.4);
     w.me = gb ? body(0, .9, {}) : body(cl(w.to.x + Math.sin(a) * d, -8, 8), Math.max(1.6, w.to.z + Math.cos(a) * d), {});
     w.att = body(w.to.x - s * rnd(2.5, 4), w.to.z + (up ? -1.5 : rnd(2.5, 4)), {});
@@ -204,7 +205,7 @@ const Gestes = (() => {
     create(o) {
       const w = base(o, { me: body(rnd(-1.5, 1.5), 36, { vz: -3 }), mates: [body(-6.5, 26, { ph: rnd(0, 6) }), body(6, 24, { ph: rnd(0, 6) })], bx: 0 });
       w.foes = [body(rnd(-2, 2), 27.5, {}), body(-3.4, 30, { ph: rnd(-.5, .5), sp: rnd(1.6, 2.1) }), body(3.2, 29.5, { ph: Math.PI + rnd(-.5, .5), sp: rnd(1.6, 2.1) })];
-      w.reach = lerp(1.2, .95, w.s) + w.pr * .1; w.press = 2.5 + w.pr * .5 - w.s * .4; w.lanes = [false, false]; return w;
+      w.reach = lerp(1.2, .95, w.v) + w.pr * .1; w.press = 2.5 + w.pr * .5 - w.v * .4; w.lanes = [false, false]; return w;
     },
     // où le coéquipier recevra le ballon, et le défenseur qui peut couper la ligne
     lane(w, i) {
@@ -229,7 +230,7 @@ const Gestes = (() => {
       w.foes.forEach((d, j) => {
         if (!j) { const l = Math.hypot(m.x - d.x, m.z - d.z); goTo(d, m.x, m.z, w.res || w.pass ? 0 : l > 7 ? 1.8 : w.press, dt); return; }
         // les deux autres coupent les lignes, mais n'y sont jamais longtemps
-        const q = w.mates[j - 1], u = .52, dx = q.x - m.x, dz = q.z - m.z, l = Math.hypot(dx, dz) || 1, o = Math.sin(w.t * d.sp + d.ph) * lerp(1.75, 2.1, w.s);
+        const q = w.mates[j - 1], u = .52, dx = q.x - m.x, dz = q.z - m.z, l = Math.hypot(dx, dz) || 1, o = Math.sin(w.t * d.sp + d.ph) * lerp(1.75, 2.1, w.v);
         if (w.pass && w.pass.cut && w.pass.cut.j === j) goTo(d, w.pass.cut.x, w.pass.cut.z, 6, dt); else goTo(d, m.x + dx * u - dz / l * o, m.z + dz * u + dx / l * o, 5.2, dt);
       });
       if (!w.pass) {
@@ -270,7 +271,7 @@ const Gestes = (() => {
     cast: [{ id: "me", team: "us", you: true }, { id: "m0", team: "us", number: 7 }, { id: "d0", team: "them", number: 8 }, { id: "d1", team: "them", number: 3 }, { id: "gk", team: "them", gk: true, number: 1 }],
     create(o) {
       const s = Math.random() < .5 ? -1 : 1, w = base(o, { side: s, me: body(-s * 11, 40, {}), wing: body(s * 11, 31, { vz: -3 }), press: body(-s * 5, 29, {}), back: body(s * 9, 23, {}), pow: null });
-      w.fly = 1.55; w.tol = 1.7 + w.s * 1.7 - w.pr * .5; w.vp = 2.3 + w.pr * .4 - w.s * .3; w.rate = 1 / (1.5 + w.s * .35); return w;
+      w.fly = 1.55; w.tol = 1.7 + w.e * 1.7 - w.pr * .5; w.vp = 2.3 + w.pr * .4 - w.v * .3; w.rate = 1 / (1.5 + w.s * .35); return w;
     },
     // le point de rendez-vous : là où sera l'ailier à la retombée ; la puissance donne la longueur sur cette ligne
     drop(w) { const q = w.wing, x = q.x, z = Math.max(9, q.z - 4.3 * w.fly), dx = x - w.ball.x, dz = z - w.ball.z, d = Math.hypot(dx, dz), L = lerp(9, 42, cl(w.pow ?? 0, 0, 1)); return { x: w.ball.x + dx / d * L, z: w.ball.z + dz / d * L, off: L - d, tx: x, tz: z, d }; },
