@@ -969,3 +969,25 @@ dico("en", {
 "Bilan de la saison":"Season review","Contrat":"Contract",
 "À choisir avant de signer ou de rester":"To choose before you sign or stay","Ta rééducation":"Your rehab","Un talent":"A talent"
 });
+
+/* ============ La ligue entre potes ============ */
+dico("en", {
+"Ligue entre potes":"Friends league","Les mêmes 5 du jour, un champion chaque semaine":"The same Daily 5, a champion every week","Les mêmes 5 du jour pour tous":"The same Daily 5 for everyone",
+"Invite tes potes pour lancer la ligue":"Invite your friends to get the league going","Nouvelle semaine, tout le monde repart à zéro":"New week, everyone starts from zero","Ta place : {0} sur {1}":"Your place: {0} of {1}","en tête, {n:0} pts":"leading, {0} pts","pts":"pts",
+"Crée ton groupe : les mêmes gestes chaque jour, un classement et un champion chaque semaine":"Set up your group: the same moves every day, a table and a champion every week","Créer une ligue":"Create a league",
+"Envoi de ton score…":"Sending your score…","Hors connexion : ton score partira dès que possible":"Offline: your score will be sent as soon as possible","Voir la ligue":"See the league","Hors connexion : voici le dernier classement reçu":"Offline: this is the last table received",
+"Champion de la semaine dernière":"Last week's champion","Champions de la semaine dernière":"Last week's champions","Le titre est à toi. Défends-le":"The title is yours. Defend it","À toi de lui reprendre le titre":"Go and take that title",
+"Mes ligues":"My leagues","Il ne manque que tes potes":"All that's missing is your friends","Envoie-leur le lien : un clic, un pseudo, et ils sont dans la ligue":"Send them the link: one click, one nickname, and they're in the league","Inviter mes potes":"Invite my friends","Ou donne-leur le code":"Or give them the code",
+"Jouer les 5 du jour":"Play the Daily 5","Classement de la semaine":"This week's table","{0} sur {1} ont joué aujourd'hui":"{0} of {1} have played today",
+"Un point par geste réussi. À égalité, les sans-faute départagent. Le champion est sacré dimanche à minuit":"One point per move landed. Perfect days break ties. The champion is crowned on Sunday at midnight",
+"Envoyer le classement":"Send the table","Le code de la ligue":"League code","Envoyer le lien":"Send the link","Gérer la ligue":"Manage the league","Créer ou rejoindre une autre ligue":"Create or join another league",
+"Monte ton groupe. Chaque jour, vous jouez les mêmes cinq gestes. Chaque dimanche soir, un champion":"Build your group. Every day, you all play the same five moves. Every Sunday night, a champion",
+"Ton pseudo":"Your nickname","Tes potes le verront dans le classement":"Your friends will see it in the table","Nom de la ligue":"League name","Créer ma ligue":"Create my league","Rejoindre une ligue":"Join a league","Code envoyé par ton pote":"Code from your friend",
+"Un pote t'invite dans sa ligue":"A friend invites you to their league","On va chercher la ligue…":"Finding the league…","Réessayer":"Try again","Chaque jour, les mêmes cinq gestes pour toute la ligue. Chaque dimanche soir, un champion":"Every day, the same five moves for the whole league. Every Sunday night, a champion",
+"Déjà dans la ligue":"Already in the league","Rejoindre la ligue":"Join the league","Rejoins ma ligue « {0} » sur Trajectoire : les mêmes 5 gestes chaque jour, un champion chaque semaine":"Join my league “{0}” on Trajectoire: the same 5 moves every day, a champion every week","Trajectoire · Ligue « {0} »":"Trajectoire · “{0}” league",
+"Lien copié":"Link copied","Classement copié":"Table copied","Changer mon pseudo":"Change my nickname","Retirer un joueur":"Remove a player","Quitter la ligue":"Leave the league",
+"Retirer pour de bon ? Touche encore pour confirmer":"Remove for good? Tap again to confirm","Quitter la ligue ? Touche encore pour confirmer":"Leave the league? Tap again to confirm",
+"Aucune ligue avec ce code. Vérifie-le avec ton pote":"No league with this code. Check it with your friend","Choisis un pseudo de 2 à 16 caractères":"Pick a nickname of 2 to 16 characters","Choisis un nom de ligue de 2 à 24 caractères":"Pick a league name of 2 to 24 characters",
+"Tu joues déjà dans 5 ligues, c'est le maximum":"You already play in 5 leagues, that's the maximum","Cette ligue est complète : 30 joueurs maximum":"This league is full: 30 players at most","Le capitaine de cette ligue t'en a retiré":"The captain of this league removed you",
+"Trop d'inscriptions en ce moment. Réessaie dans une heure":"Too many sign-ups right now. Try again in an hour","Pas de connexion au classement. Vérifie ton réseau et réessaie":"Can't reach the table. Check your connection and try again"
+});

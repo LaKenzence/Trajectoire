@@ -92,6 +92,7 @@ Le jeu est écrit en français, la langue de référence ; l'anglais se choisit 
 | `entrainement.js` | Centre d'entraînement et statistiques des mini-jeux (envoyées au stockage partagé, collection `minis`) |
 | `defi-amis.js` | Défi entre amis : un code AMI-XXXXXX pour rejouer le même départ, envoyé comme lien (`?defi=AMI-XXXXXX` ouvre directement le défi) |
 | `cinq.js` | Les 5 du jour : cinq mini-jeux tirés de la date, les mêmes pour tous, un seul essai ; série de jours, résultat à partager en carrés, lien `?cinq=1` (`trajectoire_cinq`) |
+| `ligue.js` | La ligue entre potes : un groupe qui joue les mêmes 5 du jour, classement du lundi au dimanche, champion de la semaine, lien d'invitation `?ligue=CODE` (`trajectoire_ligue`). Les scores passent par le service en ligne décrit dans « La ligue entre potes » plus bas |
 | `hiver.js` | Mercato d'hiver jouable et rééducation après une blessure |
 | `vestiaire.js` | Le vestiaire visible : coéquipiers, humeurs, pote, jaloux, capitaine |
 | **`js/match/`** | |
@@ -135,6 +136,16 @@ Les scripts sont des scripts classiques qui partagent le même espace global : l
 - **Un dialogue de match** : un objet de plus dans `MATCH_TALKS` (`dialogues.js`), avec une condition sur le match et des réponses (`boost`, `calm`, `moral`, `rep`, `form` ou `risk`).
 - Les emojis passent par `EMOJI_IC` (`habillage.js`) : un emoji sans icône disparaît à l'affichage, et un test le signale.
 - Lancer `npm test` ensuite : le bot passe par le nouveau contenu au fil des carrières.
+
+## La ligue entre potes
+
+Les scores de la ligue vivent dans une base [Supabase](https://supabase.com) (le plan gratuit suffit). `serveur/ligue.sql` contient tout le service : les tables, dans un schéma privé que l'API n'expose pas, et les six fonctions que le jeu appelle.
+
+1. Dans Supabase, *SQL Editor* : coller `serveur/ligue.sql` et l'exécuter. Le relancer après une modification met les fonctions à jour sans toucher aux scores.
+2. Dans `js/ecrans/ligue.js`, remplir `LIGUE` avec l'adresse du projet et sa clé publique (*publishable*, jamais la clé *secret*). Tant que l'adresse est vide, la ligue n'apparaît pas dans le jeu.
+3. Pour vérifier le service sur une base Postgres : `psql -v ON_ERROR_STOP=1 -f serveur/ligue-test.sql` (tout est annulé à la fin).
+
+Un joueur n'a pas de compte : son navigateur garde une clé secrète, reprise dans l'export des sauvegardes. Le jeu annonce lui-même ses scores, donc un tricheur décidé peut mentir : la ligue est faite pour des potes. Un projet Supabase gratuit se met en pause après une semaine sans aucune visite ; il se relance depuis son tableau de bord.
 
 ## Publier
 

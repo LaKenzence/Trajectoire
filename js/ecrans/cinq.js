@@ -117,6 +117,7 @@ function cinqEnd(d,fresh){
     <div class="card cinq-res${n>=4?" celebrate":""}"><div class="cinq-score"><b>${n}</b><span>/5</span></div><h2>${CINQ_VERDICT[n][0]}</h2><p>${CINQ_VERDICT[n][1]}</p>${cinqPips(r)}
       <button class="btn primary" onclick="cinqShare(this,'${d}')">📤 Défier mes amis</button></div>
     ${news.map(a=>`<div class="card celebrate"><div class="ach new"><span class="i">${a.i}</span><div><b>${a.n}</b><small>${a.d}</small></div></div></div>`).join("")}
+    ${ligueBloc()}
     <div class="train-tally"><span><b>${cinqStreak(s,d)}</b>série en cours</span><span><b>${s.best}</b>meilleure série</span><span><b>${s.perfect}</b>sans-faute</span></div>
     <div class="card"><h3>Tes résultats</h3><div class="cinq-dist">${s.dist.map((x,i)=>({x,i})).reverse().map(({x,i})=>`<span>${i}/5</span><i class="${i===n?"me":""}" style="width:${Math.max(8,x/max*100)}%">${x}</i>`).join("")}</div></div>
     <div class="card"><h3>Le match du jour</h3><ul class="cinq-list">${P.kinds.map((k,i)=>`<li class="${r[i]?"ok":"ko"}"><small>${CINQ_MIN[i]}</small><span>${MINIS[k].n}</span>${ic(r[i]?"check":"x")}</li>`).join("")}</ul></div>
