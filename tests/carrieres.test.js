@@ -117,6 +117,30 @@ test("le centre d'entraînement s'affiche et les mini-jeux joués sont comptés 
   assert.strictEqual(g.run("JSON.stringify(loadMiniStats())"), JSON.stringify({ dribble: { n: 2, ok: 1 } }));
 });
 
+test("médailles d'entraînement : il faut la série entière, une médaille haute vaut les plus basses, les records restent", () => {
+  const g = createGame(), j = e => JSON.parse(g.run(`JSON.stringify(${e})`));
+  assert.deepStrictEqual(j(`recordStreak("dribble", 0, 2)`), { medal: 0, record: false });
+  assert.deepStrictEqual(j(`recordStreak("dribble", 0, 3)`), { medal: 1, record: true });
+  assert.deepStrictEqual(j(`recordStreak("dribble", 0, 1)`), { medal: 0, record: false }, "une série plus courte ne change rien");
+  assert.deepStrictEqual(j(`recordStreak("fk", 2, 2)`), { medal: 3, record: false }, "deux coups francs suffisent");
+  assert.deepStrictEqual(j(`[medalOf("dribble"), medalOf("fk"), medalOf("tete")]`), [{ m: 1, b: [3, 0, 0] }, { m: 3, b: [0, 0, 2] }, { m: 0, b: [0, 0, 0] }]);
+  assert.strictEqual(g.run("medalDone().n"), 4);
+  assert.strictEqual(g.run("!!loadHof().ach.complet"), false);
+  g.run(`Object.keys(MINIS).forEach(k => recordStreak(k, 2, 3))`);
+  assert.strictEqual(g.run("loadHof().ach.complet && loadHof().ach.or5"), true, "les succès tombent tout de suite");
+  g.run("trainingScreen()");
+  assert.match(g.lastRender(), /<b>39<\/b>\/39/);
+});
+
+test("le niveau de l'adversaire monte avec la force de l'équipe d'en face", () => {
+  const g = createGame({ seed: 3 });
+  g.run(`newPlayer({name:"Niveau Test",country:"FR",pos:"ATT",trait:"tech",origin:"quartier",ent:"ami",life:"pro"});`);
+  const l = JSON.parse(g.run(`JSON.stringify((p.centre = null, p.hard = false, [40, 55, 70, 85, 99].map(str => Foe.of({ str }))))`));
+  l.forEach((v, i) => { assert.ok(v >= 0 && v <= 1); if (i) assert.ok(v > l[i - 1], `${v} après ${l[i - 1]}`); });
+  assert.strictEqual(g.run(`p.hard = true; Foe.of({ str: 70 }) > ${l[2]}`), true);
+  assert.strictEqual(g.run(`Foe.ease({ skill: .3 })`), 0.3, "sans adversaire connu, il est à ton niveau");
+});
+
 test("le mercato d'hiver et la rééducation apparaissent au fil des carrières", () => {
   let winter = 0, rehab = 0;
   for (let s = 500; s < 530; s++) {
