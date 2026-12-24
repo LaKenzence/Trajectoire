@@ -63,7 +63,7 @@ const ADIEU_STEPS = [
   {img:"img/vestiaire-pros.webp",alt:"Le vestiaire avant le match",txt:()=>`Ton maillot est pendu à sa place. Quelqu'un en a repassé le col. ${p.adieu.next.k==="conc"||p.adieu.next.k==="releve"?`${adNext()} s'est assis sur le banc des remplaçants. Il l'a demandé lui-même. « Ce soir, c'est ton poste. Je le reprends demain. »`:`Dans un coin, ${adNext()} n'ose pas parler. C'est lui qui entrera à ta place, tout à l'heure.`} L'arbitre frappe à la porte. Trois minutes.`,
     ch:[{t:"Prendre la parole",go:()=>{ p.adieu.mem.rite = "parole"; return "Tu avais préparé deux pages. Tu les plies en quatre. « J'ai eu peur avant chaque match. Tous. Ce soir aussi. Ne le dites à personne. » Il y a un silence, puis quelqu'un tape dans ses mains, puis tout le monde."; }},
         {t:"Lacer tes crampons, comme toujours",go:()=>{ p.adieu.mem.rite = "lacets"; return "Le gauche d'abord. Toujours le gauche d'abord. Le vestiaire s'est tu, on n'entend que les lacets. Tu fais un double nœud. Tu n'as jamais fait de double nœud."; }},
-        {t:"Passer le brassard au plus jeune",go:()=>{ p.adieu.mem.rite = "brassard"; return `On te l'avait gardé. Tu le passes au bras de ${adNext()}. Il est trop grand, il glisse. « On s'y fait », tu lui dis. « Enfin, non. Mais on fait semblant. »`; }}]},
+        {t:"Passer le brassard au plus jeune",go:()=>{ p.adieu.mem.rite = "brassard"; return `On te l'avait gardé. Tu le passes au bras ${deN(adNext())}. Il est trop grand, il glisse. « On s'y fait », tu lui dis. « Enfin, non. Mais on fait semblant. »`; }}]},
   /* la tribune */
   {img:"img/tunnel.webp",alt:"Le tunnel qui mène à la pelouse",txt:()=>`Le bruit arrive avant la lumière. ${p.adieu.crowd.toLocaleString("fr-FR")} personnes. Tu en cherches quelques-unes des yeux.`,after:()=>adieuGens(),
     ch:[{t:"Entrer sur la pelouse",primary:true,go:()=>""}]},
@@ -74,13 +74,13 @@ const ADIEU_STEPS = [
       DEF:"Douzième minute. Un ancien attaquant s'échappe sur ton côté. Il a perdu deux secondes au cent mètres. Toi aussi.",
       GB:"Douzième minute. Un centre monte très haut dans les projecteurs. Quatre anciens arrivent dessous, en soufflant."})[p.pos],
     ch:[{t:()=>({ATT:"Frapper, sans contrôle",MIL:"Tenter ta chance de loin",DEF:"Tacler. Un dernier vrai tacle",GB:"Sortir, les deux poings devant"})[p.pos],duel:()=>({ATT:"frappe",MIL:"frappe",DEF:"tacle",GB:"aerien"})[p.pos],p:()=>adSkill(.5),
-          go:ok=>{ const back = p.pos==="DEF"||adGk(); if(ok&&!back) adGoal(0,`12' But de ${esc(p.name)} !`); if(!ok&&back) adGoal(1,"12' But des anciens."); 
+          go:ok=>{ const back = p.pos==="DEF"||adGk(); if(ok&&!back) adGoal(0,`12' But ${deN(esc(p.name))} !`); if(!ok&&back) adGoal(1,"12' But des anciens."); 
             return ({ATT:ok?"Pleine lucarne. Tu restes une seconde les bras ballants, comme si c'était quelqu'un d'autre. Puis tout le stade te rappelle que non.":"Au-dessus. Largement. Un supporter du dernier rang renvoie le ballon, avec un mot dessus : « Encore. »",
               MIL:ok?"Vingt-cinq mètres, le long de l'herbe, poteau rentrant. Le gardien des anciens t'applaudit avec ses gros gants.":"Le ballon s'envole vers la buvette. Toute la tribune fait « oooh », très sérieusement, comme si c'était passé près.",
               DEF:ok?"Le ballon d'abord. Propre, net, dans un bruit d'herbe. Le stade se lève pour un tacle. Pour un tacle ! Tu as toujours rêvé de ça.":"Tu arrives en retard d'une saison ou deux. Il marque, revient vers toi et t'aide à te relever. « Moi aussi, je me lève la nuit pour le dos. »",
               GB:ok?"Tu passes au-dessus de tout le monde et le ballon part à trente mètres. En retombant, tu entends ton dos te demander des explications.":"Tu touches surtout le vent. Le ballon tombe sur une tête chauve, et de là, au fond. Il s'excuse. Vraiment, il s'excuse."})[p.pos]; }},
         {t:()=>({ATT:"Remiser pour un plus jeune",MIL:"Ouvrir de quarante mètres",DEF:"L'accompagner, et attendre",GB:"Rester sur ta ligne"})[p.pos],p:()=>adSkill(.68),
-          go:ok=>{ const back = p.pos==="DEF"||adGk(); if(ok&&!back) adGoal(0,`12' But, sur une passe de ${esc(p.name)} !`); if(!ok&&back) adGoal(1,"12' But des anciens.");
+          go:ok=>{ const back = p.pos==="DEF"||adGk(); if(ok&&!back) adGoal(0,`12' But, sur une passe ${deN(esc(p.name))} !`); if(!ok&&back) adGoal(1,"12' But des anciens.");
             return ({ATT:ok?"Une talonnade. Il n'a plus qu'à pousser le ballon. Il court vers toi, pas vers la tribune.":"Ta remise était parfaite. Il n'y avait personne. Il y a quelques années, il y avait toujours quelqu'un.",
               MIL:ok?"Le ballon met longtemps à redescendre. Il tombe exactement où tu l'avais vu tomber. But. Tu n'as pas bougé du rond central.":"Un mètre trop long. Tu mets ça sur le compte du vent. Il n'y a pas de vent.",
               DEF:ok?"Tu recules, tu attends, tu lis ses épaules. Il finit par te donner le ballon, presque. L'expérience, c'est ça : laisser l'autre se tromper.":"Il ne se passe rien, puis tout se passe. Il marque du bout du pied. En revenant, il te demande des nouvelles de la famille.",
@@ -91,27 +91,31 @@ const ADIEU_STEPS = [
         rival:"Toute une carrière à lire vos deux noms dans la même phrase.",mate:"Vous avez partagé un vestiaire. Il connaît toutes tes feintes, et tu connais toutes ses excuses."}[F.k];
       return `Soixante et unième minute. En face de toi, ${adFace()}. ${who} ${adGk()?"Le ballon est dans ses pieds, et il n'y a plus personne entre vous.":"Le ballon est dans tes pieds. Le stade s'est tu."}`; },
     ch:[{t:()=>adGk()?"Ne pas bouger, jusqu'au bout":"Tenter le petit pont",duel:()=>adGk()?null:"dribble",p:()=>adSkill(.52),
-          go:ok=>{ p.adieu.mem.face = ok?"gagne":"perdu"; if(adGk()&&!ok) adGoal(1,`61' But de ${adFace()}.`);
+          go:ok=>{ p.adieu.mem.face = ok?"gagne":"perdu"; if(adGk()&&!ok) adGoal(1,`61' But ${deN(adFace())}.`);
             return adGk()?(ok?`Une feinte. Deux feintes. Tu ne bouges pas. Le ballon finit dans tes gants, et ${adFace()} lève les bras au ciel : « Tu ne plonges donc jamais ? »`:`Tu as attendu. ${adFace()} aussi. C'est toi qui as craqué le premier. En passant, une main dans tes cheveux : « Enfin. Il m'aura fallu tout ce temps. »`)
               :(ok?`Entre les jambes. Le stade explose comme pour un but. ${adFace()} s'est arrêté au milieu du terrain, les mains sur les hanches, et rit.`:`Les jambes se referment. ${adFace()} garde le ballon, te regarde, et te le rend. « Allez. Essaie encore. » Tu essaies encore. Raté encore.`); }},
         {t:"T'arrêter, et lui ouvrir les bras",p:()=>1,go:()=>{ p.adieu.mem.face = "bras"; return `Le jeu continue autour de vous. L'arbitre a vu, il laisse faire. ${adFace()} te dit quelque chose à l'oreille, et personne ne saura jamais quoi. Les caméras ont essayé de lire sur ses lèvres pendant des jours.`; }},
         {t:"Échanger vos maillots, en plein match",p:()=>1,go:()=>{ p.adieu.mem.face = "maillot"; return `L'arbitre cherche dans sa poche, puis renonce. Pendant dix minutes, ${adFace()} joue avec ton nom dans le dos, contre toi. À chaque ballon, le stade ne sait plus qui applaudir. Alors il applaudit.`; }}]},
   /* le dernier ballon */
-  {match:"88'",enter:()=>{ const n = Math.max(...p.adieu.s,1); p.adieu.s = [n,n]; },
+  {match:"88'",enter:()=>{ // l'égalité se raconte : chaque but qui manque a sa ligne sous le score
+      const s = p.adieu.s, n = Math.max(...s,1); let min = 70;
+      while(s[0]<n) adGoal(0,`${min += 4}' But de ton équipe.`);
+      while(s[1]<n) adGoal(1,`${min += 4}' But des anciens.`);
+    },
     txt:()=>{
       const e = p.cf?.mem?.essai, echo = !p.cf?"":e==="but"?" Seize ans, un dimanche de pluie, le même point blanc. Ce jour-là, le filet avait tremblé.":e==="rate"?" Seize ans, un dimanche de pluie, le même point blanc. Ce jour-là, tu l'avais raté. Tu n'as jamais cessé de le retirer, dans ta tête.":e==="laisse"?" Seize ans, un dimanche de pluie, le même point blanc. Ce jour-là, tu avais laissé le ballon à un autre.":"";
       return adGk()?`88e minute, ${p.adieu.s.join("-")}. Penalty pour les anciens. Personne ne sait vraiment pourquoi. L'arbitre non plus : il hausse les épaules. ${adFace()} pose le ballon. Tout le stade dit ton nom.${echo}`
         :`88e minute, ${p.adieu.s.join("-")}. Penalty. Personne ne sait vraiment pourquoi. L'arbitre non plus : il hausse les épaules. Il te tend le ballon lui-même. Tout le stade dit ton nom.${echo}`; },
     ch:[{t:()=>adGk()?"Rester dans tes buts. Encore un":"Le tirer. Le dernier",mini:()=>adGk()?"save":"shoot",p:()=>adGk()?.42:.76,
-          go:ok=>{ p.adieu.ok = ok?"oui":"non"; if(ok!==adGk()) adGoal(adGk()?1:0,adGk()?"88' But des anciens.":`88' But de ${esc(p.name)} !`);
+          go:ok=>{ p.adieu.ok = ok?"oui":"non"; if(ok!==adGk()) adGoal(adGk()?1:0,adGk()?"88' But des anciens.":`88' But ${deN(esc(p.name))} !`);
             return adGk()?(ok?"Du bout des gants. Le ballon tape le poteau et revient dans tes bras, comme un chien qui rentre à la maison. Tu restes couché dessus. Tu n'as pas envie de te relever tout de suite.":"Il passe sous ton ventre, tout doucement. Tu éclates de rire, la joue dans l'herbe. Tout le stade se lève. On n'a jamais autant applaudi un gardien pour un but encaissé.")
               :(ok?"Tu ne regardes pas le gardien. Tu ne regardes pas le ballon non plus. Tu écoutes. Le bruit du filet, tu voulais l'entendre une dernière fois. Voilà.":"Le poteau. Le bruit résonne dans tout le stade. Une seconde de silence, puis soixante rangées de gens debout. On t'a déjà applaudi pour des buts. Jamais pour ça."); }},
         {t:()=>`Le laisser à ${adNext()}`,p:()=>.7,
-          go:ok=>{ p.adieu.ok = "donne"; if(ok!==adGk()) adGoal(adGk()?1:0,adGk()?"88' But des anciens.":`88' But de ${adNext()} !`);
+          go:ok=>{ p.adieu.ok = "donne"; if(ok!==adGk()) adGoal(adGk()?1:0,adGk()?"88' But des anciens.":`88' But ${deN(adNext())} !`);
             return adGk()?(ok?`Tu lui lances tes gants. Il les enfile, ils sont encore chauds. Il plonge du bon côté. Quand il se relève, il ne sait pas quoi faire de sa joie, alors il court vers toi.`:`Tu lui lances tes gants. Il plonge du mauvais côté. Tu lui tends la main. « Le premier que j'ai pris, c'était pire. » C'est faux. Ça lui fait du bien.`)
               :(ok?`Il te regarde comme si tu lui tendais les clés de ta maison. Il marque. Il ne fête rien, il ramasse le ballon au fond du filet et il te le rapporte.`:`Il te regarde comme si tu lui tendais les clés de ta maison. Il tire. Le gardien l'arrête. Il se cache le visage. Tu vas le chercher et tu lui dis à l'oreille ce qu'on t'avait dit, à toi, la première fois.`); }}]},
   /* la sortie du terrain */
-  {match:"90'",walk:true,txt:()=>`Le panneau s'allume au bord du terrain. En rouge, ton numéro, pour la dernière fois. En vert, celui de ${adNext()}. Les deux équipes se sont placées toutes seules, sur deux rangs, jusqu'à la ligne de touche.`,
+  {match:"90'",walk:true,txt:()=>`Le panneau s'allume au bord du terrain. En rouge, ton numéro, pour la dernière fois. En vert, celui ${deN(adNext())}. Les deux équipes se sont placées toutes seules, sur deux rangs, jusqu'à la ligne de touche.`,
     ch:[{t:"Marcher, le plus lentement possible",go:()=>{ p.adieu.mem.sortie = "marche"; return "Tu comptes tes pas. Tu serres chaque main. Tu t'arrêtes pour un lacet qui n'est pas défait. L'arbitre a rangé sa montre. "+adSwap(); }},
         {t:"Courir, comme la première fois",go:()=>{ p.adieu.mem.sortie = "court"; return "Tu ne sais pas sortir autrement. Tu passes entre les deux rangs à toute vitesse et les mains claquent dans la tienne, l'une après l'autre. "+adSwap(); }},
         {t:"T'asseoir une minute dans le rond central",go:()=>{ p.adieu.mem.sortie = "assis"; return "Tu t'assois. Tout le monde attend. Alors, un par un, les vingt et un autres s'assoient aussi. Le stade entier se tait et, pendant une minute, on entend le vent. Puis tu te lèves. "+adSwap(); }}]},
@@ -119,7 +123,7 @@ const ADIEU_STEPS = [
   {img:"img/tribunes.webp",alt:"Les tribunes, le soir",txt:()=>`Deux heures plus tard. Les projecteurs s'éteignent rangée par rangée. Tu es assis au bord de la pelouse, en chaussettes, les crampons à côté de toi. Il te reste le maillot du match, encore humide.`,
     ch:[{t:()=>p.cf?adT("Le donner à {par}"):p.vie?.kids?"Le garder pour ton enfant":"L'offrir au monsieur du portillon",
           go:()=>{ p.adieu.mem.maillot = "proche"; return p.cf?adT("{Pr} le prend à deux mains, ne dit rien, et le plie comme on plie quelque chose de fragile. Puis {pr} demande : « Tu as mangé, au moins ? »"):p.vie?.kids?"Ce soir-là, un enfant s'endort dans un maillot trois fois trop grand. Il sent l'herbe et la sueur. On ne le lavera pas.":"Trente ans qu'il t'ouvre la porte. Il le tient devant lui, à bout de bras. « Il ne m'ira jamais », dit-il. Il pleure un peu. Toi aussi."; }},
-        {t:()=>`Le laisser dans le casier de ${adNext()}`,go:()=>{ p.adieu.mem.maillot = "suite"; return "Sans un mot dessus. Le lendemain matin, il le trouvera en arrivant le premier. Il saura."; }},
+        {t:()=>`Le laisser dans le casier ${deN(adNext())}`,go:()=>{ p.adieu.mem.maillot = "suite"; return "Sans un mot dessus. Le lendemain matin, il le trouvera en arrivant le premier. Il saura."; }},
         {t:"Le poser dans le rond central, et partir",go:()=>{ p.adieu.mem.maillot = "pelouse"; return "Le jardinier le ramasse à l'aube. Il ne l'a jamais rendu. Des années plus tard, quand on lui demande, il répond qu'il ne voit pas de quoi on parle."; }}]}
 ];
 function adGoal(side,line){ p.adieu.s[side]++; p.adieu.log.push(`${side?"🔴":"⚽"} ${line}`); }

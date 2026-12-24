@@ -131,7 +131,7 @@ function ceremonyOpen(){
     <img class="trophy-img" src="img/ballon-etoile.webp" alt="Le trophée du Ballon d'Étoile, un ballon doré constellé d'étoiles" width="520" height="624">
     <p class="cer-eyebrow">🌟 Cérémonie du Ballon d'Étoile ${B.year}</p>
     <h2>Les nommés</h2>
-    <ol class="cer-list" reversed>${rev.map((x,i)=>`<li class="cer-r ${x.me?"me":""}" style="--d:${1.2+i*1.5}s"><span>${list.indexOf(x)+1}<sup>e</sup></span>${flag(x.c)} <b>${esc(x.n)}</b>${x.me?" (toi)":x.rival?" ⚔️":""}<small>${esc(x.club)}</small></li>`).join("")}</ol>
+    <ol class="cer-list" reversed>${rev.map((x,i)=>`<li class="cer-r ${x.me?"me":""}" style="--d:${1.2+i*1.5}s"><span>${ordHtml(list.indexOf(x)+1)}</span>${flag(x.c)} <b>${esc(x.n)}</b>${x.me?" (toi)":x.rival?" ⚔️":""}<small>${esc(x.club)}</small></li>`).join("")}</ol>
     <p class="cer-env" style="--d:${1.2+rev.length*1.5}s">✉️ « Et le Ballon d'Étoile ${B.year} est attribué à… »</p>
     <div class="cer-win ${win.me?"me":""}" style="--d:${3.6+rev.length*1.5}s">🌟 ${flag(win.c)} <b>${esc(win.n)}</b><small>${esc(win.club)}</small>${win.me?"<p>C'est toi. Le stade de la cérémonie se lève.</p>":win.rival?"<p>Ton rival. Tu applaudis… du bout des doigts.</p>":""}</div>
     ${B.myRank>5?`<p class="muted cer-me" style="--d:${4.4+rev.length*1.5}s">Tu termines ${B.myRank}e du vote.</p>`:""}

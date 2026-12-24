@@ -258,7 +258,7 @@ function seasonStoryOpen(){
   const s = p.seasons.at(-1), q = ensureQuals(), per = persona();
   const cards = [
     `<div class="st-big">${p.pos==="GB"?L.clean:L.goals}</div><div class="st-cap">${p.pos==="GB"?"clean sheets":"buts"} · ${L.assists} passes · note ${L.rating}</div><p>${L.apps} matchs, dont ${L.starts} comme titulaire.</p>`,
-    `<div class="st-big">${L.rank}<sup>e</sup></div><div class="st-cap">${esc(L.lg)}</div><p>Objectif du club : <b>${L.obj.t}</b> ${L.obj.ok?"✓":"✗"}</p>${L.match?.title?`<p>Match clé : ${esc(L.match.title)} · <b>${L.match.score}</b></p>`:""}`,
+    `<div class="st-big">${ordHtml(L.rank)}</div><div class="st-cap">${esc(L.lg)}</div><p>Objectif du club : <b>${L.obj.t}</b> ${L.obj.ok?"✓":"✗"}</p>${L.match?.title?`<p>Match clé : ${esc(L.match.title)} · <b>${L.match.score}</b></p>`:""}`,
     `<div class="st-big">${p.lvl}</div><div class="st-cap">de niveau ${L.d.lvl?`(${L.d.lvl>0?"+":""}${L.d.lvl})`:""}</div>${qualsRadar(170)}<p>Axe de travail : <b>${qualName(p.focus||"sig")}</b></p>`,
     `<div class="st-big">${per?PERSONAS[per].i:"❔"}</div><div class="st-cap">${per?PERSONAS[per].n:"Réputation en construction"}</div><p>${per?PERSONAS[per].d:"Tes prochains choix diront qui tu es."}</p>${L.coachNews?`<p>📋 ${esc(L.coachNews)}</p>`:""}`,
     L.tr.length?`<div class="st-big">🏆 ${L.tr.length}</div><div class="st-cap">trophée${L.tr.length>1?"s":""}</div><p>${L.tr.map(esc).join("<br>")}</p>`:`<div class="st-big">${L.goal?.ok?"🎯":"⏳"}</div><div class="st-cap">${L.goal?.ok?"Objectif perso atteint":"La saison prochaine sera la bonne"}</div><p>${L.goal?esc(L.goal.t):""}</p>`

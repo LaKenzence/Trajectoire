@@ -13,6 +13,8 @@ document.addEventListener("keydown",e=>{
     }
     return;
   }
+  // une autre fenêtre est ouverte (la une du journal, la consigne d'un mini-jeu) : les touches ne traversent pas
+  if(document.querySelector("[aria-modal=true]")) return;
   if(/^[1-9]$/.test(e.key)){
     const t = /** @type {HTMLElement[]} */ ([...document.querySelectorAll("#app .btn")]).filter(x=>x.querySelector("kbd"))[+e.key-1];
     if(t){ t.click(); e.preventDefault(); }
