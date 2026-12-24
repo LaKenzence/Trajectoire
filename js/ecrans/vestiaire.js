@@ -25,16 +25,18 @@ function squad(){
   const pt = cw.find(x=>x.role==="pote"); if(pt&&p.rel){ out[4].crew = pt; out[4].age = pt.age; }
   if(!p.flags.cap&&!cw.some(x=>x.role==="capitaine")) out[2].tag = out[2].tag||"capitaine";
   if(p.flags.pepite) out[6].tag = out[6].tag||"protégé";
+  const cn = typeof concNow==="function"?concNow():null;
+  if(cn) out.push({name:cn.n,pos:p.pos,age:cn.age,lvl:cn.lvl,h:hashStr(cn.n),tag:"concurrent",conc:cn});
   return out.filter(x=>x.pos!==p.pos||x.tag);
 }
 // humeur : l'ambiance du club (classement, dernier match) plus l'histoire de chacun avec toi
 function mood(x){
   const L = p.last||{}, team = (L.rank?(5-L.rank)*6:0)+(L.match?.res==="w"?8:L.match?.res==="l"?-8:0)+((x.h>>>4)%21-10);
   const bonus = {pote:20,jaloux:p.flags.jealousPaix?5:-30,rival:-15,protégé:15,capitaine:5}[x.tag]||0;
-  const v = team+bonus+(x.crew?x.crew.aff*.6:0);
+  const v = team+bonus+(x.crew?x.crew.aff*.6:0)+(x.conc?x.conc.aff*.8:0);
   return v>12?"😄":v>0?"🙂":v>-12?"😐":"😠";
 }
-const TAGS = {mentor:"🧓 Le vétéran",gamin:"🌱 Le gamin",pote:"🤜 Ton meilleur pote",jaloux:"😒 Te jalouse",rival:"⚔️ Ton rival",capitaine:"© Capitaine",protégé:"🌱 Ton protégé"};
+const TAGS = {mentor:"🧓 Le vétéran",gamin:"🌱 Le gamin",pote:"🤜 Ton meilleur pote",jaloux:"😒 Te jalouse",rival:"⚔️ Ton rival",concurrent:"🪑 Veut ta place",capitaine:"© Capitaine",protégé:"🌱 Ton protégé"};
 function vestiaireScreen(){
   if(!p) return;
   const k = clubColors(p.club), trust = p.rel?.trust??50;

@@ -381,7 +381,7 @@ function phoneRumors(offers){
 
 // fin de carrière : jubilé (si la dernière saison a été annoncée), hommages et messages
 function farewell(){
-  const n = lastName(), crowd = Math.round(clamp(p.club.str*700*(.6+p.rep/120),8000,90000)/100)*100, q = p.protege;
+  const n = lastName(), crowd = p.adieu&&!p.adieu.quit?p.adieu.crowd:Math.round(clamp(p.club.str*700*(.6+p.rep/120),8000,90000)/100)*100, q = p.protege;
   if(p.flags.adieu){
     p.jubileCrowd = crowd;
     p.jubile = `${crowd.toLocaleString("fr-FR")} spectateurs ${auC(p.club.name)} pour ton dernier match. Tes anciens coéquipiers sont là${p.rival&&!p.rival.retired?", et même "+p.rival.name:""}.${q?` ${q.name}, le gamin que tu as pris sous ton aile, porte le brassard ce soir-là.`:""} À la 90e, le stade entier se lève.`;

@@ -979,7 +979,7 @@ function awayKit(us,them){
   return {a:alt,b:kitGap(alt,"#ffffff")<200?"#1d1f2b":"#ffffff"};
 }
 function penTeams(opp){
-  const usName = p.match?.type==="monde"?COUNTRIES[p.country].name:p.club.name;
+  const usName = p.adieu&&!p.adieu.done?p.adieu.us:p.match?.type==="monde"?COUNTRIES[p.country].name:p.club.name;
   const us = clubColors(usName), them = awayKit(us,clubColors(opp?opp.name:"Adversaire"));
   return {us:{name:usName,short:usName.split(" ").pop(),a:us.a,b:us.b},them:{name:opp?opp.name:"Adversaire",short:opp?opp.name.split(" ").pop():"Adversaire",a:them.a,b:them.b}};
 }
@@ -1011,7 +1011,7 @@ const SMALL_SUBS = {shoot:"Quelques parents le long de la main courante. Et Vass
 /* --- Un mini-jeu commencé ne se rejoue pas en rechargeant la page ---
    Au coup d'envoi du mini-jeu, la sauvegarde note où l'on est. Si la page est rechargée pendant la partie et qu'on relance
    le même mini-jeu au même endroit, il compte comme manqué (on ne peut plus retenter un raté). Ailleurs, la note s'efface. */
-function miniCtx(){ return [p.phase,p.evIdx,p.curEv,p.match?.step,p.match?.title,p.centre?.i,p.centre?.m?.a].join("|"); }
+function miniCtx(){ return [p.phase,p.evIdx,p.curEv,p.match?.step,p.match?.title,p.centre?.i,p.centre?.m?.a,p.adieu?.i].join("|"); }
 function miniLockStart(kind){ if(!p) return; p.miniLock = {k:kind,c:miniCtx()}; save(); }
 function miniLockEnd(){ if(p&&p.miniLock){ delete p.miniLock; save(); } }
 function miniInterrupted(kind){

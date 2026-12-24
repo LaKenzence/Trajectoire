@@ -14,6 +14,7 @@ function bigSeasonWhy(){
   if(chapterDeadline()) return "La saison de la dernière chance pour ton chapitre.";
   if(actOf(p.age-1)!==a) return `Un nouveau chapitre commence : ${a.n.toLowerCase()}.`;
   if(p.crewBack&&p.crewBack.length) return "Des retrouvailles t'attendent au vestiaire.";
+  if(typeof concNow==="function"&&concNow()?.since===p.year) return p.conc.kind==="releve"?"Un gamin du centre arrive à ton poste.":p.conc.installed?"À ton poste, il y a déjà quelqu'un.":"Le club a recruté à ton poste.";
   if(p.age>=bodyAge()-1) return "Ton corps te le dit : c'est peut-être la dernière.";
   if((p.calmRun||0)>=2) return "Il est temps que quelque chose se passe.";
   if((p.bigRun||0)>=1) return null;
@@ -70,6 +71,8 @@ function paceCard(){
 function seasonThreads(){
   const out = [];
   if(rivalActive()){ const h = p.rival.h2h||{w:0,d:0,l:0}; out.push(`⚔️ <b>${esc(p.rival.name)}</b> · face à face ${h.w}-${h.d}-${h.l}${p.rival.club.name===p.club.name?" · dans ton propre vestiaire":""}`); }
+  const cn = typeof concNow==="function"?concNow():null;
+  if(cn) out.push(`🪑 <b>${esc(cn.n)}</b> veut ta place. ${concState(cn.adv)}.`);
   const cw = typeof crew==="function"?crew():[];
   for(const x of cw){
     const n = `<b>${esc(x.n)}</b>`;
