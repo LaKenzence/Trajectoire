@@ -75,3 +75,15 @@ test("une erreur du service arrive au joueur avec son message, sinon c'est le rÃ
   await assert.rejects(g.run(`ligueApi("ligue_rejoindre",{})`), /ligue_pleine/);
   await assert.rejects(g.run(`ligueApi("ligue_apercu",{})`), /reseau/);
 });
+
+test("importer une sauvegarde d'avant la ligue garde la place du joueur ; un code qui a sa propre clÃ© la reprend", () => {
+  const { g } = ligueGame(() => ({ body: { ligues: [] } }));
+  g.run(`localStorage.setItem("trajectoire_slot","2")`);
+  const avant = g.run("exportCode()"), cle = g.run("ligueCle()"), avec = g.run("exportCode()");
+  g.ctx.avant = avant; g.ctx.avec = avec;
+  assert.ok(g.run("importCode(avant).ok"));
+  assert.strictEqual(g.run("ligueLoad().cle"), cle);
+  g.run(`localStorage.removeItem("trajectoire_ligue"); ligueCle()`);
+  assert.ok(g.run("importCode(avec).ok"));
+  assert.strictEqual(g.run("ligueLoad().cle"), cle);
+});
