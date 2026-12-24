@@ -194,10 +194,10 @@ function matchPick(i){
       // au moment décisif, une action réussie va presque toujours au bout
       if(penRes!=null?penRes:chance(dec?Math.max(r.us,.85):r.us)){
         m.us++;
-        if(r.me==="g"){ m.myG++; if(m.et) p.flags.etGoal = true; if(dec&&m.us>m.them) m.clutch = min; m.log.push(`⚽ ${min}' BUT de ${esc(p.name)} !${p.celeb?` ${CELEBS[p.celeb].i} ${CELEBS[p.celeb].n} !`:""}`); celebrate(m); }
-        else { if(r.me==="a") m.myA++; m.log.push(`⚽ ${min}' But de ton équipe${r.me==="a"?` (passe de ${esc(p.name)})`:""} !`); }
+        if(r.me==="g"){ m.myG++; if(m.et) p.flags.etGoal = true; if(dec&&m.us>m.them) m.clutch = min; m.log.push(`⚽ ${min}' BUT ${deN(esc(p.name))} !${p.celeb?` ${CELEBS[p.celeb].i} ${CELEBS[p.celeb].n} !`:""}`); celebrate(m); }
+        else { if(r.me==="a") m.myA++; m.log.push(`⚽ ${min}' But de ton équipe${r.me==="a"?` (passe ${deN(esc(p.name))})`:""} !`); }
         if(r.us<1) txt += " Et c'est au fond !";
-        else if(r.me==="g"&&m.crewHelp&&chance(.5)) txt += ` Sur une passe de ${esc(m.crewHelp)}, les yeux fermés.`;
+        else if(r.me==="g"&&m.crewHelp&&chance(.5)) txt += ` Sur une passe ${deN(esc(m.crewHelp))}, les yeux fermés.`;
       } else txt += " …mais l'action n'aboutit pas.";
     } else {
       m.log.push(`✅ ${min}' ${esc(r.txt)}`);

@@ -10,7 +10,7 @@ const LIGUE_ERR = {code_inconnu:"Aucune ligue avec ce code. Vérifie-le avec ton
   trop_de_ligues:"Tu joues déjà dans 5 ligues, c'est le maximum.",ligue_pleine:"Cette ligue est complète : 30 joueurs maximum.",exclu:"Le capitaine de cette ligue t'en a retiré.",trop_de_monde:"Trop d'inscriptions en ce moment. Réessaie dans une heure.",
   reseau:"Pas de connexion au classement. Vérifie ton réseau et réessaie."};
 function ligueLoad(){
-  const vide = {cle:"",nom:"",ligues:[],envoye:[],vu:{},at:0};
+  const vide = {cle:"",nom:"",ligues:[],envoye:[],vu:{},sorti:[],at:0};
   try{ return Object.assign(vide,JSON.parse(localStorage.getItem("trajectoire_ligue"))||{}); }catch(e){ return vide; }
 }
 function ligueSave(s){ try{ localStorage.setItem("trajectoire_ligue",JSON.stringify(s)); }catch(e){} }
@@ -46,7 +46,10 @@ function ligueSync(){
     const scores = ligueAEnvoyer();
     try{
       const out = await ligueApi("ligue_sync",{p_cle:ligueLoad().cle,p_jour:today(),p_scores:scores}), s = ligueLoad();
+      const avant = s.ligues;
       s.ligues = (out?.ligues||[]).filter(l=>LIGUE_RE.test(l.code)); s.at = Date.now();
+      // une ligue disparue sans que le joueur l'ait quittée : son capitaine l'en a retiré, on le lui dira
+      s.sorti = [...new Set([...s.sorti,...avant.filter(a=>!s.ligues.some(l=>l.code===a.code)).map(a=>a.nom)])];
       // hors d'une ligue, le service ne garde rien : les journées repartiront avec la prochaine
       if(s.ligues.length) s.envoye = [...new Set([...s.envoye,...Object.keys(scores)])].sort().slice(-14);
       ligueSave(s); return true;
@@ -81,6 +84,15 @@ function ligueChampion(l){
   return `<div class="card celebrate lg-champion"><span class="lg-coupe" aria-hidden="true">${ic("trophy")}</span><div><small>${c.noms.length>1?"Champions de la semaine dernière":"Champion de la semaine dernière"}</small><h2>${c.noms.map(ligueNom).join(" · ")}</h2><p>${c.moi?"Le titre est à toi. Défends-le.":"À toi de lui reprendre le titre."}</p></div></div>`;
 }
 
+// « tu n'es plus dans cette ligue » : reste affiché jusqu'à ce que le joueur l'ait lu
+function ligueSortiHtml(){
+  return ligueLoad().sorti.map(nom=>`<div class="toast lg-sorti" role="status"><b>${ligueNom(nom)}</b><p>Le capitaine t'a retiré de cette ligue. Tes scores restent à toi : tu peux créer la tienne ou en rejoindre une autre.</p><button class="btn" onclick="ligueSortiVu()">Compris</button></div>`).join("");
+}
+function ligueSortiVu(){
+  const s = ligueLoad(); s.sorti = []; ligueSave(s);
+  document.querySelectorAll(".lg-sorti").forEach(el=>el.remove()); focusScreen();
+}
+
 /* ============ Accueil et fin des 5 du jour ============ */
 function ligueCardHtml(){
   const s = ligueLoad(), l = ligueCourante(s), moi = l?.membres.find(m=>m.moi);
@@ -92,8 +104,8 @@ function ligueCardHtml(){
 function ligueCard(){
   if(!ligueOn()) return "";
   const s = ligueLoad();
-  if(s.cle&&(Date.now()-s.at>6e4||Object.keys(ligueAEnvoyer(s)).length)) ligueEnvoie().then(ok=>{ const el = ok&&document.querySelector("#ligueCard"); if(el) el.innerHTML = ligueCardHtml(); });
-  return `<div id="ligueCard" class="lg-carte">${ligueCardHtml()}</div>`;
+  if(s.cle&&(Date.now()-s.at>6e4||Object.keys(ligueAEnvoyer(s)).length)) ligueEnvoie().then(ok=>{ const el = ok&&document.querySelector("#ligueCard"); if(el) el.innerHTML = ligueSortiHtml()+ligueCardHtml(); });
+  return `<div id="ligueCard" class="lg-carte">${ligueSortiHtml()}${ligueCardHtml()}</div>`;
 }
 function ligueBlocHtml(etat){
   const l = ligueCourante(ligueLoad());
@@ -104,8 +116,8 @@ function ligueBlocHtml(etat){
 // sous le résultat des 5 du jour : le classement, avec la journée qui vient de tomber
 function ligueBloc(){
   if(!ligueOn()) return "";
-  if(ligueLoad().cle) ligueEnvoie().then(ok=>{ const el = document.querySelector("#ligueBloc"); if(el) el.innerHTML = ligueBlocHtml(ok?"":"echec"); });
-  return `<div id="ligueBloc">${ligueBlocHtml(Object.keys(ligueAEnvoyer()).length?"envoi":"")}</div>`;
+  if(ligueLoad().cle) ligueEnvoie().then(ok=>{ const el = document.querySelector("#ligueBloc"); if(el) el.innerHTML = ligueSortiHtml()+ligueBlocHtml(ok?"":"echec"); });
+  return `<div id="ligueBloc">${ligueSortiHtml()}${ligueBlocHtml(Object.keys(ligueAEnvoyer()).length?"envoi":"")}</div>`;
 }
 
 /* ============ Écrans ============ */
@@ -140,7 +152,7 @@ function ligueDessine(note){
   $("#app").innerHTML = `<div class="fade ligue" tabindex="-1" style="padding-top:20px">${topHome()}
     <div class="muted">Ligue entre potes</div><h1>${ligueNom(l.nom)}</h1>
     ${s.ligues.length>1?`<div class="lg-choix" role="group" aria-label="Mes ligues">${s.ligues.map(x=>`<button class="btn${x===l?" primary":""}" aria-pressed="${x===l}" onclick="ligueScreen('${x.code}')">${ligueNom(x.nom)}</button>`).join("")}</div>`:""}
-    ${note?`<div class="toast" role="status">${note}</div>`:""}
+    ${ligueSortiHtml()}${note?`<div class="toast" role="status">${note}</div>`:""}
     ${ligueChampion(l)}
     ${seul?`<div class="card celebrate"><h3>Il ne manque que tes potes</h3><p>Envoie-leur le lien : un clic, un pseudo, et ils sont dans la ligue.</p><button class="btn primary" onclick="ligueInvite(this,'${l.code}')">📤 Inviter mes potes</button><p class="muted">Ou donne-leur le code <b class="code-big no-tr">${l.code}</b></p></div>`:""}
     ${joue?"":`<button class="btn primary big" onclick="cinqScreen()">${ic("play")}<span>Jouer les 5 du jour</span></button>`}
@@ -158,6 +170,7 @@ function ligueAccueil(){
   const a = ligueLoad().ligues.length;
   $("#app").innerHTML = `<div class="fade ligue" data-saisie="1" tabindex="-1" style="padding-top:20px">${topHome()}
     <div class="muted">Les mêmes 5 du jour pour tous</div><h1>Ligue entre potes</h1>
+    ${ligueSortiHtml()}
     <p class="story">Monte ton groupe. Chaque jour, vous jouez les mêmes cinq gestes. Chaque dimanche soir, un champion.</p>
     <div class="card lg-form">${liguePseudoHtml()}</div>
     <div class="card lg-form"><h3>Créer une ligue</h3><label for="lgNom">Nom de la ligue</label><input id="lgNom" class="no-tr" maxlength="24" autocomplete="off">
@@ -230,7 +243,12 @@ function ligueGerer(code){
     <div><button class="btn" onclick="ligueSort(this,'${code}')">Quitter la ligue</button>${ligueErrHtml}</div>
     <button class="btn ghost" onclick="closeOverlay(this.closest('.overlay'))">Fermer</button></div>`,"Gérer la ligue");
 }
-const ligueApres = async btn=>{ closeOverlay(btn.closest(".overlay")); if(ligueCours) await ligueCours; await ligueSync(); ligueDessine(); };
+// quitte : le code de la ligue que le joueur vient de quitter lui-même, oubliée avant l'envoi pour ne pas passer pour un retrait
+const ligueApres = async(btn,quitte="")=>{
+  closeOverlay(btn.closest(".overlay")); if(ligueCours) await ligueCours;
+  if(quitte){ const s = ligueLoad(); s.ligues = s.ligues.filter(l=>l.code!==quitte); ligueSave(s); }
+  await ligueSync(); ligueDessine();
+};
 function liguePseudo(btn){
   return ligueFait(btn,async()=>{
     const nom = liguePseudoOk(); await ligueApi("ligue_pseudo",{p_cle:ligueCle(),p_pseudo:nom});
@@ -239,5 +257,5 @@ function liguePseudo(btn){
 }
 function ligueSort(btn,code,membre){
   if(!btn.dataset.sure){ btn.dataset.sure = "1"; btn.textContent = membre?"Retirer pour de bon ? Touche encore pour confirmer":"Quitter la ligue ? Touche encore pour confirmer"; return; }
-  return ligueFait(btn,async()=>{ await ligueApi("ligue_quitter",{p_cle:ligueCle(),p_code:code,p_jour:today(),p_membre:membre||null}); await ligueApres(btn); });
+  return ligueFait(btn,async()=>{ await ligueApi("ligue_quitter",{p_cle:ligueCle(),p_code:code,p_jour:today(),p_membre:membre||null}); await ligueApres(btn,membre?"":code); });
 }

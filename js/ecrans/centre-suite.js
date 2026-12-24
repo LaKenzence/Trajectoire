@@ -79,10 +79,10 @@ const CF_SUITE = [
         :"88e minute, 2-2. Penalty pour les anciens du Racing. Cette fois, c'est Sacha qui a le ballon dans les mains.")
       +cfSay("sacha",cfPenaltySay()),
     ch:[
-      {t:"Prendre le ballon",mini:"shoot",opp:()=>({name:"Atlético Albaredo"}),cond:()=>cfSachaDonne()&&!cfGk(),risk:{p:.72,
+      {t:"Prendre le ballon",mini:"shoot",opp:()=>({name:"Atlético Albaredo",us:CF_CLUB}),cond:()=>cfSachaDonne()&&!cfGk(),risk:{p:.72,
         good:{moral:9,rep:2,trust:cfTrace("retour","but",2),moment:CF_RETOUR,txt:"Tu poses le ballon. Quatre pas. Le filet tremble. Quand tu te retournes, Sacha a déjà les bras ouverts. Sur le banc, Vasseur applaudit. Une fois."},
         bad:{moral:6,trust:cfTrace("retour","rate",2),moment:CF_RETOUR,txt:"Raté. Un silence, puis Sacha éclate de rire, et tout le stade avec. Même Vasseur. En dix ans, c'est la première fois que vous l'entendez rire."}}},
-      {t:"Entrer, et prendre sa place dans les buts",mini:"save",opp:()=>({name:"Atlético Albaredo"}),cond:()=>cfSachaDonne()&&cfGk(),risk:{p:.4,
+      {t:"Entrer, et prendre sa place dans les buts",mini:"save",opp:()=>({name:"Atlético Albaredo",us:CF_CLUB}),cond:()=>cfSachaDonne()&&cfGk(),risk:{p:.4,
         good:{moral:9,rep:2,trust:cfTrace("retour","but",2),moment:CF_RETOUR,txt:"Tu plonges du bon côté, du bout des gants. Quand tu te relèves, Sacha a déjà traversé la surface. Sur le banc, Vasseur applaudit. Une fois."},
         bad:{moral:6,trust:cfTrace("retour","rate",2),moment:CF_RETOUR,txt:"Imparable. Un silence, puis Sacha éclate de rire, et tout le stade avec. Même Vasseur. En dix ans, c'est la première fois que vous l'entendez rire."}}},
       {t:"« Non. Celui-là, il est à toi. »",cond:()=>cfSachaDonne(),fx:{moral:7,trust:cfTrace("retour","rendu",2),moment:CF_RETOUR},

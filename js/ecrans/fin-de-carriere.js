@@ -166,7 +166,7 @@ function endScreen(){
   ${rivalCard}
   ${coachCard()}
   ${dynastyCard()}`],
-  ["saisons","Saisons",`<div class="card"><h3>Saison par saison</h3><div class="tablewrap"><table><tr><th>Saison</th><th>Club</th><th>Âge</th><th>MJ</th><th>${p.pos==="GB"?"CS":"B"}</th><th>PD</th><th>Note</th><th>Cl.</th></tr>
+  ["saisons","Saisons",`<div class="card"><h3>Saison par saison</h3><div class="tablewrap"><table><tr><th>Saison</th><th>Club</th><th>Âge</th><th>MJ</th><th>${p.pos==="GB"?"CS":LANG==="en"?"G":"B"}</th><th>PD</th><th>Note</th><th>Cl.</th></tr>
   ${p.seasons.map(s=>`<tr><td>${s.y}</td><td>${flag(s.cc)} ${esc(s.club)}</td><td>${s.age}</td><td>${s.apps}</td><td>${p.pos==="GB"?s.clean:s.goals}</td><td>${s.assists}</td><td>${s.rating}</td><td>${s.rank}${s.tr?" 🏆":""}</td></tr>`).join("")}</table></div></div>`],
   ["souvenirs","Souvenirs",`${unesCard()}
   ${(p.phone?.trends||[]).length?`<div class="card"><h3>📱 Tes années sur les réseaux</h3><div class="frise">${p.phone.trends.map(t=>`<span class="${t.good?"good":"bad"}"><small>${t.age} ans</small>${esc(t.tag)}</span>`).join("")}</div></div>`:""}
@@ -393,7 +393,7 @@ function coachPlay(style){
   let rivalLine = null;
   if(p.rival?.coachClub){
     const rc = p.rival.coachClub;
-    if(rc.country===c.country){ const rr = league.findIndex(x=>x.n===rc.name)+1; rivalLine = `${p.rival.name} (${rc.name}) termine ${rr}e. ${rr>rank?"Tu le devances !":"Il te devance."}`; }
+    if(rc.country===c.country){ const rr = league.findIndex(x=>x.n===rc.name)+1; rivalLine = `${p.rival.name} (${rc.name}) termine ${rr}${rr===1?"er":"e"}. ${rr>rank?"Tu le devances !":"Il te devance."}`; }
     else rivalLine = `${p.rival.name} entraîne toujours ${leC(rc.name)}.`;
   }
   k.hist.push({y:`${k.year}-${String(k.year+1).slice(2)}`,club:c.name,cc:c.country,rank,tr:tr.length,style});
@@ -412,7 +412,7 @@ function coachResultScreen(){
   coachRender(`<div class="muted">Bilan de la saison ${k.hist.at(-1).y} · style ${({att:"offensif",eq:"équilibré",def:"défensif"})[r.style]}</div>
     ${r.match?`<div class="card"><p class="story" style="margin:0">📋 ${esc(r.match)}</p></div>`:""}
     ${r.tr.length?`<div class="card celebrate">${r.tr.map(t=>`<div class="trophy" style="font-size:1.1rem">🏆 ${t}</div>`).join("")}</div>`:""}
-    <div class="card"><h2>${flag(c.country)} ${esc(c.name)} · ${r.rank}<sup>e</sup></h2>
+    <div class="card"><h2>${flag(c.country)} ${esc(c.name)} · ${ordHtml(r.rank)}</h2>
       <table class="mini"><tr><th>#</th><th>${esc(r.lg)}</th></tr>${r.table.map(x=>`<tr class="${x.n===c.name?"me":""}"><td>${x.pos}</td><td>${esc(x.n)}</td></tr>`).join("")}</table>
       <p>Objectif du président : <b>${r.obj.t}</b> — ${r.obj.ok?'<span style="color:var(--good)">atteint ✓</span>':'<span style="color:var(--bad)">manqué ✗</span>'}</p>
       ${r.rivalLine?`<p>⚔️ ${esc(r.rivalLine)}</p>`:""}

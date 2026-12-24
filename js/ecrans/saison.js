@@ -159,7 +159,7 @@ function seasonScreen(){
   ${typeof concSeasonCard==="function"?concSeasonCard(L):""}
   ${storyCard()}
   ${L.tr.length?`<div class="card celebrate"><div class="tr-anim" aria-hidden="true"></div>${L.tr.map(t=>`<div class="trophy" style="font-size:1.1rem">🏆 ${t}</div>`).join("")}</div>`:""}
-  <div class="card"><div class="recap-hero">${crest(c,50)}<div class="rh-name"><span class="muted">${esc(L.lg)}</span><h2>${esc(c.name)}</h2></div><div class="rank"><b>${L.rank}<sup>e</sup></b><span>au classement</span></div></div>
+  <div class="card"><div class="recap-hero">${crest(c,50)}<div class="rh-name"><span class="muted">${esc(L.lg)}</span><h2>${esc(c.name)}</h2></div><div class="rank"><b>${ordHtml(L.rank)}</b><span>au classement</span></div></div>
     <div class="stats">
       <div class="stat"><b>${L.apps}</b><span>matchs (${L.starts} tit.)</span></div>
       ${p.pos==="GB"?`<div class="stat"><b>${L.clean}</b><span>clean sheets</span></div>`:`<div class="stat"><b>${L.goals}</b><span>buts</span></div>`}
@@ -210,7 +210,7 @@ function headline(L){
   if(!L.obj.ok&&L.rank>=9) return [`${c} au fond du trou`,`Saison cauchemar : ${L.rank}e place.`];
   if(+L.rating<6.2) return [`${n} en panne`,`Note moyenne de ${L.rating}. Les supporters attendent mieux.`];
   if(p.age<=19&&L.apps>=15) return [`${n}, la pépite qui monte`,`Déjà ${L.apps} matchs à ${p.age} ans. Les recruteurs prennent des notes.`];
-  return [`Saison honnête pour ${n}`,`${L.rank}e avec ${leC(c)}, ${L.apps} matchs, note moyenne de ${L.rating}.`];
+  return [`Saison honnête pour ${n}`,`${L.rank}${L.rank===1?"er":"e"} avec ${leC(c)}, ${L.apps} matchs, note moyenne de ${L.rating}.`];
 }
 
 /* ============ Cérémonie du Ballon d'Étoile ============ */

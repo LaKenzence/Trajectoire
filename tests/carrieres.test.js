@@ -952,3 +952,15 @@ test("la relève : le gamin du carnet, ton ancien joueur au bord du terrain", ()
   assert.strictEqual(g.run("relNoms('Vasseur et Sacha')"), "Vasseur et Sacha");
   assert.strictEqual(g.run("p.year"), 2026);
 });
+
+test("textes : l'élision devant un nom, les rangs dans les deux langues, et l'égalité du match d'adieu racontée", () => {
+  const g = createGame({ seed: 81 });
+  g.run(`newPlayer({name:"Arthur Diallo",country:"FR",pos:"ATT",trait:"tech",origin:"quartier",ent:"ami",life:"pro"}); p.age = 34; p.retired = "x"; adieuStart(); p.adieu.next.n = "Elias Romano";`);
+  const but = g.run(`p.adieu.i = 5; ADIEU_STEPS[5].enter(); ADIEU_STEPS[5].ch[1].go(true); p.adieu.log.join("|")`);
+  assert.strictEqual(but, "⚽ 74' But de ton équipe.|🔴 78' But des anciens.|⚽ 88' But d'Elias Romano !");
+  assert.strictEqual(g.run("p.adieu.s.join('-')"), "2-1");
+  assert.strictEqual(g.run("[1,2,11].map(n=>n+ordFin(n)).join()"), "1er,2e,11e");
+  g.run(`LANG = "en"; trCache.clear();`);
+  assert.strictEqual(g.run("[1,2,3,4,11,12,21].map(n=>n+ordFin(n)).join()"), "1st,2nd,3rd,4th,11th,12th,21st");
+  assert.strictEqual(g.run(`t("2043 · Garde sa place face à Oscar Traoré")`), "2043 · Keeps his place ahead of Oscar Traoré");
+});

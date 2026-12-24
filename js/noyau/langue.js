@@ -22,6 +22,10 @@ let LANG = (()=>{
     return LANGUES[c]?c:"en";
   }catch(e){ return "fr"; }
 })();
+// les rangs : « 1er », « 2e » ; en anglais « 1st », « 2nd », « 3rd », « 11th »
+const ordEn = n=>{ const v = Math.abs(+n)||0; return n+(v%100>10&&v%100<14?"th":["th","st","nd","rd"][v%10]||"th"); };
+const ordFin = n=>LANG==="en"?ordEn(n).slice(String(n).length):+n===1?"er":"e";
+const ordHtml = n=>`${n}<sup class="no-tr">${ordFin(n)}</sup>`;
 const DICOS = {};     // langue → {exact, bas (sans casse): Map, pats: [], parMot: Map, libres: []}
 let trCache = new Map();
 const I18N_MANQUES = new Map();   // textes affichés sans traduction (console : i18nManques())
@@ -140,7 +144,13 @@ function trCoeur(D, k, prof){
   const tete = (k.match(TR_TETE)||[""])[0];
   let c = k.slice(tete.length);
   if(!c) return null;
-  let r = trCherche(D, c, prof);
+  // « 2043 · Garde sa place face à… » : chaque morceau à part, quand tous sont connus (sinon une clé à trou libre avale le tout)
+  let r = null;
+  if(c.includes(" · ")&&!D.exact.has(c)){
+    const ys = c.split(" · ").map(x=>/\p{L}/u.test(x)?trCoeur(D, x, prof+1):x);
+    if(ys.every(y=>y!==null)) r = ys.join(" · ");
+  }
+  if(r===null) r = trCherche(D, c, prof);
   if(r===null){
     // sans la ponctuation finale (« Rival : » → « Rival » + « : »), qu'on remet ensuite
     const q = c.match(TR_QUEUE);

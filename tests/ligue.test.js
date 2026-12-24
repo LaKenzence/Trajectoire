@@ -87,3 +87,18 @@ test("importer une sauvegarde d'avant la ligue garde la place du joueur ; un cod
   assert.ok(g.run("importCode(avec).ok"));
   assert.strictEqual(g.run("ligueLoad().cle"), cle);
 });
+
+test("un joueur retiré d'une ligue est prévenu jusqu'à ce qu'il l'ait lu ; celui qui part de lui-même ne l'est pas", async () => {
+  let l;
+  const { g, json } = ligueGame(fn => (fn === "ligue_sync" ? { body: { ligues: l } } : { status: 204 }));
+  l = [ligue(g), ligue(g, { code: "XYZ789", nom: "Les Autres" })];
+  g.run("ligueCle()"); await g.run("ligueSync()");
+  assert.deepStrictEqual(json("ligueLoad().sorti"), []);
+  l = [l[1]]; await g.run("ligueSync()"); await g.run("ligueSync()");
+  assert.deepStrictEqual(json("ligueLoad().sorti"), ["Les Boss"]);
+  g.run("home()"); assert.match(g.lastRender(), /t'a retiré de cette ligue/);
+  g.run("ligueSortiVu(); home()"); assert.doesNotMatch(g.lastRender(), /t'a retiré/);
+  l = [];
+  await g.run(`ligueSort({dataset:{sure:"1"},disabled:false,closest:()=>null,parentElement:{querySelector:()=>null}},"XYZ789")`);
+  assert.deepStrictEqual(json("[ligueLoad().ligues,ligueLoad().sorti]"), [[], []]);
+});
