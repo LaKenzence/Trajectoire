@@ -284,7 +284,7 @@ const Stade3D = (() => {
       R.rain.material.size = snow ? .28 : .8; R.rain.material.opacity = snow ? .8 : .6;
       const flake = R.rain.userData.tex ||= [dropTex(), glowTex()]; R.rain.material.map = flake[+snow];
       // le ciel se voile, la pelouse fonce, les ombres s'adoucissent
-      R.sky.material.color.set(on ? "#a9b7cc" : "#ffffff"); R.scene.fog.color.set(on ? "#a6b8cc" : "#bfe0fb"); R.sun.intensity = on ? 1.2 : 2.3; R.hemi.intensity = on ? 1.9 : 1.7; if (R0.dry) R0.dry.value = on ? 1 : 0;
+      R.sky.userData.gris.value = on ? 1 : 0; R.sky.material.color.set(on ? "#c3c8d0" : "#ffffff"); R.scene.fog.color.set(on ? "#a6b8cc" : "#bfe0fb"); R.sun.intensity = on ? 1.2 : 2.3; R.hemi.intensity = on ? 1.9 : 1.7; if (R0.dry) R0.dry.value = on ? 1 : 0;
     }
   }
   function dressStadium(us, them) {
@@ -324,7 +324,14 @@ const Stade3D = (() => {
       }
     });
     tex.wrapS = T.RepeatWrapping;
-    const m = new T.Mesh(new T.SphereGeometry(220, 32, 12, 0, Math.PI * 2, 0, Math.PI * .56), new T.MeshBasicMaterial({ map: tex, side: T.BackSide, fog: false, depthWrite: false })); m.position.z = 20; m.renderOrder = -1; return m;
+    const m = new T.Mesh(new T.SphereGeometry(220, 32, 12, 0, Math.PI * 2, 0, Math.PI * .56), new T.MeshBasicMaterial({ map: tex, side: T.BackSide, fog: false, depthWrite: false })); m.position.z = 20; m.renderOrder = -1;
+    // par mauvais temps, le bleu s'efface : un simple réglage, le programme de la carte graphique reste le même
+    const gris = m.userData.gris = { value: 0 };
+    m.material.onBeforeCompile = sh => {
+      sh.uniforms.uGris = gris;
+      sh.fragmentShader = "uniform float uGris;\n" + sh.fragmentShader.replace("#include <map_fragment>", "#include <map_fragment>\ndiffuseColor.rgb = mix(diffuseColor.rgb, vec3(.24 + .5 * dot(diffuseColor.rgb, vec3(.3, .59, .11))) * vec3(.96, .99, 1.05), uGris);");
+    };
+    return m;
   }
   // ---------- la fête et la vitesse : confettis, poussière d'herbe, traînée du ballon ----------
   function makeEffects(scene) {

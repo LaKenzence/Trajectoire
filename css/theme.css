@@ -490,6 +490,9 @@ body{overflow-x:hidden}
 
 /* ============ Le centre de formation ============ */
 /* Un récit plus qu'un tableau de bord : pas de jauges, de grandes phrases, des visages qui parlent. */
+/* « ← Accueil » : une vraie cible pour le pouce */
+.cf-top .linkbtn{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border:1px solid var(--line);border-radius:99px;background:rgba(15,18,48,.6);font:700 .82rem var(--display);letter-spacing:.06em;text-decoration:none}
+.cf-top .linkbtn:hover,.cf-top .linkbtn:focus-visible{border-color:var(--primary2)}
 .cf-top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:0 0 12px;font:700 .78rem var(--display);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
 .cf-title{margin:6px 0 10px}
 .cf-title span{display:block;font:700 .8rem var(--display);letter-spacing:.16em;text-transform:uppercase;color:var(--gold)}
