@@ -135,6 +135,10 @@ const Stade3D = (() => {
   function glowTex() {
     return canvasTex(128, 128, (c, w) => { const g = c.createRadialGradient(64, 64, 0, 64, 64, 64); g.addColorStop(0, "rgba(255,255,240,1)"); g.addColorStop(.25, "rgba(255,250,220,.55)"); g.addColorStop(1, "rgba(255,250,220,0)"); c.fillStyle = g; c.fillRect(0, 0, w, w); });
   }
+  // une goutte de pluie : un trait fin et vertical, estompé aux deux bouts
+  function dropTex() {
+    return canvasTex(64, 64, c => { const g = c.createLinearGradient(0, 2, 0, 62); g.addColorStop(0, "rgba(235,244,255,0)"); g.addColorStop(.7, "rgba(235,244,255,.9)"); g.addColorStop(1, "rgba(235,244,255,0)"); c.fillStyle = g; c.fillRect(30, 2, 4, 60); });
+  }
   // le ballon : les douze pentagones d'un vrai ballon, calculés point par point sur la sphère
   function ballTex() {
     const g = (1 + Math.sqrt(5)) / 2, V = [];
@@ -277,7 +281,8 @@ const Stade3D = (() => {
     if (R.rain) {
       const snow = /neige/i.test(w), on = snow || /pluie|averse|orage/i.test(w);
       R.rain.visible = on; R.rain.userData.snow = snow; R.rain.userData.speed = snow ? .0025 : .022;
-      R.rain.material.size = snow ? .2 : .1;
+      R.rain.material.size = snow ? .28 : .8; R.rain.material.opacity = snow ? .8 : .6;
+      const flake = R.rain.userData.tex ||= [dropTex(), glowTex()]; R.rain.material.map = flake[+snow];
       // le ciel se voile, la pelouse fonce, les ombres s'adoucissent
       R.sky.material.color.set(on ? "#a9b7cc" : "#ffffff"); R.scene.fog.color.set(on ? "#a6b8cc" : "#bfe0fb"); R.sun.intensity = on ? 1.2 : 2.3; R.hemi.intensity = on ? 1.9 : 1.7; if (R0.dry) R0.dry.value = on ? 1 : 0;
     }
@@ -446,9 +451,11 @@ const Stade3D = (() => {
     await breathe();
 
     // la pluie (ou la neige) autour de l'action
-    const nDrops = 900, dropPos = new Float32Array(nDrops * 3); for (let i = 0; i < nDrops; i++) { dropPos[i * 3] = (Math.random() - .5) * 40; dropPos[i * 3 + 1] = Math.random() * 18; dropPos[i * 3 + 2] = -4 + Math.random() * 44; }
+    const nDrops = 3000, dropPos = new Float32Array(nDrops * 3); for (let i = 0; i < nDrops; i++) { dropPos[i * 3] = (Math.random() - .5) * 30; dropPos[i * 3 + 1] = Math.random() * 18; dropPos[i * 3 + 2] = -4 + Math.random() * 44; }
     const dropGeo = new T.BufferGeometry(); dropGeo.setAttribute("position", new T.BufferAttribute(dropPos, 3));
-    const rain = new T.Points(dropGeo, new T.PointsMaterial({ map: glowTex(), color: 0xffffff, size: .12, transparent: true, opacity: .8, depthWrite: false })); rain.visible = false; scene.add(rain);
+    const rain = new T.Points(dropGeo, new T.PointsMaterial({ map: dropTex(), color: 0xffffff, size: .62, transparent: true, opacity: .8, depthWrite: false })); rain.visible = false; scene.add(rain);
+    // une goutte juste devant la caméra ne doit pas barrer l'écran
+    rain.material.onBeforeCompile = sh => { sh.vertexShader = sh.vertexShader.replace("#include <logdepthbuf_vertex>", "gl_PointSize = min(gl_PointSize, 64.0);\n#include <logdepthbuf_vertex>"); };
     R = { renderer, scene, camera, ball, back, stands, sun, hemi, sky, crowd, flags, banner, boardMat, boardMeshes: [boards, sideBoardsL, sideBoardsR], small, rain, seatMat, actors: new T.Group(), fx: makeEffects(scene) };
     scene.add(R.actors);
   }

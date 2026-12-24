@@ -979,7 +979,8 @@ function awayKit(us,them){
   return {a:alt,b:kitGap(alt,"#ffffff")<200?"#1d1f2b":"#ffffff"};
 }
 function penTeams(opp){
-  const usName = p.adieu&&!p.adieu.done?p.adieu.us:p.match?.type==="monde"?COUNTRIES[p.country].name:p.club.name;
+  // opp.us : ce jour-là, tu ne joues pas pour ton club (le jubilé de Vasseur, au Racing)
+  const usName = opp?.us?opp.us:p.adieu&&!p.adieu.done?p.adieu.us:p.match?.type==="monde"?COUNTRIES[p.country].name:p.club.name;
   const us = clubColors(usName), them = awayKit(us,clubColors(opp?opp.name:"Adversaire"));
   return {us:{name:usName,short:usName.split(" ").pop(),a:us.a,b:us.b},them:{name:opp?opp.name:"Adversaire",short:opp?opp.name.split(" ").pop():"Adversaire",a:them.a,b:them.b}};
 }

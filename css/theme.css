@@ -993,14 +993,14 @@ body{overflow-x:hidden}
 .todo small{flex-basis:100%;color:var(--muted)}
 .todo .hudbtn{min-height:44px;padding:8px 14px}
 .end-share{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));grid-auto-flow:column;gap:8px}
-.end-share .btn{flex-direction:column;justify-content:center;text-align:center;gap:6px;margin:0;padding:12px 6px;font-size:.88rem;line-height:1.2}
+.end-share .btn{flex-flow:column nowrap;justify-content:center;text-align:center;gap:6px;margin:0;padding:12px 6px;font-size:.88rem;line-height:1.2}
 .ach-more summary{cursor:pointer;padding:12px 4px;text-align:center;color:var(--gold);font-weight:600}
 
 /* deux étiquettes sur un choix : elles passent sous le texte au lieu de l'écraser */
 .event-card .btn:has(.chip ~ .chip) .ctext{flex-basis:calc(100% - 60px)}
 .event-card .btn:has(.chip ~ .chip) .ctext + .chip{margin:6px 0 0 56px}
 .event-card .btn:has(.chip ~ .chip) .chip ~ .chip{margin:6px 0 0}
-.row3 .btn{flex-direction:column;justify-content:flex-start;align-items:center}
+.row3 .btn{flex-flow:column nowrap;justify-content:flex-start;align-items:center}
 
 /* ============ Le concurrent (js/ecrans/concurrent.js) ============ */
 .conc h3{margin-top:0}

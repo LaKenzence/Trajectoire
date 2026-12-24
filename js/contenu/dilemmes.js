@@ -67,7 +67,7 @@ EVENTS.push(
       {t:"Pousser pour partir au plus offrant",fx:{money:()=>Math.round(p.salary*.3),rep:-5,trust:-10},why:"Le club te met au placard en attendant. Ton agent sourit."},
       {t:"Attendre la fin de saison pour décider",fx:{moral:-3},why:"Tu joues avec une boule au ventre."}]},
  {id:"titreRival",scene:"rival",cond:()=>{ const r = raceNow(); return !!r&&r.top2&&rivalActive()&&r.leader&&p.rival.club.name===r.leader.n; },
-  txt:()=>`Coïncidence cruelle : ${leC(esc(p.rival.club.name))}, ton concurrent direct pour le titre, est le club de ${esc(p.rival.name)}. Il te provoque en interview : « Le titre, il est pour nous. Lui, il regardera. »`,
+  txt:()=>`Coïncidence cruelle : ${leC(esc(p.rival.club.name))}, ton concurrent direct pour le titre, est le club ${deN(esc(p.rival.name))}. Il te provoque en interview : « Le titre, il est pour nous. Lui, il regardera. »`,
   ch:[{t:"Lui répondre sèchement",fx:{rep:3,moral:4,trust:-2,rival:-1},why:"Le choc est lancé. Toute la presse en parle."},
       {t:"Le féliciter pour sa saison",fx:{rep:2,moral:-1},why:"Classe. Mais il en rit avec ses coéquipiers."},
       {t:"Ne rien dire, travailler en silence",fx:{form:4,lvl:raceBonus(1)},why:"Tes coéquipiers prennent exemple."}]},

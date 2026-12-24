@@ -332,7 +332,7 @@ function createStep(s){
   if(s===0&&!draft.keep) draft = {name:"",country:null,look:randomLook()};
   draft.look = draft.look||randomLook();
   draft.keep = false;
-  const dice = (k)=>`<button class="btn dice" onclick="rollDraft('${k}')">🎲</button>`;
+  const dice = (k)=>`<button class="btn dice" aria-label="Tirer au hasard" onclick="rollDraft('${k}')">🎲</button>`;
   let h = `<div class="create-head"><span class="muted">Création · étape ${s+1}/${STEPS.length}</span><div class="progress" role="progressbar" aria-valuemin="1" aria-valuemax="${STEPS.length}" aria-valuenow="${s+1}"><i style="width:${(s+1)/STEPS.length*100}%"></i></div></div>${draft.heir?`<p class="seed">👶 Génération ${draft.heir.gen} · ${esc(draft.name)}, enfant de ${esc(draft.heir.parent)}. Potentiel +${draft.heir.bonus}, réputation de départ… et une pression énorme.</p>`:""}`;
   if(s===0){
     const codes = Object.keys(COUNTRIES);

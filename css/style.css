@@ -288,7 +288,8 @@ input:focus{outline:2px solid var(--accent);outline-offset:1px}
 /* bilan de saison */
 .recap-hero{display:flex;align-items:center;gap:14px;margin-bottom:14px}
 .rh-name{min-width:0;flex:1}
-.rh-name h2{margin:0;overflow-wrap:anywhere}
+.rh-name h2{margin:0;overflow-wrap:break-word}
+@media (max-width:360px){.recap-hero{gap:8px} .recap-hero .rank{padding:6px 8px} .rh-name h2{font-size:1.2rem}}
 .rank{text-align:center;padding:6px 14px;border-radius:14px;background:rgba(245,197,66,.1);border:1px solid rgba(245,197,66,.3)}
 .rank b{display:block;font-family:var(--display);font-weight:800;font-size:2.4rem;line-height:1;color:var(--accent)}
 .rank span{font-size:.65rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
