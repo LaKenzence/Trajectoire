@@ -139,10 +139,12 @@ function endScreen(){
   <div class="muted">Bilan de carrière</div><h1>${esc(p.name)} ${flag(p.country)}</h1>
   <p class="story">${POS[p.pos].n} · ${TRAITS[p.trait].n} · ${p.seasons.length} saisons · retraite à ${p.age} ans<br><b>${verdict}</b></p>${gradeCard}
   <div class="end-share">${typeof exportStory==="function"?`<button class="btn" onclick="exportStory(this)">📱 Image story</button>`:""}<button class="btn" onclick="careerFilm()">🎬 Revoir le film de ta carrière</button><button class="btn" onclick="copyCareer(this)">📋 Copier mon bilan</button></div>
+  ${poteCarteBtn()}
   ${p.daily?`<div class="card celebrate" id="dailyBox"><h3>${p.weekly?`🎯 Défi de la semaine · ${p.daily}</h3><p class="muted" style="margin:0 0 6px">Objectif « ${WEEKLY.find(w=>w.id===p.weekly)?.d} » : ${weeklyDone()?"réussi ✅ (+150)":"manqué"}</p>`:`📅 Défi du jour · ${p.daily}</h3>`}<p class="story" style="margin:0 0 8px">Ton score : <b style="font-size:1.6rem;color:var(--accent)">${dailyScore()}</b></p><div class="lb muted">Envoi de ton score…</div></div>`:""}
   ${friendCard()}
   ${tabsHtml("end","Bilan de carrière",[
   ["resume","Résumé",`${titleCard()}
+  ${typeof poteEndCard==="function"?poteEndCard():""}
   ${chaptersCard()}
   ${storyEndCard()}
   <div class="stats">
@@ -209,6 +211,7 @@ function careerFilmFrames(){
   const cr = typeof crewFilmFrame==="function"?crewFilmFrame():null; if(cr) fr.push(cr);
   const cn = typeof concFilmFrame==="function"?concFilmFrame():null; if(cn) fr.push(cn);
   const ow = ownFilmFrame(); if(ow) fr.push(ow);
+  const pt = typeof poteFilmFrame==="function"?poteFilmFrame():null; if(pt) fr.push(pt);
   const ad = typeof adieuFilmFrame==="function"?adieuFilmFrame():null; if(ad) fr.push(ad);
   if(p.cf?.epi?.done) fr.push(filmFrame("Des années plus tard","Un dimanche de pluie. Un carnet. Un nom de plus."));
   const t = careerTitles()[0], g = careerGrade();

@@ -149,6 +149,8 @@ function playCareer(seed, opts = {}) {
     last = step;
   }
   if (steps >= 3000) note("boucle", `la carrière ne se termine pas (dernière étape : ${last})`);
+  // opts.fin : regarde la partie terminée (tests)
+  if (opts.fin && game.run("!!p")) opts.fin(game);
   // sauvegarde et reprise : la partie doit survivre à un aller-retour JSON
   try { game.run("if(p){ save(); const k = slot; p = null; resume(k); }"); scanRenders("reprise"); }
   catch (e) { note("plantage", "reprise : " + String(e.stack || e).split("\n")[0]); }

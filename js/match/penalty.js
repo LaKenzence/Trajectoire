@@ -988,7 +988,7 @@ const MINI_TITLES = {shoot:"Penalty décisif",save:"Penalty à arrêter",fk:"Cou
 const MINI_SUBS = {shoot:"Tout le stade te regarde.",save:"Tu es dans les cages. Lis le tireur et plonge.",fk:"Le mur est en place. À toi de le contourner.",fksave:"Ton mur est en place. Ne quitte pas le ballon des yeux."};
 // tension du moment : enjeu du match et moral du joueur (le moteur l'atténue avec le sang-froid)
 function penPressure(){
-  const m = p.match, stake = m?{monde:.5,cdc:.45,final:.35,rival:.3,derby:.25}[m.type]||.25:.3;
+  const m = p.match, stake = m?{monde:.5,cdc:.45,final:.35,rival:.3,pote:.3,derby:.25}[m.type]||.25:.3;
   return clamp(stake+(50-p.moral)/200,0,.9);
 }
 const newPens = ()=>({tir:0,but:0,face:0,arret:0,cf:0,cfBut:0});

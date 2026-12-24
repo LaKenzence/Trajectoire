@@ -26,6 +26,7 @@ function startOrdinary(){
   m.tpl = [freshOrder(matchActions().length)[0]];
   if(typeof crewMatchMood==="function") crewMatchMood(m);
   if(typeof concMatchSetup==="function") concMatchSetup(m);
+  if(typeof poteMatchSetup==="function") poteMatchSetup(m);
   simGap(0,min);
   if(meet||chance(.35)) m.talk = pickTalk(m);
   p.phase = "ordinaire";
@@ -59,6 +60,7 @@ function finishOrdinary(){
   const score = `${m.us}-${m.them}`;
   if(m.cdcNight) cdcNightAfter(m,res,score+tab);
   if(typeof concMatchAfter==="function") concMatchAfter(m);
+  if(typeof poteMatchAfter==="function") poteMatchAfter(m,res);
   p.tmp.play += m.perf*2;
   p.tmp.rating = (p.tmp.rating||0)+m.perf*.02;
   p.tmp.ordG = (p.tmp.ordG||0)+m.myG; p.tmp.ordA = (p.tmp.ordA||0)+m.myA;
@@ -125,6 +127,7 @@ function startCdcNight(kind){
   m.tpl = [freshOrder(matchActions().length)[0]];
   if(typeof crewMatchMood==="function") crewMatchMood(m);
   if(typeof concMatchSetup==="function") concMatchSetup(m);
+  if(typeof poteMatchSetup==="function") poteMatchSetup(m);
   simGap(0,min);
   if(chance(.3)) m.talk = pickTalk(m);
   p.phase = "ordinaire";

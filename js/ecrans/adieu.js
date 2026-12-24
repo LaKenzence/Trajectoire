@@ -32,6 +32,7 @@ function adieuGens(){
   if(p.cf) add(cfSay("par","« J'ai retrouvé ton premier maillot. Il me sert de coussin, les sièges sont froids. »"));
   if(p.cf) add((p.used||{}).cfCarnet?`<p class="cf-nar">Au deuxième rang, un siège est resté vide. Quelqu'un y a posé un vieil imperméable, plié avec soin. Personne ne l'a déplacé.</p>`
     :cfSay("vasseur","Il n'applaudit pas. Il a sorti un carnet, et il cherche une page blanche."));
+  if(typeof poteTribune==="function") add(poteTribune());
   const k = p.vie?.kids||0, moi = clubColors(A.us).a;
   if(k) add(`<p class="cf-nar">${k>1?"Tes enfants portent ton maillot, avec ton nom dans le dos. Il leur descend jusqu'aux genoux.":"Ton enfant porte ton maillot, avec ton nom dans le dos. Il lui descend jusqu'aux genoux."}${p.vie?.couple?" À côté, quelqu'un te cherche des yeux depuis l'échauffement.":""}</p>`);
   else if(p.vie?.couple) add(`<p class="cf-nar">Au premier rang, quelqu'un agite la main depuis l'échauffement. Cette fois, tu l'as vu.</p>`);

@@ -101,6 +101,7 @@ Le jeu est écrit en français, la langue de référence ; l'anglais se choisit 
 | `defi-amis.js` | Défi entre amis : un code AMI-XXXXXX pour rejouer le même départ, envoyé comme lien (`?defi=AMI-XXXXXX` ouvre directement le défi) |
 | `cinq.js` | Les 5 du jour : cinq mini-jeux tirés de la date, les mêmes pour tous, un seul essai ; série de jours, résultat à partager en carrés, lien `?cinq=1` (`trajectoire_cinq`) |
 | `ligue.js` | La ligue entre potes : un groupe qui joue les mêmes 5 du jour, classement du lundi au dimanche, champion de la semaine, lien d'invitation `?ligue=CODE` (`trajectoire_ligue`). Les scores passent par le service en ligne décrit dans « La ligue entre potes » plus bas |
+| `pote.js` | Croiser vos carrières : la vraie carrière d'un pote entre dans la tienne (`p.pote`), en rival ou en coéquipier. Elle tient tout entière dans un lien `?pote=CODE` (saisons, clubs, niveaux, titres), sans serveur ; une carrière pas finie continue toute seule jusqu'au lien suivant. Scènes, matchs, bilan de saison, comparaison finale |
 | `hiver.js` | Mercato d'hiver jouable et rééducation après une blessure |
 | `vestiaire.js` | Le vestiaire visible : coéquipiers, humeurs, pote, jaloux, capitaine |
 | **`js/match/`** | |

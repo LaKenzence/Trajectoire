@@ -24,5 +24,5 @@ document.addEventListener("keydown",e=>{
   }
 });
 
-// un lien de défi (entre amis, les 5 du jour, une ligue) ouvre directement le défi ; sinon, l'accueil
-if(!friendFromLink()&&!cinqFromLink()&&!ligueFromLink()) home();
+// un lien de défi (entre amis, les 5 du jour, une ligue, la carrière d'un pote) ouvre directement le défi ; sinon, l'accueil
+if(!friendFromLink()&&!cinqFromLink()&&!ligueFromLink()&&!poteFromLink()) home();

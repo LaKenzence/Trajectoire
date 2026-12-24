@@ -179,6 +179,7 @@ function goalScreen(){
     <p class="story">Atteint, il rapporte de la réputation, du moral et un point de talent. Le choisir lance la saison.</p>
     ${p.goalOpts.map((g,i)=>`<button class="btn" onclick="setGoal(${i})">${choiceLead(g.t,i,"target")}<span class="ctext">${esc(g.t)}</span></button>`).join("")}</div>
     ${typeof concCard==="function"?concCard():""}
+    ${typeof poteCard==="function"?poteCard():""}
     <details class="card focus-fold"${ui.focusOpen?" open":""} ontoggle="ui.focusOpen=this.open"><summary><span>🏋️ Préparation : <b>${qualName(p.focus||"sig")}</b> · intensité ${INTENS[p.intens||"normal"].n.toLowerCase()}</span><span class="ff-ch">changer</span></summary>${focusHtml()}</details>
     ${seasonFold()}
     ${dreamProgress()?`<div class="card">${dreamProgress()}</div>`:""}${quickBtn()}`);

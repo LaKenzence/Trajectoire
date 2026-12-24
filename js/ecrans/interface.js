@@ -17,6 +17,7 @@ function newPlayer(o){
     club:null, contract:0, salary:0, seasons:[], trophies:[], moments:[], flags:{}, seeds:[],
     caps:0, intlGoals:0, used:{}, tmp:{play:0}, phase:"goal", evIdx:0, evCount:3, retired:null, talents:[], tp:1,
     look:o.look||randomLook(), agent:o.ent==="parent"?"famille":"aucun", vie:newVie(), pens:newPens(), phone:newPhone(), defi:DEFIS[o.defi]?o.defi:null, start:DEPARTS[o.start]&&!o.heir?o.start:null, world:{}, clubRep:{}};
+  if(!o.daily&&!o.friend&&potePorte){ p.pote = potePorte; potePorte = null; }
   applyWorld();
   for(const fx of [ORIGINS[o.origin].fx,ENTOURAGES[o.ent].fx,LIFESTYLES[o.life].fx])
     for(const k in fx) p[k]+=fx[k];
@@ -235,7 +236,7 @@ function showCard(){
     ${pn.tir+pn.face+pn.cf?`<p style="margin:12px 0 4px"><b>Coups de pied arrêtés joués :</b> ${[pn.tir?`penalties ${pn.but}/${pn.tir}`:"",pn.face?`arrêts ${pn.arret}/${pn.face}`:"",pn.cf?`coups francs ${pn.cfBut}/${pn.cf}`:""].filter(Boolean).join(" · ")}</p>`:""}
     ${r?`<p style="margin:12px 0 4px"><b>Rival :</b> ${esc(r.name)} ${flag(r.country)} ${r.retired?"(retraité)":`· ${esc(r.club.name)} · niveau ${r.lvl}`}</p>`:""}
     ${pending?`<p style="margin:4px 0">⏳ ${pending} choix passé${pending>1?"s pourraient":" pourrait"} encore avoir des suites…</p>`:""}
-    <button class="btn" onclick="closeOverlay(this.closest('.overlay'));albumScreen()">📖 Mon album de carrière</button><button class="btn" onclick="closeOverlay(this.closest('.overlay'));statsScreen()">📊 Toutes mes stats</button><button class="btn" onclick="exportCard(this)">🖼️ Télécharger ma carte</button><button class="btn" onclick="closeOverlay(this.closest('.overlay'))">Fermer</button></div>`,"Carte joueur");
+    <button class="btn" onclick="closeOverlay(this.closest('.overlay'));albumScreen()">📖 Mon album de carrière</button><button class="btn" onclick="closeOverlay(this.closest('.overlay'));statsScreen()">📊 Toutes mes stats</button>${poteCarteBtn()}<button class="btn" onclick="exportCard(this)">🖼️ Télécharger ma carte</button><button class="btn" onclick="closeOverlay(this.closest('.overlay'))">Fermer</button></div>`,"Carte joueur");
 }
 
 /* --- Accueil --- */
@@ -288,6 +289,7 @@ function home(){
       ${row("target","Défi de la semaine",`${weeklyOf(weekKey()).n} · ${weeklyOf(weekKey()).d}`,"weeklyScreen()")}
       ${row("edit","Mode Histoire",storyBest()?`Une carrière en 5 chapitres · meilleur : chapitre ${Math.min(storyBest()+1,STORY.length)}`:"Une carrière racontée en 5 chapitres","storyHome()")}
       ${row("users","Défi entre amis","Un code à partager, les scores à comparer","friendsScreen()")}
+      ${row("shirt","Croiser vos carrières","La carrière d'un pote entre dans la tienne","poteScreen()")}
       ${row("trophy","Panthéon",`${ach}/${ACH.length} succès · records`,"hofScreen()")}
       ${row("edit","Carnet des histoires",`${carnetCount().seen}/${carnetCount().all} histoires vécues`,"carnetScreen()")}
       ${row("dumbbell","Entraînement","Penalties, coups francs, dribbles, tacles","trainingScreen()")}
@@ -421,6 +423,8 @@ function drawEvent(){
   const riv = typeof concNext==="function"?concNext():null; if(riv) return riv;
   // la vie en deuxième division, et celle du président (divisions.js, proprio.js)
   const d2 = d2Next()||ownNext(); if(d2) return d2;
+  // la carrière d'un pote croise la tienne (pote.js)
+  const pt = typeof poteNext==="function"?poteNext():null; if(pt) return pt;
   const ok = e=>!e.seedOnly&&e.cond()&&!ui.seenThisSeason?.includes(e.id);
   let pool = EVENTS.filter(e=>ok(e)&&(p.used[e.id]||0)<3);
   if(!pool.length) pool = EVENTS.filter(ok);
@@ -474,6 +478,7 @@ function applyFx(fx){
     if(k==="crew"){ if(typeof crewFx==="function") crewFx(v); continue; }
     if(k==="conc"){ const d = typeof concFx==="function"?concFx(v):0; if(d) out.push({k:"Ta place",v:d}); continue; }
     if(k==="own"){ out.push(...ownFx(v)); continue; }
+    if(k==="pote"){ if(typeof poteFx==="function") poteFx(v); continue; }
     if(k==="crewBack"){ if(typeof crewBackFx==="function") crewBackFx(v); continue; }
     if(k==="seed"){ p.seeds.push({ev:v.ev,age:p.age+RI(v.d[0],v.d[1])}); ui.seeded=true; continue; }
     if(k==="rival"){ if(p.rival) p.rival.lvl = clamp(p.rival.lvl+v,30,99); continue; }
