@@ -907,3 +907,48 @@ test("le match d'adieu : pour chaque poste et chaque fin, il se joue une fois, s
     assert.strictEqual(g.run("adieuDue()"), ok, set);
   }
 });
+
+// la relève : la carrière du gamin dont le nom est écrit dans le carnet, avec l'ancien joueur dans la tribune
+test("la relève : le gamin du carnet, ton ancien joueur au bord du terrain", () => {
+  const vus = { sept: "but", quatorze: "rate", vingtdeux: "laisse" };
+  for(const [i, kid] of Object.keys(vus).entries()){
+    const g = apresCentre({ essai: "rate", nuit: "porte", genou: "cache", poste: "oui", offre: "refuse", nino: "mot" }, { sacha: [2, 0, -2][i], seed: 60 + i });
+    g.run(`p.name = "Hugo Aubert"; p.retired = "x"; p.after = {id:"calme",n:"x",t:"x"};`);
+    assert.strictEqual(g.run("relBtn()"), "", "pas de relève avant l'épilogue");
+    g.run(`p.cf.epi = {i:3,nom:"Malik Sow",kid:"${kid}",mot:"Bon.",vu:"gens",done:true}; globalThis.__an = p.year+10; endScreen();`);
+    assert.ok(g.lastRender().includes("startReleve()"), "le bouton est au bilan");
+    g.run("startReleve(); ui.quick = true;");
+    assert.strictEqual(g.run("p.name+p.age+p.year"), "Malik Sow16" + g.run("__an"));
+    assert.ok(g.lastRender().includes("Hugo Aubert") && !g.lastRender().includes("Créer mon joueur"));
+    g.run("relTire(); p = null; resume(slot); ui.quick = true;"); // on peut quitter au milieu de l'essai
+    g.run("relEssaiChoose(0)");
+    assert.strictEqual(g.run("p.centre.mem.essai"), vus[kid], "l'essai est celui de l'épilogue");
+    assert.strictEqual(g.run("CF_BEATS[p.centre.i].id"), "nom");
+    g.run("relNom(); cfPickPar('mere'); cfPickPoste('ATT');");
+    assert.strictEqual(g.run("CF_BEATS[p.centre.i].id"), "nino");
+    // chaque ligne ajoutée au centre s'affiche sans trou
+    for(const id of ["s1", "genou", "v1", "offre", "v2", "v3"]){ const t = g.run(`relPlus("${id}",p.centre)`); assert.ok(t.length > 20 && !/undefined|null|NaN/.test(t), id); }
+    g.run("{ const c = p.centre; c.out = 'signe'; c.i = CF_BEATS.length; } cfToCareer();");
+    assert.strictEqual(g.run("p.year"), g.run("__an") + g.run("p.age") - 16);
+    assert.strictEqual(g.run("p.rival.name"), "Camille Morvan");
+    // les récits gardent leurs noms d'origine ; l'affichage met les nouveaux
+    assert.strictEqual(g.run(`relNoms("Le carnet de Vasseur, « R. V. », Sacha, Nino et Dario Ferri. Ferreira.")`), "Le carnet d'Aubert, « H. A. », Camille, Malo et Marco Pellegrin. Ferreira.");
+    assert.ok(g.run("relNoms(relVrai('Rémi Vasseur'))").replace(/\u2060/g, "") === "Rémi Vasseur", "l'ancien nom reste lisible");
+    for(let n = 0; n < 12; n++) g.run(`p.seasons.push({y:"x",age:${18 + n},club:p.club.name,cc:"FR",apps:1,goals:0,assists:0,clean:0,rating:"6.00",rank:3,lvl:70,tr:0})`);
+    g.run("p.age = 30;");
+    assert.ok(!g.run(`!!EVENTS.find(e=>e.id==="cfCarnet").cond()`), "ton ancien joueur ne meurt pas à la place de Vasseur");
+    for(const id of ["relUne", "relAncien", "relCarnets"]){
+      const t = g.run(`(()=>{ const e = EVENTS.find(e=>e.id==="${id}"); if(!e.cond()) return ""; return e.txt()+e.ch.map(c=>c.t+c.why).join(); })()`);
+      assert.ok(t.length > 100 && !/undefined|null|NaN/.test(t), id);
+    }
+    // et le gamin aura lui aussi son gamin
+    g.run(`p.retired = "x"; p.after = {id:"calme"}; p.cf.epi = {i:3,nom:"Oscar Vidal",kid:"sept",mot:"Bon.",vu:"carnet",done:true}; startReleve();`);
+    assert.strictEqual(g.run("p.centre.releve.gen+p.centre.releve.maitre+p.centre.releve.nom"), "2Hugo AubertMalik Sow");
+    g.run("cfRestart()");
+    assert.strictEqual(g.run("p.name"), "Oscar Vidal");
+  }
+  // une carrière ordinaire ne change pas
+  const g = createGame({ seed: 70 }); g.run("startCentre('1')");
+  assert.strictEqual(g.run("relNoms('Vasseur et Sacha')"), "Vasseur et Sacha");
+  assert.strictEqual(g.run("p.year"), 2026);
+});
