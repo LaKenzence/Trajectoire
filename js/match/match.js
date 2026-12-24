@@ -1,7 +1,7 @@
 // Trajectoire · Le match clé joué en direct : actions, mi-temps, mini-terrain
 /* ============ Match clé en direct ============ */
 function setupMatch(){
-  const c = p.club, lg = CLUBS.filter(x=>x.country===c.country&&x.name!==c.name);
+  const c = p.club, lg = leagueClubs(c).filter(x=>x.name!==c.name);
   let type, opp;
   const nat = COUNTRIES[p.country].nat;
   if((p.year+1)%4===2&&p.age>=19&&p.caps>0&&p.lvl>=nat-6&&chance(clamp((nat-74)*.02+.04,.04,.2))){ type="monde"; const oc = pick(Object.keys(COUNTRIES).filter(k=>k!==p.country&&COUNTRIES[k].nat>=80)); opp = {name:COUNTRIES[oc].name,country:oc,str:COUNTRIES[oc].nat}; }
@@ -13,7 +13,7 @@ function setupMatch(){
   const mins = [RI(8,25),RI(30,44),RI(55,70),RI(78,90)];
   const m = p.match = {type,title,usStr:type==="monde"?nat:c.str,weather:pick(WEATHER),crowd:Math.round((type==="monde"?82000:type==="cdc"?70000:c.str*720)*R(.72,1)),opp:{...opp},us:0,them:0,step:0,mins,tpl:[],log:[],myG:0,myA:0,perf:0,pending:null,calm:false,stake:null,underdog:false,chap:null,exMate:null,live:null};
   const st = type==="derby"?raceStake():null;
-  if(st){ const o = CLUBS.find(x=>x.name===st.opp.n); if(o) m.opp = {...o}; m.title = `${st.t} face ${auC(m.opp.name)}`; m.stake = st.k; m.log.push(stakeLine(st)); }
+  if(st){ const o = allClubs().find(x=>x.name===st.opp.n); if(o) m.opp = {...o}; m.title = `${st.t} face ${auC(m.opp.name)}`; m.stake = st.k; m.log.push(stakeLine(st)); }
   else if(type==="derby"&&typeof chapterMatch==="function"){ const ch = chapterMatch(lg); if(ch){ m.opp = {...ch.opp}; m.title = ch.t; m.chap = ch.id; m.log.push(ch.log); } }
   // un petit club en finale : l'épopée que personne n'attendait
   if(type==="final"&&cupRank(c)>=6){ m.underdog = true; m.log.push(`✨ Personne ne vous attendait là : ${leC(esc(c.name))} a sorti ${cupRank(c)>=8?"trois":"deux"} favoris pour s'offrir cette finale. Tout le pays s'est pris d'affection pour le petit poucet.`); }

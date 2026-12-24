@@ -642,7 +642,8 @@ test("après le centre : les deux premières saisons pro ont leurs scènes écri
     for (let s = 0; s < 3; s++) {
       g.run(`if(p.phase==="goal"){ p.goalOpts = goalOptions(); setGoal(0); }`);
       for (let k = 0; k < 8 && g.run("p.phase") === "event"; k++) {
-        seen.push(g.run(`(()=>{ if(!p.curEv){ const e = drawEvent(); p.curEv = e.id; ui.seenThisSeason = (ui.seenThisSeason||[]).concat(e.id); } const e = EVENTS.find(x=>x.id===p.curEv), t = evText(e)+e.ch.map(c=>c.t+(c.why||"")).join(); if(/undefined|NaN|\{par\}|\{mpar\}/.test(t)) throw new Error("texte cassé "+e.id+" : "+t.slice(0,200)); choose(0); return e.id; })()`));
+        // un choix avec mini-jeu attend une promesse, que cette boucle synchrone ne peut pas attendre : on prend un choix sans
+        seen.push(g.run(`(()=>{ if(!p.curEv){ const e = drawEvent(); p.curEv = e.id; ui.seenThisSeason = (ui.seenThisSeason||[]).concat(e.id); } const e = EVENTS.find(x=>x.id===p.curEv), t = evText(e)+e.ch.map(c=>c.t+(c.why||"")).join(); if(/undefined|NaN|\{par\}|\{mpar\}/.test(t)) throw new Error("texte cassé "+e.id+" : "+t.slice(0,200)); choose(Math.max(0,e.ch.findIndex(c=>!c.mini&&(!c.cond||c.cond())))); return e.id; })()`));
         g.run(`if(p.phase==="hiver"){ p.winter=null; p.phase="event"; } if(p.phase==="ordinaire") p.phase="event";`);
       }
       g.run(`(()=>{ let n=0; while(p.phase!=="goal"&&!p.retired&&n++<50){ if(p.phase==="match") calmMatch(); else if(p.phase==="season") toOffseason(); else if(p.phase==="offseason"||p.phase==="summer") stay(); else if(p.phase==="ordinaire") p.phase="event"; else if(p.phase==="tirage") tirageDone(); else if(p.phase==="event"){ if(!p.curEv){ p.curEv = drawEvent().id; } choose(0); } else break; } })()`);

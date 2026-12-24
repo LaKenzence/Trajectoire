@@ -75,7 +75,7 @@ function afterScreen(){
     <h1>Et maintenant ?</h1>
     ${p.jubile?`<div class="card"><b>🎟️ Ton jubilé</b><p class="story" style="margin:6px 0 0">${esc(p.jubile)}</p></div>`:""}
     <p class="story">Les crampons sont rangés. ${p.seasons.length} saisons, ${nPl(p.clubsHist.length,"club")}, ${nPl(p.trophies.length,"trophée")}. Il te reste toute une vie à écrire.</p>
-    <div class="card">${opts.map(([k,a],i)=>`<button class="btn" onclick="chooseAfter('${k}')">${choiceLead(a.n,i,{coach:"whistle",tv:"tv",boss:"idcard",acad:"sprout",agent:"handshake",calme:"palm"}[k])}<span class="ctext">${a.n}</span><small>${a.d}</small></button>`).join("")}</div></div>`;
+    <div class="card">${opts.map(([k,a],i)=>`<button class="btn" onclick="chooseAfter('${k}')">${choiceLead(a.n,i,{coach:"whistle",tv:"tv",boss:"idcard",acad:"sprout",agent:"handshake",calme:"palm",proprio:"idcard"}[k])}<span class="ctext">${a.n}</span><small>${a.d}</small></button>`).join("")}</div></div>`;
   window.scrollTo(0,0);
 }
 function chooseAfter(k){
@@ -208,6 +208,7 @@ function careerFilmFrames(){
   }
   const cr = typeof crewFilmFrame==="function"?crewFilmFrame():null; if(cr) fr.push(cr);
   const cn = typeof concFilmFrame==="function"?concFilmFrame():null; if(cn) fr.push(cn);
+  const ow = ownFilmFrame(); if(ow) fr.push(ow);
   const ad = typeof adieuFilmFrame==="function"?adieuFilmFrame():null; if(ad) fr.push(ad);
   if(p.cf?.epi?.done) fr.push(filmFrame("Des années plus tard","Un dimanche de pluie. Un carnet. Un nom de plus."));
   const t = careerTitles()[0], g = careerGrade();
@@ -378,10 +379,10 @@ function coachPlay(style){
   const k = p.coach, c = k.club;
   const spread = {att:13,eq:9,def:5}[style], bonus = {att:1,eq:.5,def:0}[style];
   const power = c.str+(k.lvl-60)*.3+k.b+bonus;
-  const league = CLUBS.filter(x=>x.country===c.country).map(x=>({n:x.name,s:x.name===c.name?power+R(-spread,spread):x.str+R(-9,9)})).sort((a,b)=>b.s-a.s);
-  const rank = league.findIndex(x=>x.n===c.name)+1, lg = COUNTRIES[c.country].league;
+  const league = leagueClubs(c).map(x=>({n:x.name,s:x.name===c.name?power+R(-spread,spread):x.str+R(-9,9)})).sort((a,b)=>b.s-a.s);
+  const rank = league.findIndex(x=>x.n===c.name)+1, lg = leagueOf(c), d2 = divOf(c.name)===2;
   const tr = [];
-  if(rank===1) tr.push(`Champion – ${lg}`);
+  if(rank===1) tr.push(d2?`Champion de deuxième division (${COUNTRIES[c.country].name})`:`Champion – ${lg}`);
   if(k.cupForced!=null?k.cupForced:chance(clamp(.05+(power-60)*.008,.02,.3))) tr.push(`Coupe nationale (${COUNTRIES[c.country].name})`);
   if(c.str>=78&&chance(clamp((power-76)*.015,0,.3))) tr.push("Coupe des Champions");
   const obj = c.str>=85?{t:"Être champion",ok:rank<=1}:c.str>=76?{t:"Finir sur le podium",ok:rank<=3}:c.str>=64?{t:"Finir dans la première moitié",ok:rank<=5}:{t:"Éviter la dernière place",ok:rank<10};

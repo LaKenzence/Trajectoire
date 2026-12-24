@@ -404,6 +404,7 @@ function routeScreen(){
   if(p.phase==="match") return matchScreen();
   if(p.phase==="ordinaire") return ordinaryScreen();
   if(p.phase==="season") return seasonScreen();
+  if(p.phase==="suite") return suiteScreen();
   if(p.phase==="tournoi") return tourneyScreen();
   if(p.phase==="hiver") return winterScreen();
   if(p.phase==="offseason") return offseasonScreen();
@@ -418,6 +419,8 @@ function drawEvent(){
   const arc = typeof cfArcNext==="function"?cfArcNext():null; if(arc) return arc;
   // le concurrent à ton poste a ses propres rendez-vous dans la saison (concurrent.js)
   const riv = typeof concNext==="function"?concNext():null; if(riv) return riv;
+  // la vie en deuxième division, et celle du président (divisions.js, proprio.js)
+  const d2 = d2Next()||ownNext(); if(d2) return d2;
   const ok = e=>!e.seedOnly&&e.cond()&&!ui.seenThisSeason?.includes(e.id);
   let pool = EVENTS.filter(e=>ok(e)&&(p.used[e.id]||0)<3);
   if(!pool.length) pool = EVENTS.filter(ok);
@@ -470,6 +473,7 @@ function applyFx(fx){
     if(k==="retire"){ p.retired = v; continue; }
     if(k==="crew"){ if(typeof crewFx==="function") crewFx(v); continue; }
     if(k==="conc"){ const d = typeof concFx==="function"?concFx(v):0; if(d) out.push({k:"Ta place",v:d}); continue; }
+    if(k==="own"){ out.push(...ownFx(v)); continue; }
     if(k==="crewBack"){ if(typeof crewBackFx==="function") crewBackFx(v); continue; }
     if(k==="seed"){ p.seeds.push({ev:v.ev,age:p.age+RI(v.d[0],v.d[1])}); ui.seeded=true; continue; }
     if(k==="rival"){ if(p.rival) p.rival.lvl = clamp(p.rival.lvl+v,30,99); continue; }
@@ -503,7 +507,7 @@ function choose(i){
   const e = EVENTS.find(x=>x.id===p.curEv), c = e.ch[i];
   let txt, deltas;
   if(c.mini&&ui.forced==null&&!ui.quick&&typeof Penalty!=="undefined"&&minisOn("pen")){
-    const opp = c.opp?c.opp():pick(CLUBS.filter(x=>x.country===p.club.country&&x.name!==p.club.name));
+    const opp = c.opp?c.opp():pick(leagueClubs(p.club).filter(x=>x.name!==p.club.name));
     playMini(c.mini,MINI_TITLES[c.mini],opp).then(ok=>{ ui.forced = ok; choose(i); });
     return;
   }

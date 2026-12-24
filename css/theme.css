@@ -1081,3 +1081,37 @@ body{overflow-x:hidden}
 @keyframes adWalk{from{transform:translateX(18px)}to{transform:translateX(302px)}}
 @keyframes adClap{to{transform:translateY(-2.5px)}}
 @keyframes adFlash{0%,12%,100%{opacity:.2;transform:none}4%{opacity:1;transform:scale(2.4)}}
+
+/* ============ Deux divisions, la liste, le président (divisions.js, liste.js, proprio.js) ============ */
+.divk h3{margin:0 0 6px;font:800 1.35rem/1.1 var(--display);font-style:italic;text-transform:uppercase}
+.divk p{margin:0}
+.divk.descente{border-color:var(--bad)}.divk.descente h3{color:var(--bad)}
+.divk.montee{border-color:var(--good)}.divk.montee h3{color:var(--good)}
+.divk.barrage{border-color:#ff9f5a}.divk.barrage h3{color:#ff9f5a}
+tr.z-up td:first-child{box-shadow:inset 3px 0 0 var(--good)}
+tr.z-bar td:first-child{box-shadow:inset 3px 0 0 #ff9f5a}
+tr.z-down td:first-child{box-shadow:inset 3px 0 0 var(--bad)}
+.z-key{margin:8px 0 0;font-size:.85rem}
+.z-key i{display:inline-block;width:10px;height:10px;border-radius:3px;margin:0 2px 0 8px;background:var(--bad)}
+.z-key i:first-child{margin-left:0}
+.z-key i.z-up{background:var(--good)}.z-key i.z-bar{background:#ff9f5a}
+.names-d2{margin:12px 0 4px}
+.liste h3{margin:14px 0 4px;font:700 .9rem var(--display);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.liste-g{columns:2;column-gap:14px}
+.liste-g .l-MIL{break-before:column}
+.liste .l-GB h3,.liste .l-MIL h3{margin-top:0}
+.liste ul{list-style:none;margin:0;padding:0}
+.liste li{padding:3px 0;font-size:.98rem;overflow-wrap:anywhere}
+.liste li.me{margin:2px -8px;padding:4px 8px;border-radius:8px;background:rgba(247,197,72,.16);color:var(--gold);font-weight:700}
+.liste li.rv{color:#ff9f5a}
+.liste .btn{margin-top:12px}
+.own-t{height:10px;border-radius:99px;overflow:hidden;background:var(--line2);margin:0 0 14px}
+.own-t .f{height:100%;background:var(--gold)}
+.own.slim h3{margin-top:0}
+@media (prefers-reduced-motion:reduce){.liste .btn{display:none}}
+@media (prefers-reduced-motion:no-preference){
+  .liste li{animation:lsLire .35s ease-out var(--d) both}
+  .decide.tard{animation:lsLire .4s ease-out 10.4s both}
+  .vite .liste li,.vite .decide.tard{animation-delay:0s}
+}
+@keyframes lsLire{from{opacity:0;transform:translateX(-8px);visibility:hidden}to{opacity:1;transform:none;visibility:visible}}

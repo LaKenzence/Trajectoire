@@ -31,7 +31,9 @@ function homecomingOffer(){
 /* ============ Clubs qui montent et qui s'effondrent ============ */
 // p.world : écart de force de chaque club par rapport à sa force d'origine, pour toute la carrière
 function applyWorld(){
-  for(const c of CLUBS){ if(c.base==null) c.base = c.str; c.str = clamp(c.base+((p&&p.world||{})[c.name]||0),40,95); }
+  divWorld();
+  const own = p&&p.own?ownClub():null;
+  for(const c of allClubs()){ if(c.base==null) c.base = c.str; c.str = clamp(c.base+((p&&p.world||{})[c.name]||0)+(c===own?p.own.force:0),40,95); }
 }
 function worldShift(){
   const w = p.world = p.world||{}, news = [];
@@ -113,7 +115,7 @@ function titlesHof(h){
 const PAPERS = ["Le Quotidien du Ballon","Planète Foot","L'Écho des Stades","Le Matin Sportif"];
 const une = (title,sub,year)=>`<div class="paper une"><div class="mast"><span>${pick(PAPERS)}</span><span>${year}</span></div><h3>${esc(title)}</h3>${sub?`<p>${esc(sub)}</p>`:""}</div>`;
 // les moments qui méritent la une, du plus fort au plus anecdotique
-const BIG = /Ballon d'Étoile|Coupe des Champions|Championnat du Monde|Coupe Continentale|historique|légende|Remontada|record|gardien|refuse un géant|clause|faillite|monte de division/i;
+const BIG = /Ballon d'Étoile|Coupe des Champions|Championnat du Monde|Coupe Continentale|historique|légende|Remontada|record|gardien|refuse un géant|clause|faillite|(?:première|deuxième) division|Rachète|Président champion|monte de division/i;
 function bigMoments(){
   const m = p.moments.map(x=>{ const [y,...t] = x.split(" · "); return {y,t:t.join(" · ")}; }).filter(x=>x.t);
   const big = m.filter(x=>BIG.test(x.t));

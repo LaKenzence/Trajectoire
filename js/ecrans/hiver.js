@@ -23,7 +23,7 @@ function winterScreen(){
     <p class="story">${W.why==="bench"?"La moitié de la saison est passée et tu cires le banc. Ton téléphone sonne : des clubs te proposent de jouer tout de suite.":"Tu survoles le championnat. Le mercato d'hiver s'ouvre, et un club plus ambitieux veut te faire signer sans attendre l'été."}</p>
     <p class="muted" style="margin:0 0 4px;font-size:.88rem">Aujourd'hui : ${crest(p.club,16)} ${esc(p.club.name)} · force ${p.club.str} · ${money(p.salary)}/an, encore ${nPl(p.contract,"an")}.</p>
     ${W.offers.map((x,i)=>`<button class="btn offer" onclick="winterSign(${i})">${crest(x.club,40)}<span class="of-main"><b>${x.loan?"🔁 Prêt · ":""}${esc(x.club.name)}</b>
-      <small>${flag(x.club.country)} ${COUNTRIES[x.club.country].league} · force ${x.club.str}</small>
+      <small>${flag(x.club.country)} ${leagueOf(x.club)} · force ${x.club.str}</small>
       <span class="of-tags"><span class="tag">${x.loan?"jusqu'à la fin de la saison":nPl(x.years,"an")}</span>${x.loan?"":`<span class="tag">${money(x.salary)}/an</span>`}</span></span></button>`).join("")}
     <button class="btn" onclick="winterStay()">${W.why==="bench"?"Rester et te battre pour ta place":"Rester et finir la saison ici"}<small>${W.why==="bench"?"Le coach apprécie ta loyauté… s'il te fait jouer":"Les supporters t'adorent un peu plus"}</small></button></div>`);
 }

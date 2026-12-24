@@ -41,29 +41,33 @@ function simSeason(){
   const league = raceLeague(impact);
   league.sort((a,b)=>b.s-a.s);
   const rank = league.findIndex(x=>x.n===c.name)+1;
-  const tr = [], lg = COUNTRIES[c.country].league;
-  if(rank===1) tr.push(`Champion – ${lg}`);
+  const tr = [], lg = leagueOf(c), d2 = divOf(c.name)===2;
+  if(rank===1) tr.push(d2?`Champion de deuxième division (${COUNTRIES[c.country].name})`:`Champion – ${lg}`);
   const cupName = `Coupe nationale (${COUNTRIES[c.country].name})`;
   if(p.tmp.cup===true) tr.push(cupName);
   else if(p.tmp.cup===undefined&&chance(clamp(.02+(c.str-60)*.004,.01,.13))) tr.push(cupName);
   // la Coupe des Champions se joue seulement si le club est qualifié (tirage en début de saison)
   const cdc = p.cdc?cdcPath(c,impact,p.tmp.cdc):null;
   if(cdc?.won) tr.push("Coupe des Champions");
-  const obj = c.str>=85?{t:"Être champion",ok:rank<=1}:c.str>=76?{t:"Finir sur le podium",ok:rank<=3}:c.str>=64?{t:"Finir dans la première moitié",ok:rank<=5}:{t:"Éviter la dernière place",ok:rank<10};
+  const goalC = clubObjective(c.str), obj = {t:goalC.t,ok:goalC.ok(rank)};
   // sélection
   const nat = COUNTRIES[p.country].nat, yEnd = p.year+1;
   let caps=0, ig=0, intl=null;
-  if(p.tmp.world!==undefined||(p.age>=18&&p.lvl+R(-3,3)+(p.tmp.nat||0)>=nat-7&&apps>=12)){
+  const tournY = yEnd%4===2?"Championnat du Monde":yEnd%4===0?"Coupe Continentale":null;
+  if(p.tmp.world!==undefined||(p.age>=18&&p.lvl+R(-3,3)+(p.tmp.nat||0)+natBias(rating)>=nat-7&&apps>=12)){
     caps = RI(4,9); ig = poisson(caps*POS[p.pos].g*.8);
-    const tourn = yEnd%4===2?"Championnat du Monde":yEnd%4===0?"Coupe Continentale":null;
+    const tourn = tournY;
     // la finale déjà jouée comme match clé décide du tournoi ; sinon le tournoi se joue pendant l'été (tournoi.js)
     if(tourn&&p.tmp.world!==undefined){
       caps += RI(3,7);
       if(p.tmp.world){ intl = `${tourn} ${yEnd}`; tr.push(intl); }
       else intl = `${tourn} ${yEnd} : battu en finale`;
-    } else if(tourn){ p.tourney = newTourney(tourn,yEnd); intl = `${tourn} ${yEnd} : convoqué ✈️ (à jouer cet été)`; }
+    } else if(tourn){ p.tourney = newTourney(tourn,yEnd); intl = `${tourn} ${yEnd} : ${listeOn()?"la liste tombe bientôt":"convoqué ✈️ (à jouer cet été)"}`; }
     if(p.caps===0) p.moments.push(`${p.year} · Première sélection avec ${pays(p.country)}`);
   }
+  // les années de tournoi, le sélectionneur lit sa liste après le bilan (liste.js) : appelé ou pas, tu l'apprends là
+  p.liste = null;
+  if(tournY&&p.tmp.world===undefined&&listeDraw(!!caps,tournY,yEnd,apps,caps>0&&p.caps===0)&&!intl) intl = `${tournY} ${yEnd} : la liste tombe bientôt`;
   // distinctions
   // le Ballon d'Étoile se décide plus bas, par le vote (ballonVote)
   let star = false;
@@ -132,15 +136,17 @@ function simSeason(){
   if(p.age<=19) p.tp = (p.tp||0)+1;
   if(tr.length) p.tp = (p.tp||0)+1;
 
+  divVerdict(league.map(x=>x.n));
+  const own = ownYear(), dNews = divNews();
   const table = league.map((x,i)=>({n:x.n,pos:i+1})).filter(x=>x.pos<=4||x.n===c.name);
   const full = fullTable(league), leaders = leagueLeaders(goals,assists,rival);
   const cal = seasonCalendar(full.find(x=>x.n===c.name),apps,goals+clean,injury);
   const coachNews = coachSeasonEnd(obj.ok);
   const proj = typeof projectEnd==="function"?projectEnd():null;
-  p.last = {proj,coachNews,full,leaders,cdc,cal,apps,starts,goals,assists,clean,rating:rating.toFixed(2),rank,tr,obj,caps,ig,intl,injury,match:M,rival,table,lg,star,ballon,news:worldShift().concat(worldNews()).slice(0,4),goal:p.goal?{t:p.goal.t,ok:goalOk}:null,
+  p.last = {proj,coachNews,full,leaders,cdc,cal,apps,starts,goals,assists,clean,rating:rating.toFixed(2),rank,tr,obj,caps,ig,intl,injury,match:M,rival,table,lg,star,ballon,d2,own,news:dNews.concat(worldShift(),worldNews()).slice(0,4),goal:p.goal?{t:p.goal.t,ok:goalOk}:null,
     d:{lvl:p.lvl-old.lvl,form:Math.round(p.form-old.form),moral:Math.round(p.moral-old.moral),rep:Math.round(p.rep-old.rep)},earn:Math.round(earn),inv};
   p.last.conc = typeof concVerdict==="function"?concVerdict(p.last):null;
-  p.seasons.push({y:`${p.year}-${String(yEnd).slice(2)}`,age:p.age,club:c.name,cc:c.country,apps,goals,assists,clean,rating:rating.toFixed(2),rank,lvl:p.lvl,tr:tr.length});
+  p.seasons.push({y:`${p.year}-${String(yEnd).slice(2)}`,age:p.age,club:c.name,cc:c.country,apps,goals,assists,clean,rating:rating.toFixed(2),rank,lvl:p.lvl,tr:tr.length,...(d2?{div:2}:{})});
   clubSeason(c,tr.length,rating);
   storyCheck();
   phoneAfterSeason(p.last);
@@ -157,6 +163,7 @@ function seasonScreen(){
   ["resume","Résumé",`${L.calm?`<div class="card pace calm"><span class="pace-k">⏩ Saison de transition</span><p>${L.match?`Match clé : ${esc(L.match.title)} · <b>${L.match.score}${L.match.tab||""}</b>, ${{w:"une victoire",d:"un match nul",l:"une défaite"}[L.match.res]}${L.match.myG?`, avec ${L.match.myG} but${L.match.myG>1?"s":""} de toi`:""}.`:"Une saison sans histoires."}</p></div>`:""}
   ${typeof cfSeasonCard==="function"?cfSeasonCard(L):""}
   ${typeof concSeasonCard==="function"?concSeasonCard(L):""}
+  ${divSeasonCard()}${ownSeasonCard(L.own)}
   ${storyCard()}
   ${L.tr.length?`<div class="card celebrate"><div class="tr-anim" aria-hidden="true"></div>${L.tr.map(t=>`<div class="trophy" style="font-size:1.1rem">🏆 ${t}</div>`).join("")}</div>`:""}
   <div class="card"><div class="recap-hero">${crest(c,50)}<div class="rh-name"><span class="muted">${esc(L.lg)}</span><h2>${esc(c.name)}</h2></div><div class="rank"><b>${ordHtml(L.rank)}</b><span>au classement</span></div></div>
@@ -171,7 +178,7 @@ function seasonScreen(){
     ${L.goal?`<p>🎯 Ton objectif : <b>${esc(L.goal.t)}</b> — ${L.goal.ok?'<span style="color:var(--good)">réussi ✓ (+1 point de talent)</span>':'<span style="color:var(--bad)">manqué ✗</span>'}</p>`:""}
     <p>Objectif du club : <b>${L.obj.t}</b> — ${L.obj.ok?'<span style="color:var(--good)">atteint ✓</span>':'<span style="color:var(--bad)">manqué ✗</span>'}</p>
     ${L.injury?`<p>🩹 Blessure : ${L.injury}</p>`:""}${L.coachNews?`<p>📋 ${esc(L.coachNews)}</p>`:""}
-    ${L.caps?`<p>${flag(p.country)} Sélection : ${L.caps} matchs, ${nPl(L.ig,"but")}${L.intl?` · ${L.intl}`:""}</p>`:""}
+    ${L.caps?`<p>${flag(p.country)} Sélection : ${L.caps} matchs, ${nPl(L.ig,"but")}${L.intl?` · ${L.intl}`:""}</p>`:L.intl?`<p>${flag(p.country)} ${L.intl}</p>`:""}
     <p class="muted" style="margin-bottom:0">Revenus de la saison : ${money(L.earn)}${agentOf().com?` (après ${Math.round(agentOf().com*100)} % pour ton agent)`:""}${L.inv?` · placements : <b style="color:${L.inv>0?"var(--good)":"var(--bad)"}">${L.inv>0?"+":"−"}${money(Math.abs(L.inv))}</b>`:""}</p>
     <div class="delta">${ds}</div>
     ${L.proj?`<p class="proj-end">${L.proj.i} <b>Projet de la saison · ${esc(L.proj.n)}</b><br>${esc(L.proj.t)}</p>${L.proj.d.length?`<div class="delta">${deltaHtml(L.proj.d)}</div>`:""}`:""}
@@ -188,7 +195,7 @@ function seasonScreen(){
   ${L.ballon&&L.ballon.myRank<=5?`<button class="btn" style="text-align:center" onclick="ceremonyOpen()">🎬 Revoir la cérémonie du Ballon d'Étoile</button>`:""}
   ${L.news?newsHtml(L.news):""}`,!!(r?.note||L.ballon)]
   ])}
-  ${p.tourney&&!p.tourney.done?`<button class="btn primary" onclick="startTourney()">✈️ Partir ${esc(tAu(p.tourney.name))} →</button>`:`<button class="btn primary" onclick="toOffseason()">Passer à l'intersaison →</button>`}`);
+  <button class="btn primary" onclick="seasonNext()">${seasonNextLabel()}</button>`);
   if(L.tr.length){ playLottie("trophee",document.querySelector(".tr-anim"),false); if(!ui.confettiShown){ ui.confettiShown = true; confetti(); } }
   // nommé au Ballon d'Étoile : la cérémonie s'ouvre d'elle-même, une seule fois
   if(L.ballon&&L.ballon.myRank<=5&&!L.ballonSeen&&!ui.quick){ L.ballonSeen = true; L.storySeen = true; save(); ceremonyOpen(); }
@@ -207,6 +214,8 @@ function headline(L){
   if(L.rival?.note?.includes("Ballon")) return [`${p.rival.name} sacré, ${n} dans l'ombre`,`Le rival de toujours prend une longueur d'avance.`];
   if(+L.rating>=7.4) return [`${n} éblouit la ${L.lg}`,`Note moyenne de ${L.rating} : une saison de patron.`];
   if(L.apps<8) return [`Où est passé ${n} ?`,`Seulement ${nPl(L.apps,"apparition")}. Le banc lui colle à la peau.`];
+  if(p.divEv?.k==="descente") return [`${c} descend en deuxième division`,`Dixième et dernier. La ville s'est réveillée sans faire de bruit.`];
+  if(p.divEv?.k==="montee"&&L.rank>1) return [`${c} monte en première division`,`La ville n'a pas dormi. ${n} non plus.`];
   if(!L.obj.ok&&L.rank>=9) return [`${c} au fond du trou`,`Saison cauchemar : ${L.rank}e place.`];
   if(+L.rating<6.2) return [`${n} en panne`,`Note moyenne de ${L.rating}. Les supporters attendent mieux.`];
   if(p.age<=19&&L.apps>=15) return [`${n}, la pépite qui monte`,`Déjà ${L.apps} matchs à ${p.age} ans. Les recruteurs prennent des notes.`];

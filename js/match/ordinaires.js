@@ -12,7 +12,7 @@ function ordinaryWanted(){
 }
 function startOrdinary(){
   const night = cdcNightWanted(); if(night) return startCdcNight(night);
-  const c = p.club, lg = CLUBS.filter(x=>x.country===c.country&&x.name!==c.name);
+  const c = p.club, lg = leagueClubs(c).filter(x=>x.name!==c.name);
   const cup = chance(.25), small = lg.filter(x=>x.str<c.str-6);
   // ton ancien protégé joue dans un club du même championnat : il arrive qu'il soit en face
   const pc = protegeClub(), meet = !!pc&&chance(.45);
