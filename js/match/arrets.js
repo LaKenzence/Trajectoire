@@ -18,7 +18,7 @@ const Arrets = (() => {
   function setup(o, fk, dive) {
     const s = cl(o.skill ?? .5, 0, 1), pr = cl(o.pressure || 0, 0, 1), side = flip(), spot = fk ? { x: side * rnd(1.6, 5), z: rnd(20, 23) } : { x: 0, z: 11 };
     const th = Math.atan2(-spot.x, -spot.z), fx = Math.sin(th), fz = Math.cos(th);
-    /** @type {any} */ const w = { kind: o.kind, fk, dive, auto: !!o.auto, finish: false, t: 0, phase: "aim", steer: 0, steerZ: 0, defs: [], beaten: 0, events: [], res: null, shot: null, s, pr, side, spot, th,
+    /** @type {any} */ const w = { kind: o.kind, fk, dive, auto: !!o.auto, finish: false, t: 0, phase: "aim", steer: 0, steerZ: 0, defs: [], beaten: 0, events: [], res: null, shot: null, s, v0: Foe.ease(o), pr, side, spot, th,
       // le pied d'appui au moment de la frappe, et le départ de l'élan, un pas sur le côté
       foot: { x: spot.x - fx * .75 + fz * .1, z: spot.z - fz * .75 - fx * .1 }, back: { x: -fx * RUNUP + fz * .8, z: -fz * RUNUP - fx * .8 },
       ball: { x: spot.x, y: .11, z: spot.z }, run: 0, aim: { x: 0, y: .9 }, pow: null, bend: 0, curl: 0, v: null, hero: o.ids?.hero || "me", ids: { sh: o.ids?.sh || (dive ? "sh" : "me"), gk: o.ids?.gk || (dive ? "me" : "gk") }, number: o.number,
@@ -61,7 +61,7 @@ const Arrets = (() => {
     const dx = Math.max(0, a - x, x - b), dy = Math.max(0, Math.abs(y - lerp(1, d.y, e)) - .5); return Math.hypot(dx, dy) < .06 + extra;
   }
   function keeperThinks(w, dt) {
-    const g = w.gk, s = w.s;
+    const g = w.gk, s = w.v0;
     if (w.phase === "aim") { g.x = g.x0 + Math.sin(w.t * 1.9) * .22; return; }
     if (w.phase === "run" || w.phase === "wind") {
       // il suit ta visée avec du retard : changer d'avis au dernier moment le trompe
@@ -85,7 +85,7 @@ const Arrets = (() => {
       w.plan = e ? { at: 0, x: e * 2.3, y: rnd(.5, 1.3) } : right ? { at: rnd(.02, .12), x: null } : { at: rnd(-.02, .08), x: z < .14 ? 0 : flip() * rnd(1.7, 2.5), y: rnd(.4, 1.6) };
       if (w.chip && right && !e) w.plan = { at: .5, x: 0, y: 1.5 };
     }
-    if (q >= w.plan.at) { const p = w.plan.x == null ? landing(w) : w.plan; plunge(w, p.x + (w.plan.x == null ? bell() * .4 : 0), p.y, 2.5, lerp(5.6, 5, w.s)); }
+    if (q >= w.plan.at) { const p = w.plan.x == null ? landing(w) : w.plan; plunge(w, p.x + (w.plan.x == null ? bell() * .4 : 0), p.y, 2.5, lerp(5.6, 5, w.v0)); }
   }
 
   // ---------- la frappe ----------
@@ -106,14 +106,15 @@ const Arrets = (() => {
     const sd = Math.random() < .62 ? (o.pref || flip()) : flip(), corner = Math.random() < .64;
     let x = corner ? sd * rnd(2.3, 3.35) : rnd(-2, 2), y = rnd(.2, 2.1);
     const miss = Math.random() < .09; if (miss) { if (Math.random() < .5) y = GH + rnd(.1, .7); else x = sd * (GW + rnd(-.03, .7)); }
-    w.plan2 = { x, y, T: rnd(.56, .68) + w.s * .05, curl: 0 };
+    w.plan2 = { x, y, T: rnd(.53, .65) + w.v0 * .11, curl: 0 };
+    const fast = lerp(1, 1.16, w.v0);
     if (w.fk) for (let i = 0; i < 14; i++) {
       // il cherche une trajectoire qui passe le mur ; une fois sur dix, il ne la trouve pas
       const far = Math.random() < .55, tx = miss ? x : (far ? -w.side : w.side) * rnd(2.1, 3.4), T = rnd(.7, .9), curl = flip() * rnd(1, 6), u = 9.15 / Math.hypot(w.spot.x, w.spot.z), t = u * T;
-      w.plan2 = { x: tx, y, T: T * 1.08, curl }; const T2 = T * 1.08, t2 = u * T2, wx = w.spot.x + ((tx - w.spot.x) / T2 - curl * T2 / 2) * t2 + curl * t2 * t2 / 2, wy = .11 + ((y - .11) / T2 + G * T2 / 2) * t2 - G * t2 * t2 / 2;
+      w.plan2 = { x: tx, y, T: T * fast, curl }; const T2 = T * fast, t2 = u * T2, wx = w.spot.x + ((tx - w.spot.x) / T2 - curl * T2 / 2) * t2 + curl * t2 * t2 / 2, wy = .11 + ((y - .11) / T2 + G * T2 / 2) * t2 - G * t2 * t2 / 2;
       if (!hitsWall(w, wx, wy, WALL_H + .5) || Math.random() < .1) break;
     }
-    const real = Math.abs(w.plan2.x) < .7 || w.fk ? 0 : Math.sign(w.plan2.x); w.tell = Math.random() < .28 - w.s * .14 ? -real : real; w.wait = rnd(.7, 1.1); w.runT = 1.15;
+    const real = Math.abs(w.plan2.x) < .7 || w.fk ? 0 : Math.sign(w.plan2.x); w.tell = Math.random() < .28 - w.v0 * .14 ? -real : real; w.wait = rnd(.7, 1.1); w.runT = 1.15;
   }
 
   // ---------- le déroulé ----------

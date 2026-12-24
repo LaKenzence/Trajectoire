@@ -300,6 +300,33 @@ body{overflow-x:hidden}
 .train-tally b{display:block;font:800 1.4rem/1.1 var(--display);color:var(--text)}
 .train-tip{text-align:left;margin:0 0 14px;padding:10px 12px;border-radius:14px;background:rgba(247,197,72,.1);border:1px solid rgba(247,197,72,.35);font-size:.95rem;line-height:1.4}
 .train-res .btn+.btn{margin-top:8px}
+/* médailles et niveau de l'adversaire, à l'entraînement */
+.medals{display:inline-flex;gap:4px;margin-left:8px;vertical-align:middle}
+.medals i,.medal{display:inline-block;width:14px;height:14px;flex:none;border-radius:50%;background:rgba(255,255,255,.08);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.2)}
+.medals.big i{width:26px;height:26px}
+.medals .m1.on,.medal.m1{background:linear-gradient(145deg,#f0b07a,#a85f2b);box-shadow:inset 0 0 0 1.5px #ffd0a6}
+.medals .m2.on,.medal.m2{background:linear-gradient(145deg,#f3f6fb,#8f9bb0);box-shadow:inset 0 0 0 1.5px #fff}
+.medals .m3.on,.medal.m3{background:linear-gradient(145deg,#ffe78a,#d99a10);box-shadow:inset 0 0 0 1.5px #fff3bd}
+.train-head h3{margin:0 0 10px}
+.train-lv{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.train-lv button{display:flex;align-items:center;justify-content:center;gap:7px;min-height:46px;padding:8px 6px;border-radius:14px;border:1px solid var(--line2);background:rgba(255,255,255,.04);color:var(--muted);font:800 1rem var(--display);cursor:pointer}
+.train-lv button[aria-pressed=true]{color:#fff;border-color:var(--primary2);background:linear-gradient(160deg,var(--primary2),var(--primary))}
+.train-lv-d{min-height:2.7em;margin:10px 0 6px;font-size:.92rem}
+.train-total{margin:0;color:var(--muted)} .train-total b{font:800 1.5rem/1 var(--display);color:var(--gold)}
+.train-goal{display:grid;justify-items:center;gap:8px;margin:0 0 14px} .train-goal small{color:var(--muted);font-size:.92rem}
+.train-pips{display:inline-flex;gap:8px} .train-pips i{width:20px;height:20px;border-radius:50%;border:2px solid var(--line2)} .train-pips i.on{background:var(--good);border-color:var(--good)}
+.train-tally .new{border-color:var(--gold)} .train-tally .new b{color:var(--gold)}
+.medal-won{display:grid;place-items:center;height:118px;margin:6px 0}
+.medal-won i{display:grid;place-items:center;width:96px;height:96px;border-radius:50%;animation:medalIn .7s cubic-bezier(.2,1.5,.4,1) both}
+.medal-won.m1 i{background:radial-gradient(circle,#e09a5c 52%,#ffd0a6 54% 60%,#a85f2b 62%)}
+.medal-won.m2 i{background:radial-gradient(circle,#c9d2e0 52%,#fff 54% 60%,#8f9bb0 62%)}
+.medal-won.m3 i{background:radial-gradient(circle,#f7c548 52%,#fff3bd 54% 60%,#d99a10 62%)}
+.medal-won i::after{content:"";width:44px;height:44px;background:rgba(40,20,0,.42);clip-path:polygon(50% 2%,62% 36%,98% 37%,69% 58%,80% 94%,50% 72%,20% 94%,31% 58%,2% 37%,38% 36%)}
+@keyframes medalIn{from{opacity:0;transform:scale(.2) rotateY(540deg)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.medal-won i{animation:none}}
+/* le niveau de l'équipe d'en face, à l'ouverture d'un mini-jeu */
+.duel-intro em{display:inline-flex;align-items:center;gap:8px;margin-top:4px;padding:5px 12px;border-radius:99px;background:rgba(3,4,14,.72);font:700 .95rem var(--display);font-style:normal;color:#fff}
+.duel-intro em i{display:inline-flex;gap:3px} .duel-intro em u{width:8px;height:8px;border-radius:50%;background:#ffd84a}
 .season-fold>.card{margin:12px 0 0;background:rgba(255,255,255,.03);box-shadow:none}
 .brief-fold{margin:12px 0 4px;text-align:left}
 .brief-fold summary{cursor:pointer;color:var(--muted);font-size:.9rem;text-align:center;list-style:none;padding:6px}

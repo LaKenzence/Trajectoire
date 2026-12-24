@@ -98,6 +98,7 @@ Le jeu est écrit en français, la langue de référence ; l'anglais se choisit 
 | `match.js` | Match clé en direct : actions par poste, mi-temps, mini-terrain, célébrations, contres (une action défensive réussie peut relancer ton équipe) |
 | `ordinaires.js` | Matchs de saison : une action jouée en cours de saison (championnat ou coupe), et la prolongation jouable des finales |
 | `dialogues.js` | Actions supplémentaires par poste (tirées en priorité parmi les moins récemment vues, avec variantes de texte dans `ACT_ALT`), phrase de contexte selon le score, réactions du banc et des tribunes, dialogues entre deux actions (`MATCH_TALKS`) |
+| `niveau.js` | Le niveau de l'adversaire dans les mini-jeux, tiré de la force de l'équipe d'en face : il monte avec ta carrière |
 | `stade3d.js` | Le stade 3D des mini-jeux (Three.js chargé à la demande) et le footballeur animé de `img/3d/joueur.glb` ; repli en 2D sans connexion |
 | `penalty.js` | Coups de pied arrêtés jouables : penalty (placé, en force, Panenka), plongeon, tirs au but, coup franc avec mur et effet : le déroulé de la séance, et la version en 2D jouée sans 3D |
 | `conference.js` | Conférence de presse d'après-match, avec chrono |

@@ -40,7 +40,7 @@ const Penalty = (() => {
   function play(opts) {
     // avec la 3D, tout se joue en direct (arrets.js, action.js) ; ici, la version en 2D (3D absente, animations réduites)
     const wait = typeof Action !== "undefined" && Action.hoped(opts.mode) ? Action.ready() : Promise.resolve(false);
-    return wait.then(ok => ok && Action.can(opts.mode) ? live(opts) : start(opts));
+    return wait.then(ok => ok && Action.can(opts.mode) ? live(opts) : start({ ...opts, skill: Foe.even(opts) }));
   }
   // le rapport du staff sur le tireur adverse, plus ou moins fiable selon ton niveau
   const scout = (o, pref) => (Math.random() < 0.7 + o.skill * 0.25 ? pref : -pref) < 0 ? "gauche ◀" : "droit ▶";
@@ -53,7 +53,7 @@ const Penalty = (() => {
     LAST = null; S = null;
     if (opts.mode === "shootout") return liveShootout(opts);
     const o = opts, keep = o.mode === "save" || o.mode === "fksave", pref = Math.random() < 0.5 ? -1 : 1;
-    return Action.play({ ...o, kind: o.mode, sub: (o.sub || "") + (o.mode === "save" ? coachSays(o, pref) : ""), pref, number: keep ? null : o.number, sim: () => Math.random() < ODDS[o.mode](o.skill) }).then(r => {
+    return Action.play({ ...o, kind: o.mode, sub: (o.sub || "") + (o.mode === "save" ? coachSays(o, pref) : ""), pref, number: keep ? null : o.number, sim: () => Math.random() < ODDS[o.mode](Foe.even(o)) }).then(r => {
       LAST = r.out; const ok = r.success, n = +ok;
       if (!r.skipped) comment(r.out, !keep, o.mode === "fk" || o.mode === "fksave");
       return { success: ok, us: keep ? 0 : n, them: keep ? 1 - n : 0, mine: { shots: keep ? 0 : 1, goals: keep ? 0 : n, faced: keep ? 1 : 0, saves: keep ? n : 0 }, skipped: r.skipped };
@@ -1024,13 +1024,14 @@ function miniInterrupted(kind){
 function playMini(mode,title,opp){
   if(ui.quick||typeof Penalty==="undefined"||!minisOn("pen")) return Promise.resolve(null);
   if(miniInterrupted(mode)) return Promise.resolve(false);
-  return miniBrief(mode,title||MINI_TITLES[mode],opp?`Face ${oppA(opp)}`:"").then(go=>!go?Math.random()<(mode==="shoot"?0.72:mode==="fk"?0.3:0.35)+penSkill()*0.15:(miniLockStart(mode),Penalty.play({mode,look:p.look,skill:penSkill(),pressure:penPressure(),title:title||MINI_TITLES[mode],sub:(miniVenue().small?SMALL_SUBS:MINI_SUBS)[mode],number:shirtNumber(),...miniVenue(),...penTeams(opp)}))
+  const lv = {skill:penSkill(),foe:Foe.of(opp)};
+  return miniBrief(mode,title||MINI_TITLES[mode],opp?`Face ${oppA(opp)}`:"").then(go=>!go?Math.random()<(mode==="shoot"?0.72:mode==="fk"?0.3:0.35)+Foe.even(lv)*0.15:(miniLockStart(mode),Penalty.play({mode,look:p.look,...lv,pressure:penPressure(),title:title||MINI_TITLES[mode],sub:(miniVenue().small?SMALL_SUBS:MINI_SUBS)[mode],number:shirtNumber(),...miniVenue(),...penTeams(opp)}))
     .then(r=>{ miniLockEnd(); recordPens(mode,r.mine); if(!r.skipped) recordMini(mode,r.success); return r.success; }));
 }
 function playShootout(m){
   if(ui.quick||typeof Penalty==="undefined"||!minisOn("pen")) return Promise.resolve(null);
   if(miniInterrupted("shootout")) return Promise.resolve(false);
-  return miniBrief("shootout","Tirs au but",`${m.us}-${m.them} à la fin du temps réglementaire`).then(go=>!go?Math.random()<0.5:(miniLockStart("shootout"),Penalty.play({mode:"shootout",look:p.look,skill:penSkill(),pressure:penPressure(),title:"Tirs au but · "+m.title,sub:`${m.us}-${m.them} à la fin du temps réglementaire`,youGK:p.pos==="GB",number:shirtNumber(),weather:m.weather,...penTeams(m.opp)}))
+  return miniBrief("shootout","Tirs au but",`${m.us}-${m.them} à la fin du temps réglementaire`).then(go=>!go?Math.random()<0.5:(miniLockStart("shootout"),Penalty.play({mode:"shootout",look:p.look,skill:penSkill(),foe:Foe.of(m.opp),pressure:penPressure(),title:"Tirs au but · "+m.title,sub:`${m.us}-${m.them} à la fin du temps réglementaire`,youGK:p.pos==="GB",number:shirtNumber(),weather:m.weather,...penTeams(m.opp)}))
     .then(r=>{ miniLockEnd(); recordPens("shootout",r.mine); if(!r.skipped) recordMini("shootout",r.success); return r.success; }));
 }
 // repère les actions de match qui mènent à un coup de pied arrêté jouable

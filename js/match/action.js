@@ -10,13 +10,13 @@ const World = (() => {
   const lerp = (a, b, t) => a + (b - a) * t, cl = (v, a, b) => Math.max(a, Math.min(b, v)), rnd = (a, b) => a + Math.random() * (b - a);
   const GW = 3.66, GH = 2.44, RUN = 6, STEER = 4.4, BURST = 7, BURST_T = .27, WIDE = 8;
   function create(o) {
-    const s = cl(o.skill ?? .5, 0, 1), pr = cl(o.pressure || 0, 0, 1), shotOnly = o.kind === "frappe";
+    const s = cl(o.skill ?? .5, 0, 1), v = Foe.ease(o), pr = cl(o.pressure || 0, 0, 1), shotOnly = o.kind === "frappe";
     const w = {
       kind: o.kind, finish: shotOnly || o.finish !== false, t: 0, phase: "run", // run, shoot, flight, over
       me: { x: rnd(-1.5, 1.5), z: shotOnly ? 31 : 35, vx: 0, side: 0, burst: 0, cool: 0, dir: 0, bx: 0 }, steer: 0,
-      // le temps d'annonce d'un défenseur (il s'abaisse avant de se jeter) et son allonge dépendent de ton niveau
-      tell: lerp(.4, .56, s) - pr * .07, reach: lerp(.84, .54, s) + pr * .06, track: lerp(3.7, 2.7, s) + pr * .4,
-      aimErr: lerp(.62, .16, s) + pr * .22, keep: lerp(1.12, .86, s) + pr * .06,
+      // le temps d'annonce d'un défenseur (il s'abaisse avant de se jeter) et son allonge dépendent de son niveau, ta précision du tien
+      tell: lerp(.36, .6, v) - pr * .07, reach: lerp(.92, .46, v) + pr * .06, track: lerp(3.7, 2.7, v) + pr * .4,
+      aimErr: lerp(.62, .16, s) + pr * .22, keep: lerp(1.12, .86, v) + pr * .06,
       defs: (shotOnly ? [22.5, 15.5] : [26, 18]).map((z, i) => ({ x: rnd(-2.5, 2.5) * (i ? 1 : .6), z, st: "wait", at: 0, vx: 0, vz: 0, tx: 0, tz: 0 })),
       gk: { x: 0, z: .7, dive: null }, ball: { x: 0, y: .11, z: 0 }, shot: null, beaten: 0, events: [], res: null, shootT: 0
     };
@@ -181,7 +181,7 @@ const Action = (() => {
     el.className = "penmode immersive cine action" + (D.g && D.g.set ? " set" : "") + (o.series ? " series" : ""); el.setAttribute("role", "dialog"); el.setAttribute("aria-modal", "true"); el.setAttribute("aria-label", t(o.title));
     el.innerHTML = `<div class="pen-wrap"><div class="pen-top"><div class="pen-titles"><p class="pen-eyebrow"></p><p class="pen-sub"></p></div></div>
       <div class="pen-stage"><canvas width="800" height="600" tabindex="0" role="img" aria-label="L'action en 3D, vue dans ton dos. Flèches gauche et droite pour te diriger, clic dans le but pour frapper."></canvas>
-        <div class="duel-intro" aria-hidden="true"><b></b><span></span></div><div class="act-replay" aria-hidden="true">Ralenti</div>${D.g && D.g.button ? `<button class="act-btn" type="button" tabindex="-1">${D.g.button}</button>` : ""}</div>
+        <div class="duel-intro" aria-hidden="true"><b></b><span></span>${o.foe == null ? "" : `<em>Adversaire : ${Foe.name(o.foe)} <i>${"<u></u>".repeat(Foe.rank(o.foe) + 1)}</i></em>`}</div><div class="act-replay" aria-hidden="true">Ralenti</div>${D.g && D.g.button ? `<button class="act-btn" type="button" tabindex="-1">${D.g.button}</button>` : ""}</div>
       <p class="pen-hint" aria-live="polite"></p><div class="pen-foot"><p class="pen-help"></p><button class="pen-skip" type="button">⏩ Simuler</button></div></div>`;
     q(".pen-eyebrow").textContent = q(".duel-intro b").textContent = o.title;
     q(".pen-sub").textContent = q(".duel-intro span").textContent = o.sub || "";
@@ -231,7 +231,7 @@ const Action = (() => {
   function skip() {
     if (!D || D.state === "end") return;
     if (D.opts.series) D.opts.series.skip();
-    const ok = D.opts.sim ? D.opts.sim() : Math.random() < .45 + (D.opts.skill || .5) * .3;
+    const ok = D.opts.sim ? D.opts.sim() : Math.random() < .45 + Foe.even(D.opts) * .3;
     D.skipped = true; D.w.res = { success: ok, goal: null, why: "SIMULÉ" }; leave();
   }
 
