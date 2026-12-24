@@ -395,6 +395,8 @@ function routeScreen(){
   if(typeof uneFlush==="function") uneFlush();
   if(p.centre) return centreRoute();
   if(p.phase!=="match") ambient(false);
+  // un dernier match avant de raccrocher (adieu.js)
+  if(typeof adieuDue==="function"&&adieuDue()) return adieuScreen();
   if(p.retired) return p.after?(typeof cfEpiDue==="function"&&cfEpiDue()?cfEpiScreen():!p.filmSeen&&!p.daily&&!p.friend&&!ui.quick?careerFilm():endScreen()):p.coach?coachRoute():afterScreen();
   if(p.phase==="tirage") return tirageScreen();
   if(p.phase==="goal") return goalScreen();
@@ -414,6 +416,8 @@ function drawEvent(){
   if(i>=0){ const ev = p.seeds.splice(i,1)[0].ev; return EVENTS.find(e=>e.id===ev); }
   // juste après le centre de formation, les scènes écrites des premières saisons pro passent avant le hasard
   const arc = typeof cfArcNext==="function"?cfArcNext():null; if(arc) return arc;
+  // le concurrent à ton poste a ses propres rendez-vous dans la saison (concurrent.js)
+  const riv = typeof concNext==="function"?concNext():null; if(riv) return riv;
   const ok = e=>!e.seedOnly&&e.cond()&&!ui.seenThisSeason?.includes(e.id);
   let pool = EVENTS.filter(e=>ok(e)&&(p.used[e.id]||0)<3);
   if(!pool.length) pool = EVENTS.filter(ok);
@@ -429,7 +433,7 @@ function eventScreen(){
   const e = EVENTS.find(x=>x.id===p.curEv);
   const opts = e.ch.map((c,i)=>({c,i})).filter(o=>!o.c.cond||o.c.cond());
   render(`${tip("event")}${e.seedOnly?"":raceBanner()}<div class="card event-card">${sceneHtml(e)}<div class="bubble"><p class="story">${evText(e)}</p></div>${e.rare?'<span class="chip rare">⭐ Histoire rare</span>':""}${isNewStory(e)?'<span class="chip new">✨ Nouvelle histoire</span>':""}<div class="decide"><h3 class="ask">Que fais-tu ?</h3>
-    ${opts.map((o,n)=>`<button class="btn" onclick="choose(${o.i})">${choiceLead(o.c.t,n)}<span class="ctext">${o.c.t}</span>${o.c.mini&&minisOn("pen")?'<span class="chip">🎮 À jouer</span>':o.c.risk?'<span class="chip">🎲 Risqué</span>':""}${tagChip(o.c,e)}</button>`).join("")}</div></div>${e.seedOnly||typeof actuHtml!=="function"?"":actuHtml()}${e.seedOnly?"":quickBtn()}`);
+    ${opts.map((o,n)=>`<button class="btn" onclick="choose(${o.i})">${choiceLead(o.c.t,n)}<span class="ctext">${o.c.t}</span>${o.c.mini&&minisOn("pen")?'<span class="chip">🎮 À jouer</span>':o.c.risk?'<span class="chip">🎲 Risqué</span>':""}${tagChip(o.c,e)}</button>`).join("")}</div></div>${e.seedOnly||typeof concStrip!=="function"?"":concStrip()}${e.seedOnly||typeof actuHtml!=="function"?"":actuHtml()}${e.seedOnly?"":quickBtn()}`);
 }
 // scène illustrée en tête de chaque événement : une catégorie, sa couleur et son pictogramme
 const SCENES = {
@@ -465,6 +469,7 @@ function applyFx(fx){
     if(k==="moment"){ p.moments.push(`${p.year} · ${v}`); continue; }
     if(k==="retire"){ p.retired = v; continue; }
     if(k==="crew"){ if(typeof crewFx==="function") crewFx(v); continue; }
+    if(k==="conc"){ const d = typeof concFx==="function"?concFx(v):0; if(d) out.push({k:"Ta place",v:d}); continue; }
     if(k==="crewBack"){ if(typeof crewBackFx==="function") crewBackFx(v); continue; }
     if(k==="seed"){ p.seeds.push({ev:v.ev,age:p.age+RI(v.d[0],v.d[1])}); ui.seeded=true; continue; }
     if(k==="rival"){ if(p.rival) p.rival.lvl = clamp(p.rival.lvl+v,30,99); continue; }

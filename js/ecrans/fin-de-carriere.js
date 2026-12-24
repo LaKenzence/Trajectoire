@@ -173,6 +173,7 @@ function endScreen(){
   <div class="card"><h3>Moments marquants</h3><ul class="log">${p.moments.map((m,i)=>({m,i,y:parseInt(m,10)||0})).sort((a,b)=>a.y-b.y||a.i-b.i).map(({m})=>`<li>${esc(m)}</li>`).join("")}</ul></div>`]
   ])}
   <button class="btn primary" onclick="${p.weekly?"weeklyScreen()":p.daily?"dailyScreen()":p.friend?"friendsScreen()":"startCentre(slot)"}">${p.friend?"Retour aux défis entre amis":p.weekly?"Retour au défi de la semaine":p.daily?"Retour au défi du jour":"Nouvelle carrière"}</button>
+  ${relBtn()}
   ${p.daily||p.friend?"":`<button class="btn" style="text-align:center;border-color:var(--accent)" onclick="startHeir()">👶 Continuer la dynastie<small>Ton enfant reprend le flambeau à 16 ans, dans cet emplacement</small></button>`}
   <button class="btn" style="text-align:center" onclick="exportCard(this)">🖼️ Télécharger ma carte en image</button>
   ${typeof filmVideoOk==="function"&&filmVideoOk()?`<button class="btn" style="text-align:center" onclick="exportFilm(this)">🎞️ Exporter le film en vidéo<small>Une trentaine de secondes, format vertical</small></button>`:""}
@@ -206,6 +207,8 @@ function careerFilmFrames(){
     fr.push(filmFrame("Toujours là",T("{Par}, dans la tribune, le jour de ton dernier match."),cfSay("par","« Je suis venu{e} à tous les matchs que j'ai pu. Les autres, je les ai regardés en cachette, le son coupé, le cœur à cent à l'heure. »")));
   }
   const cr = typeof crewFilmFrame==="function"?crewFilmFrame():null; if(cr) fr.push(cr);
+  const cn = typeof concFilmFrame==="function"?concFilmFrame():null; if(cn) fr.push(cn);
+  const ad = typeof adieuFilmFrame==="function"?adieuFilmFrame():null; if(ad) fr.push(ad);
   if(p.cf?.epi?.done) fr.push(filmFrame("Des années plus tard","Un dimanche de pluie. Un carnet. Un nom de plus."));
   const t = careerTitles()[0], g = careerGrade();
   fr.push(`<section class="cf-frame"><span class="cf-age">${p.age} ans · ${p.seasons.length} saison${p.seasons.length>1?"s":""}</span><h1 class="cf-endt">« ${esc(t.n)} »</h1><p class="cf-ft">${esc(g.label)} · ${g.v}/100</p></section>`);

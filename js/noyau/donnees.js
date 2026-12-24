@@ -77,7 +77,7 @@ function pays(code,mode){
   return ({le:{f:"la ",m:"le ",v:"l'",p:"les "},de:{f:"de la ",m:"du ",v:"de l'",p:"des "},en:{f:"en ",m:"au ",v:"en ",p:"aux "}}[mode||"le"][g])+n;
 }
 // « face à la France » pour une sélection, « face au Racing » pour un club
-const oppA = o=>COUNTRIES[o.country]&&COUNTRIES[o.country].name===o.name?"à "+pays(o.country):auC(o.name);
+const oppA = o=>COUNTRIES[o.country]&&COUNTRIES[o.country].name===o.name?"à "+pays(o.country):o.name.startsWith("Les ")?"aux "+o.name.slice(4):auC(o.name);
 // « la Coupe Continentale », mais « le Championnat du Monde »
 const tLe = n=>(/^Coupe/.test(n)?"la ":"le ")+n, tDu = n=>(/^Coupe/.test(n)?"de la ":"du ")+n, tAu = n=>(/^Coupe/.test(n)?"à la ":"au ")+n;
 const slotKey = k=>"trajectoire_save_"+k;

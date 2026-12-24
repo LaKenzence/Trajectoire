@@ -22,6 +22,7 @@ function setupMatch(){
   m.tpl = freshOrder(matchActions().length); // les situations les moins récemment vues d'abord
   if(p.lvl<c.str-9&&p.age>=18){ m.step=2; m.log.push("🪑 Tu commences sur le banc. Le coach te lance à l'heure de jeu."); }
   if(typeof crewMatchSetup==="function") crewMatchSetup(m);
+  if(typeof concMatchSetup==="function") concMatchSetup(m);
   simGap(0,m.mins[m.step]);
 }
 // un titre de match dans une phrase, sans perdre ses majuscules (« Coupe des Champions »)
@@ -246,6 +247,7 @@ function finishMatch(){
   if(m.type!=="ordinaire") raceAfterMatch(res,m.stake);
   if(typeof chapterMatchAfter==="function") chapterMatchAfter(m,res);
   if(typeof crewAfterMatch==="function") crewAfterMatch(m,res);
+  if(typeof concMatchAfter==="function") concMatchAfter(m);
   const fx = {w:{rep:3+(m.type==="final"?3:["cdc","monde"].includes(m.type)?7:0),moral:7},d:{moral:1},l:{moral:-5,rep:-1}}[res];
   p.rep = clamp(p.rep+(fx.rep||0)+(m.myG>=2?3:0),0,100);
   p.moral = clamp(p.moral+fx.moral,0,100);

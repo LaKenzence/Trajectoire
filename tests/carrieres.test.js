@@ -117,6 +117,30 @@ test("le centre d'entraînement s'affiche et les mini-jeux joués sont comptés 
   assert.strictEqual(g.run("JSON.stringify(loadMiniStats())"), JSON.stringify({ dribble: { n: 2, ok: 1 } }));
 });
 
+test("médailles d'entraînement : il faut la série entière, une médaille haute vaut les plus basses, les records restent", () => {
+  const g = createGame(), j = e => JSON.parse(g.run(`JSON.stringify(${e})`));
+  assert.deepStrictEqual(j(`recordStreak("dribble", 0, 2)`), { medal: 0, record: false });
+  assert.deepStrictEqual(j(`recordStreak("dribble", 0, 3)`), { medal: 1, record: true });
+  assert.deepStrictEqual(j(`recordStreak("dribble", 0, 1)`), { medal: 0, record: false }, "une série plus courte ne change rien");
+  assert.deepStrictEqual(j(`recordStreak("fk", 2, 2)`), { medal: 3, record: false }, "deux coups francs suffisent");
+  assert.deepStrictEqual(j(`[medalOf("dribble"), medalOf("fk"), medalOf("tete")]`), [{ m: 1, b: [3, 0, 0] }, { m: 3, b: [0, 0, 2] }, { m: 0, b: [0, 0, 0] }]);
+  assert.strictEqual(g.run("medalDone().n"), 4);
+  assert.strictEqual(g.run("!!loadHof().ach.complet"), false);
+  g.run(`Object.keys(MINIS).forEach(k => recordStreak(k, 2, 3))`);
+  assert.strictEqual(g.run("loadHof().ach.complet && loadHof().ach.or5"), true, "les succès tombent tout de suite");
+  g.run("trainingScreen()");
+  assert.match(g.lastRender(), /<b>39<\/b>\/39/);
+});
+
+test("le niveau de l'adversaire monte avec la force de l'équipe d'en face", () => {
+  const g = createGame({ seed: 3 });
+  g.run(`newPlayer({name:"Niveau Test",country:"FR",pos:"ATT",trait:"tech",origin:"quartier",ent:"ami",life:"pro"});`);
+  const l = JSON.parse(g.run(`JSON.stringify((p.centre = null, p.hard = false, [40, 55, 70, 85, 99].map(str => Foe.of({ str }))))`));
+  l.forEach((v, i) => { assert.ok(v >= 0 && v <= 1); if (i) assert.ok(v > l[i - 1], `${v} après ${l[i - 1]}`); });
+  assert.strictEqual(g.run(`p.hard = true; Foe.of({ str: 70 }) > ${l[2]}`), true);
+  assert.strictEqual(g.run(`Foe.ease({ skill: .3 })`), 0.3, "sans adversaire connu, il est à ton niveau");
+});
+
 test("le mercato d'hiver et la rééducation apparaissent au fil des carrières", () => {
   let winter = 0, rehab = 0;
   for (let s = 500; s < 530; s++) {
@@ -798,4 +822,133 @@ test("l'action jouée en direct récompense le bon geste : sans rien faire on pe
     const r = rate(k, true);
     assert.ok(r > .5, `${k} bien joué : ${r}`);
   }
+});
+
+test("le concurrent : il arrive, la place se gagne ou se perd, le banc suit, et il ne disparaît pas de l'histoire", () => {
+  const g = createGame({ seed: 131 });
+  g.run(`newPlayer({name:"Place Test",country:"FR",pos:"MIL",trait:"tech",origin:"quartier",ent:"ami",life:"pro"}); p.centre = null; p.age = 24; ui.quick = false;
+    p.seasons = [{y:"2030-31",age:23,club:p.club.name,cc:"FR",apps:30,goals:4,assists:6,clean:0,rating:"6.90",rank:8,lvl:70,tr:0}];`);
+  // chaque caractère, chaque situation : aucune scène ne plante, tous les choix se jouent, le texte se relit après
+  for (const kind of ["bosseur", "fier", "blagueur", "muet", "releve"]) for (const pos of ["MIL", "GB"]) for (const aff of [-30, 0, 30]) {
+    g.run(`p.pos = "${pos}"; concNew("${kind}",${aff === 0}); p.conc.aff = ${aff}; p.conc.adv = 40; p.conc.seasons = 2;`);
+    const bad = g.run(`CONC_SCENES.filter(s=>s.when(p.conc)).flatMap(s=>{ p.curEv = s.id; eventScreen();
+      return s.ch.flatMap(c=>{ if(c.cond&&!c.cond()) return []; const out = []; for(const r of c.risk?[c.risk.good,c.risk.bad]:[c.fx]) applyFx(r); out.push(c.why||c.risk.good.txt+c.risk.bad.txt, typeof c.t==="string"?c.t:c.t(), evText(s)); p.conc.aff = ${aff}; return out; }); }).filter(t=>!t||/undefined|NaN|\\[object/.test(t))`);
+    assert.strictEqual(bad.length, 0, kind + pos + aff);
+  }
+  assert.doesNotMatch(g.renders.join("").replace(/<[^>]+>/g, " "), /undefined|NaN/);
+  // première scène de la saison : son arrivée ; l'écran montre où en est la bataille
+  g.run(`p.pos = "MIL"; p.phase = "event"; p.evIdx = 0; p.evCount = 3; p.curEv = null; ui.seenThisSeason = []; concNew("fier"); eventScreen();`);
+  assert.strictEqual(g.run("p.curEv"), "concArrivee");
+  const a0 = g.run("p.conc.adv");
+  g.run("choose(1)");
+  // le choix rapporte 7 points ; à l'écran suivant, l'autre a travaillé aussi
+  assert.ok(g.run("p.conc.adv") > a0 && g.run("p.conc.adv") <= a0 + 7);
+  g.run("p.phase = 'event'; p.match = null; p.urgent = null; eventScreen()");
+  assert.match(g.lastRender(), /conc-bar/);
+  // il a pris l'avantage : tu commences le match clé sur le banc ; tu l'as repris : c'est lui
+  g.run(`p.lvl = p.club.str; p.conc.adv = 20; setupMatch();`);
+  if (g.run("p.match.type") !== "monde") { assert.strictEqual(g.run("p.match.step"), 2); assert.match(g.run("p.match.log.join(' ')"), /c'est écrit/); }
+  g.run(`p.conc.adv = 80; setupMatch();`);
+  assert.strictEqual(g.run("p.match.step"), 0);
+  // la place pèse sur le temps de jeu, et le bilan rend un verdict
+  assert.ok(g.run("concPlay()") > 0);
+  for (const [adv, res] of [[85, "toi"], [15, "lui"]]) {
+    g.run(`concNew("muet"); p.conc.adv = ${adv}; globalThis.__v = concVerdict({rating:"6.70",apps:${res === "toi" ? 30 : 12},starts:10});`);
+    assert.strictEqual(g.run("__v.res"), res);
+    assert.doesNotMatch(g.run("concSeasonCard({conc:__v,apps:20})"), /undefined|NaN/);
+  }
+  // en changeant de club, il reste là-bas et peut se retrouver en face
+  g.run(`p.concGone = []; concNew("blagueur"); p.conc.seen = {concArrivee:1}; globalThis.__n = p.conc.n; globalThis.__old = p.club; p.club = {...CLUBS.find(c=>c.country===p.club.country&&c.name!==p.club.name)}; p.year++; concYear();`);
+  assert.strictEqual(g.run("p.concGone[0].n"), g.run("__n"));
+  g.run(`globalThis.__m = {type:"derby",opp:__old,log:[],mins:[1],step:0}; concMatchSetup(__m);`);
+  assert.match(g.run("__m.log.join(' ')"), /En face, à ton poste/);
+  assert.match(g.run("concFilmFrame()"), /La place/);
+  // passé trente-deux ans, c'est un gamin du centre, une seule fois
+  g.run("p.conc = null; p.age = 32; concYear();");
+  assert.strictEqual(g.run("p.conc.kind"), "releve");
+  assert.ok(g.run("p.conc.age") <= 19);
+  // rien de tout ça dans le défi du jour
+  g.run("p.daily = '2026-01-01'; p.conc = null; p.concReleve = 0; concYear();");
+  assert.strictEqual(g.run("p.conc"), null);
+});
+
+test("le match d'adieu : pour chaque poste et chaque fin, il se joue une fois, survit à une reprise, et peut se refuser", () => {
+  const fins = ["Retraite choisie", "Plus aucun club ne s'est manifesté", "Retraite à 41 ans : le corps a dit stop", "Fin de l'aventure au Stade Test : le club ne te prolonge pas"];
+  const prep = (g, pos, fin, centre) => g.run((centre ? CENTRE_PUIS_CARRIERE : `newPlayer({name:"Adieu Test",country:"FR",pos:"${pos}",trait:"tech",origin:"quartier",ent:"ami",life:"pro"});`) + `
+    p.centre = null; p.pos = "${pos}"; p.age = 36; ui.quick = false; minisMode = "aucun";
+    p.seasons = Array.from({length:12},(_,i)=>({y:(2030+i)+"-31",age:24+i,club:p.club.name,cc:"FR",apps:30,goals:4,assists:6,clean:0,rating:"6.90",rank:8,lvl:70,tr:0}));
+    crew(); p.crew.list.forEach(x=>x.aff = 20); concNew("releve"); p.conc.seen = {concReleve:1}; p.retired = ${JSON.stringify(fin)};`);
+  let seed = 140;
+  for (const pos of ["GB", "DEF", "MIL", "ATT"]) for (let k = 0; k < 4; k++) {
+    const g = createGame({ seed: seed++ });
+    prep(g, pos, fins[k], k % 2 === 0);
+    g.run("route()");
+    assert.match(g.lastRender(), /Ton dernier match/);
+    g.run("adieuNext(ADIEU_STEPS[0].ch[0],true)");
+    // une reprise en plein match revient au même endroit
+    g.run("adieuNext(ADIEU_STEPS[1].ch[2],true); save(); p = null; resume(slot);");
+    assert.strictEqual(g.run("p.adieu.i"), 2);
+    for (let n = 0; n < 12 && !g.run("p.adieu.done"); n++) g.run(`(()=>{ const S = ADIEU_STEPS[p.adieu.i], c = S.ch[${k}%S.ch.length]; adieuNext(c,${(k + n) % 2 === 0}); })()`);
+    assert.strictEqual(g.run("p.adieu.done"), true);
+    assert.match(g.lastRender(), /Et maintenant/);
+    assert.ok(g.run("p.moments.some(m=>/Match d'adieu/.test(m))"));
+    assert.match(g.run("adieuFilmFrame()"), /Le dernier ballon/);
+    for (const h of g.renders) assert.doesNotMatch(h.replace(/<[^>]+>/g, " "), /undefined|NaN|\[object|\{\w+\}/);
+    assert.strictEqual(g.run("adieuDue()"), false);
+  }
+  // le refuser mène droit à la suite ; un genou brisé, une carrière courte ou un défi du jour n'y ont pas droit
+  const g = createGame({ seed: 199 });
+  prep(g, "ATT", fins[0], false);
+  g.run("route(); adieuNext(ADIEU_STEPS[0].ch[1],true);");
+  assert.match(g.lastRender(), /Et maintenant/);
+  assert.strictEqual(g.run("adieuFilmFrame()"), null);
+  for (const [set, ok] of [["", true], ["p.retired = 'Blessure au genou';", false], ["p.age = 24;", false], ["p.daily = '2026-01-01';", false]]) {
+    prep(g, "ATT", fins[0], false); g.run(`p.adieu = null; p.endLogged = false; ${set}`);
+    assert.strictEqual(g.run("adieuDue()"), ok, set);
+  }
+});
+
+// la relève : la carrière du gamin dont le nom est écrit dans le carnet, avec l'ancien joueur dans la tribune
+test("la relève : le gamin du carnet, ton ancien joueur au bord du terrain", () => {
+  const vus = { sept: "but", quatorze: "rate", vingtdeux: "laisse" };
+  for(const [i, kid] of Object.keys(vus).entries()){
+    const g = apresCentre({ essai: "rate", nuit: "porte", genou: "cache", poste: "oui", offre: "refuse", nino: "mot" }, { sacha: [2, 0, -2][i], seed: 60 + i });
+    g.run(`p.name = "Hugo Aubert"; p.retired = "x"; p.after = {id:"calme",n:"x",t:"x"};`);
+    assert.strictEqual(g.run("relBtn()"), "", "pas de relève avant l'épilogue");
+    g.run(`p.cf.epi = {i:3,nom:"Malik Sow",kid:"${kid}",mot:"Bon.",vu:"gens",done:true}; globalThis.__an = p.year+10; endScreen();`);
+    assert.ok(g.lastRender().includes("startReleve()"), "le bouton est au bilan");
+    g.run("startReleve(); ui.quick = true;");
+    assert.strictEqual(g.run("p.name+p.age+p.year"), "Malik Sow16" + g.run("__an"));
+    assert.ok(g.lastRender().includes("Hugo Aubert") && !g.lastRender().includes("Créer mon joueur"));
+    g.run("relTire(); p = null; resume(slot); ui.quick = true;"); // on peut quitter au milieu de l'essai
+    g.run("relEssaiChoose(0)");
+    assert.strictEqual(g.run("p.centre.mem.essai"), vus[kid], "l'essai est celui de l'épilogue");
+    assert.strictEqual(g.run("CF_BEATS[p.centre.i].id"), "nom");
+    g.run("relNom(); cfPickPar('mere'); cfPickPoste('ATT');");
+    assert.strictEqual(g.run("CF_BEATS[p.centre.i].id"), "nino");
+    // chaque ligne ajoutée au centre s'affiche sans trou
+    for(const id of ["s1", "genou", "v1", "offre", "v2", "v3"]){ const t = g.run(`relPlus("${id}",p.centre)`); assert.ok(t.length > 20 && !/undefined|null|NaN/.test(t), id); }
+    g.run("{ const c = p.centre; c.out = 'signe'; c.i = CF_BEATS.length; } cfToCareer();");
+    assert.strictEqual(g.run("p.year"), g.run("__an") + g.run("p.age") - 16);
+    assert.strictEqual(g.run("p.rival.name"), "Camille Morvan");
+    // les récits gardent leurs noms d'origine ; l'affichage met les nouveaux
+    assert.strictEqual(g.run(`relNoms("Le carnet de Vasseur, « R. V. », Sacha, Nino et Dario Ferri. Ferreira.")`), "Le carnet d'Aubert, « H. A. », Camille, Malo et Marco Pellegrin. Ferreira.");
+    assert.ok(g.run("relNoms(relVrai('Rémi Vasseur'))").replace(/\u2060/g, "") === "Rémi Vasseur", "l'ancien nom reste lisible");
+    for(let n = 0; n < 12; n++) g.run(`p.seasons.push({y:"x",age:${18 + n},club:p.club.name,cc:"FR",apps:1,goals:0,assists:0,clean:0,rating:"6.00",rank:3,lvl:70,tr:0})`);
+    g.run("p.age = 30;");
+    assert.ok(!g.run(`!!EVENTS.find(e=>e.id==="cfCarnet").cond()`), "ton ancien joueur ne meurt pas à la place de Vasseur");
+    for(const id of ["relUne", "relAncien", "relCarnets"]){
+      const t = g.run(`(()=>{ const e = EVENTS.find(e=>e.id==="${id}"); if(!e.cond()) return ""; return e.txt()+e.ch.map(c=>c.t+c.why).join(); })()`);
+      assert.ok(t.length > 100 && !/undefined|null|NaN/.test(t), id);
+    }
+    // et le gamin aura lui aussi son gamin
+    g.run(`p.retired = "x"; p.after = {id:"calme"}; p.cf.epi = {i:3,nom:"Oscar Vidal",kid:"sept",mot:"Bon.",vu:"carnet",done:true}; startReleve();`);
+    assert.strictEqual(g.run("p.centre.releve.gen+p.centre.releve.maitre+p.centre.releve.nom"), "2Hugo AubertMalik Sow");
+    g.run("cfRestart()");
+    assert.strictEqual(g.run("p.name"), "Oscar Vidal");
+  }
+  // une carrière ordinaire ne change pas
+  const g = createGame({ seed: 70 }); g.run("startCentre('1')");
+  assert.strictEqual(g.run("relNoms('Vasseur et Sacha')"), "Vasseur et Sacha");
+  assert.strictEqual(g.run("p.year"), 2026);
 });

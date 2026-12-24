@@ -166,6 +166,7 @@ function contactFace(k,sz){
   const pic = who=>p.cf&&typeof cfPortrait==="function"?cfPortrait(who):null;
   if(k.startsWith("w:")) return drawn(k.slice(2));
   if(k==="proche"||k==="famille"){ const s = pic("par"); return s?img(s):ico("👪"); }
+  if(k==="vasseur"&&p.cf?.releve) return `<span class="ph-face" style="width:${sz}px;height:${sz}px">${relVisage("vasseur",sz)}</span>`;
   if(k==="vasseur"){ const s = pic("vasseur"); return s?img(s):ico("📋"); }
   if(k==="rival"){ const s = p.rival?.cf?pic("sacha"):null; return s?img(s):p.rival?drawn(p.rival.name):ico("⚔️"); }
   if(k==="agent"){ const s = p.agent==="requin"&&p.cf?.mem?.agent==="oui"?pic("kessler"):null; return s?img(s):p.agent==="aucun"?ico("🙋"):drawn(agentOf().n+"·"+p.name,"agent"); }
@@ -380,7 +381,7 @@ function phoneRumors(offers){
 
 // fin de carrière : jubilé (si la dernière saison a été annoncée), hommages et messages
 function farewell(){
-  const n = lastName(), crowd = Math.round(clamp(p.club.str*700*(.6+p.rep/120),8000,90000)/100)*100, q = p.protege;
+  const n = lastName(), crowd = p.adieu&&!p.adieu.quit?p.adieu.crowd:Math.round(clamp(p.club.str*700*(.6+p.rep/120),8000,90000)/100)*100, q = p.protege;
   if(p.flags.adieu){
     p.jubileCrowd = crowd;
     p.jubile = `${crowd.toLocaleString("fr-FR")} spectateurs ${auC(p.club.name)} pour ton dernier match. Tes anciens coéquipiers sont là${p.rival&&!p.rival.retired?", et même "+p.rival.name:""}.${q?` ${q.name}, le gamin que tu as pris sous ton aile, porte le brassard ce soir-là.`:""} À la 90e, le stade entier se lève.`;

@@ -19,7 +19,7 @@ function simRival(){
 function simSeason(){
   const c = p.club, diff = p.lvl-c.str, M = p.tmp.match;
   const youth = p.age<=18?20:p.age<=20?10:0;
-  let play = 50+diff*3.5+(p.moral-50)*.25+(p.form-50)*.3+p.tmp.play+youth+(p.flags.cap?5:0)+((p.rel?.trust??50)-50)*.3;
+  let play = 50+diff*3.5+(p.moral-50)*.25+(p.form-50)*.3+p.tmp.play+(typeof concPlay==="function"?concPlay():0)+youth+(p.flags.cap?5:0)+((p.rel?.trust??50)-50)*.3;
   play = clamp(play,3,97);
   let avail = 1, injury = null;
   ensureQuals(); const cs = coachStyle();
@@ -139,6 +139,7 @@ function simSeason(){
   const proj = typeof projectEnd==="function"?projectEnd():null;
   p.last = {proj,coachNews,full,leaders,cdc,cal,apps,starts,goals,assists,clean,rating:rating.toFixed(2),rank,tr,obj,caps,ig,intl,injury,match:M,rival,table,lg,star,ballon,news:worldShift().concat(worldNews()).slice(0,4),goal:p.goal?{t:p.goal.t,ok:goalOk}:null,
     d:{lvl:p.lvl-old.lvl,form:Math.round(p.form-old.form),moral:Math.round(p.moral-old.moral),rep:Math.round(p.rep-old.rep)},earn:Math.round(earn),inv};
+  p.last.conc = typeof concVerdict==="function"?concVerdict(p.last):null;
   p.seasons.push({y:`${p.year}-${String(yEnd).slice(2)}`,age:p.age,club:c.name,cc:c.country,apps,goals,assists,clean,rating:rating.toFixed(2),rank,lvl:p.lvl,tr:tr.length});
   clubSeason(c,tr.length,rating);
   storyCheck();
@@ -155,6 +156,7 @@ function seasonScreen(){
   ${tabsHtml("season","Bilan de la saison",[
   ["resume","Résumé",`${L.calm?`<div class="card pace calm"><span class="pace-k">⏩ Saison de transition</span><p>${L.match?`Match clé : ${esc(L.match.title)} · <b>${L.match.score}${L.match.tab||""}</b>, ${{w:"une victoire",d:"un match nul",l:"une défaite"}[L.match.res]}${L.match.myG?`, avec ${L.match.myG} but${L.match.myG>1?"s":""} de toi`:""}.`:"Une saison sans histoires."}</p></div>`:""}
   ${typeof cfSeasonCard==="function"?cfSeasonCard(L):""}
+  ${typeof concSeasonCard==="function"?concSeasonCard(L):""}
   ${storyCard()}
   ${L.tr.length?`<div class="card celebrate"><div class="tr-anim" aria-hidden="true"></div>${L.tr.map(t=>`<div class="trophy" style="font-size:1.1rem">🏆 ${t}</div>`).join("")}</div>`:""}
   <div class="card"><div class="recap-hero">${crest(c,50)}<div class="rh-name"><span class="muted">${esc(L.lg)}</span><h2>${esc(c.name)}</h2></div><div class="rank"><b>${L.rank}<sup>e</sup></b><span>au classement</span></div></div>
@@ -268,6 +270,7 @@ function fxValue(fx){
   let v = 0;
   for(const k in w) if(typeof fx[k]==="number") v += fx[k]*w[k];
   if(typeof fx.money==="number") v += fx.money*.01;
+  if(fx.conc&&fx.conc.adv) v += fx.conc.adv*.3; // la place face au concurrent
   if(fx.retire) v -= 100;
   return v;
 }

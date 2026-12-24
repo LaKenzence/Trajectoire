@@ -278,10 +278,12 @@ if(typeof MutationObserver!=="undefined"&&typeof document!=="undefined"&&documen
 }
 // les textes dessinés sur canvas (mini-jeux, textures du stade 3D, cartes à partager) passent eux aussi par le dictionnaire
 function i18n(s){ return tr(s); }
+// dans une carrière de la relève, les gens du centre ont changé de nom (releve.js, chargé plus tard)
+const nomsJour = s=>typeof relNoms==="function"&&typeof relR!=="undefined"?relNoms(s):s;
 if(typeof CanvasRenderingContext2D!=="undefined"){
   const P = CanvasRenderingContext2D.prototype;
   for(const m of ["fillText","strokeText","measureText"]){
     const f = P[m];
-    P[m] = function(txt, ...a){ return f.call(this, LANG==="fr"||typeof txt!=="string"?txt:tr(txt), ...a); };
+    P[m] = function(txt, ...a){ return f.call(this, typeof txt!=="string"?txt:nomsJour(LANG==="fr"?txt:tr(txt)), ...a); };
   }
 }
