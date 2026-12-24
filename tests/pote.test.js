@@ -106,3 +106,17 @@ test("écrans : invitation, entrée dans une carrière en cours, mise à jour, n
   g.run(`save(); poteScreen(); poteRetire({dataset:{sure:"1"}},"2")`); clean();
   assert.strictEqual(g.run(`loadSlot("2").pote`), undefined);
 });
+
+test("la carrière d'un pote passé par la deuxième division voyage dans le lien, même après des montées", () => {
+  const g = createGame({ seed: 5 });
+  const r = JSON.parse(g.run(`(()=>{ newPlayer({name:"Deux Divisions",country:"FR",pos:"ATT",trait:"tech",origin:"quartier",ent:"ami",life:"pro"});
+    const d2 = DIV2.filter(c=>c.country==="FR"), d1 = CLUBS.find(c=>c.country==="FR"&&c.name!==p.club.name);
+    p.divs = {[d2[3].orig||d2[3].name]:1,[d1.orig||d1.name]:2}; applyWorld();
+    p.seasons = [d2[3].name,d2[9].name,d1.name].map((club,i)=>({y:(2026+i)+"-"+(27+i),age:18+i,club,cc:"FR",apps:30,goals:9,assists:3,clean:0,rating:"7.00",rank:3,lvl:70,tr:0}));
+    const C = poteLit(poteCode(p)); if(!C) return "null";
+    const buts = club=>{ p.pote = poteNeuf(C,"rival"); p.age = 20; p.club = {...club}; const sc = []; poteButeurs(sc,[]); return sc.length; };
+    return JSON.stringify({lus:C.s.map(x=>poteClub(x[0]).name),voulus:p.seasons.map(s=>s.club),d2:buts(d2[0]),d1:buts(d2[3])}); })()`));
+  assert.deepStrictEqual(r.lus, r.voulus);
+  assert.strictEqual(r.d2, 1, "son club est descendu : on se croise en deuxième division");
+  assert.strictEqual(r.d1, 0, "et plus en première");
+});

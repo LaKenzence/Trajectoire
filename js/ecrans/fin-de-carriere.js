@@ -138,6 +138,7 @@ function endScreen(){
   $("#app").innerHTML = `<div class="fade" style="padding-top:20px">
   <div class="muted">Bilan de carrière</div><h1>${esc(p.name)} ${flag(p.country)}</h1>
   <p class="story">${POS[p.pos].n} · ${TRAITS[p.trait].n} · ${p.seasons.length} saisons · retraite à ${p.age} ans<br><b>${verdict}</b></p>${gradeCard}
+  ${clipBtn()}
   <div class="end-share">${typeof exportStory==="function"?`<button class="btn" onclick="exportStory(this)">📱 Image story</button>`:""}<button class="btn" onclick="careerFilm()">🎬 Revoir le film de ta carrière</button><button class="btn" onclick="copyCareer(this)">📋 Copier mon bilan</button></div>
   ${poteCarteBtn()}
   ${p.daily?`<div class="card celebrate" id="dailyBox"><h3>${p.weekly?`🎯 Défi de la semaine · ${p.daily}</h3><p class="muted" style="margin:0 0 6px">Objectif « ${WEEKLY.find(w=>w.id===p.weekly)?.d} » : ${weeklyDone()?"réussi ✅ (+150)":"manqué"}</p>`:`📅 Défi du jour · ${p.daily}</h3>`}<p class="story" style="margin:0 0 8px">Ton score : <b style="font-size:1.6rem;color:var(--accent)">${dailyScore()}</b></p><div class="lb muted">Envoi de ton score…</div></div>`:""}

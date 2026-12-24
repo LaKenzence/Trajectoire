@@ -99,6 +99,7 @@ function albumScreen(){
   const tro = T.length?`<ul class="alb-tro">${T.map(t=>`<li>🏆 ${esc(t.t)}</li>`).join("")}</ul>`:`<p class="muted">L'armoire à trophées attend son premier locataire.</p>`;
   const mom = M.length?`<ul class="alb-mom">${M.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:"";
   openOverlay(`<div class="album"><h2>📖 Album de carrière</h2>
+    ${clipBtn()}
     <h3>Les unes</h3>${unes}
     <h3>L'armoire à trophées · ${nPl(T.length,"trophée")}</h3>${tro}
     ${mom?`<h3>Les derniers grands moments</h3>${mom}`:""}
