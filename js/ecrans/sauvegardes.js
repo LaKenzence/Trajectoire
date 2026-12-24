@@ -22,7 +22,10 @@ function importCode(code){
     const body = JSON.parse(fromB64(raw.slice(SAVE_PREFIX.length)));
     const entries = Object.entries(body&&body.data||{}).filter(([k,v])=>k.startsWith("trajectoire_")&&typeof v==="string");
     if(!entries.length) return {ok:false,error:"Ce code ne contient aucune sauvegarde."};
+    // la clé de la ligue n'existe que dans ce navigateur : un code d'avant l'inscription ne doit pas l'effacer
+    const garde = entries.some(([k])=>k==="trajectoire_ligue")?null:localStorage.getItem("trajectoire_ligue");
     for(const k of saveKeys()) localStorage.removeItem(k);
+    if(garde!==null) localStorage.setItem("trajectoire_ligue",garde);
     for(const [k,v] of entries) localStorage.setItem(k,v);
     return {ok:true,n:entries.length};
   }catch(e){ return {ok:false,error:"Code illisible : vérifie qu'il a été copié en entier."}; }
@@ -38,7 +41,7 @@ function savesScreen(msg){
       <ul class="log">${slots.map((s,i)=>`<li>Emplacement ${i+1} : ${s?`${esc(s.name)} · ${s.retired?"carrière terminée":`${s.age} ans, ${esc(s.club.name)}`}`:"vide"}</li>`).join("")}
       <li>Panthéon : ${Object.keys(hof.ach).length} succès, ${nPl(hof.careers.length,"carrière")} au classement</li></ul></div>
     <div class="card"><h3>Exporter</h3>
-      <p class="muted" style="margin-top:0;font-size:.9rem">Garde ce code quelque part (notes, e-mail…) ou télécharge-le en fichier. Il contient tout ce qui est listé au-dessus.</p>
+      <p class="muted" style="margin-top:0;font-size:.9rem">Garde ce code quelque part (notes, e-mail…) ou télécharge-le en fichier. Il contient tout ce qui est listé au-dessus.</p>${ligueLoad().ligues.length?`<p class="muted" style="font-size:.9rem">Garde-le pour toi : avec ce code, on joue à ta place dans ta ligue.</p>`:""}
       <label class="sr-only" for="exportBox">Code de sauvegarde</label>
       <textarea id="exportBox" class="code" readonly rows="4">${exportCode()}</textarea>
       <button class="btn" onclick="copySave(this)">📋 Copier le code</button>

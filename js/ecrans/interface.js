@@ -281,6 +281,7 @@ function home(){
       <div class="hero-cta">${live?`<button class="btn primary big" onclick="resume('${slot}')">${ic("play")}<span>Continuer<small>${cur.centre?(cur.name==="Inconnu"?"Le jour de l'essai":`${esc(cur.name)} · ${cur.age} ans · centre de formation`):`${esc(cur.name)} · ${cur.age} ans · ${esc(cur.club.name)}`}</small></span></button>`:`<button class="btn primary big" onclick="newCareer('${free?free.k:"1"}')">${ic("play")}<span>Nouvelle carrière</span></button>`}</div>
     </section>
     ${cinqCard()}
+    ${ligueCard()}
     <section class="home-sec"><h3>Mes carrières</h3><div class="slots">${slots.map(card).join("")}</div></section>
     <section class="home-sec"><h3>Jouer</h3><div class="menu-list">
       ${row("calendar","Défi du jour","Une carrière entière, le même départ pour tous, un classement","dailyScreen()")}
