@@ -353,4 +353,4 @@ async function clipScreen(){
   });
   (/** @type {HTMLElement} */ (acts.querySelector("button"))).focus({preventScroll:true});
 }
-const clipBtn = ()=>typeof clipOk==="function"&&clipOk()?`<button class="btn primary clip-go" onclick="clipScreen()">🎥 Ma carrière en vidéo<small>Tes buts, tes unes et tes trophées, prêts pour TikTok</small></button>`:"";
+const clipBtn = ()=>typeof clipOk==="function"&&clipOk()?`<button class="btn primary clip-go" onclick="clipScreen()">🎬 Ma carrière en vidéo<small>Tes buts, tes unes et tes trophées, prêts pour TikTok</small></button>`:"";
