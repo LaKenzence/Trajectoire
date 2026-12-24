@@ -54,7 +54,7 @@ const Stade3D = (() => {
   };
   function perf(t) {
     const d = t - Q.last; Q.last = t;
-    if (d <= 0 || d > 1000 || Q.lock || document.hidden) return;
+    if (d <= 0 || d > 1000 || Q.lock || document.hidden || R.film) return;
     Q.sum += Math.min(d, 120); if (++Q.n < 60) return;
     const avg = Q.sum / Q.n; Q.n = Q.sum = 0;
     // baisser n'a rien changé : l'écran lui-même tourne à 30 images par seconde. On rend sa netteté à l'image, pour de bon
@@ -350,7 +350,7 @@ const Stade3D = (() => {
       fragmentShader: "varying vec3 vC; void main() { gl_FragColor = vec4(vC, 1.0); \n#include <colorspace_fragment>\n }" }));
     F.confetti.frustumCulled = false; scene.add(F.confetti);
     F.color = (a, b) => { const p = [a, b, "#ffd23f", "#ffffff", a].map(x => new T.Color(x)); for (let i = 0; i < n; i++) p[i % 5].toArray(col, i * 3); g.attributes.col.needsUpdate = true; };
-    F.color("#e8453c", "#3a7bd5"); F.party = (x, y, z) => { cu.uT.value = 0; cu.uAt.value.set(x, y, z); F.on = true; };
+    F.color("#e8453c", "#3a7bd5"); F.party = (x, y, z) => { cu.uT.value = 0; cu.uAt.value.set(x, y, z); F.on = true; }; F.calm = () => { F.on = false; hist = []; };
     // les bouffées : de petites boules claires qui gonflent puis disparaissent (glissade, appui, frappe)
     const N = 48, puffs = Array.from({ length: N }, () => ({ t: 1, l: 1, x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, s: 1 })), dummy = new T.Object3D(); let next = 0;
     F.dust = new T.InstancedMesh(new T.IcosahedronGeometry(1, 1), new T.MeshLambertMaterial({ color: 0xd9efb4, emissive: 0x4b6a34 }), N); F.dust.frustumCulled = false; scene.add(F.dust);
@@ -680,13 +680,17 @@ const Stade3D = (() => {
     const nq = q1().setFromAxisAngle(axis, ang).multiply(b.getWorldQuaternion(q1()));
     b.quaternion.copy(b.parent.getWorldQuaternion(q1()).invert().multiply(nq));
   }
+  // la joie et la déception jouées par un mouvement entier remplacent la pose du moment : posées par-dessus, elles
+  // repartiraient de zéro à chaque image et ne se verraient jamais
+  const joyClip = A => { const c = A.celeb, n = c === "poing" ? "joie_poing" : c === "genou" ? "joie_genou" : !c || c === "bras" ? "joie" : null; return n && M.inPlace[n] ? n : null; };
+  const solo = (A, st) => st.cheer ? !!joyClip(A) : !!(st.despair && M.inPlace.deception);
   // la joie : bras au ciel et petits sauts
-  function cheer(A, t, theta) {
+  function cheer(A, t, theta, fade = 160) {
     A.g.updateMatrixWorld(true);
     const left = new T.Vector3(Math.cos(theta), 0, -Math.sin(theta)), wave = Math.sin(t / 140) * .15;
     const fwd = new T.Vector3(Math.sin(theta), 0, Math.cos(theta)), c = A.celeb;
-    const clip = c === "poing" ? "joie_poing" : c === "genou" ? "joie_genou" : !c || c === "bras" ? "joie" : null;
-    if (clip && M.inPlace[clip]) { A.pose(clip, t / 1000 + (A.ph || 0), t, { loop: true, fade: 160, mood: 1 }); return; }
+    const clip = joyClip(A);
+    if (clip) { A.pose(clip, t / 1000 + (A.ph || 0), t, { loop: true, fade, mood: 1 }); return; }
     A.U.uMood.value = 1;
     if (c && c !== "bras") return celebStyle(A, t, c, left, fwd);
     pointBone(A.bone("LeftArm"), UP().addScaledVector(left, .45 + wave)); pointBone(A.bone("LeftForeArm"), UP().addScaledVector(left, .2));
@@ -820,7 +824,7 @@ const Stade3D = (() => {
       const p = dW(st.x, st.y, 0); a.g.position.set(p.x, 0, p.z);
       const fx = -s * (st.face?.[1] || 0), fz = s * (st.face?.[0] ?? 1);
       a.g.rotation.y = Math.atan2(fx, fz);
-      a.pose(st.anim, st.time, t, { loop: !!st.loop, ip: st.ip !== false, fade: st.fade ?? 160 });
+      if (!solo(a, st)) a.pose(st.anim, st.time, t, { loop: !!st.loop, ip: st.ip !== false, fade: st.fade ?? 160 });
       if (st.cheer) cheer(a, t, a.g.rotation.y);
       else if (st.despair) despair(a, a.g.rotation.y, st.despair);
     }
@@ -932,8 +936,8 @@ const Stade3D = (() => {
         const D = DIVES[st.dive.name], hand = M.info[st.dive.name], e = cl(st.dive.u, 0, 1), land = ease((st.dive.u - 1) * 1.6);
         a.pose(st.dive.name, e < 1 ? D.ext - D.span + Math.pow(e, .8) * D.span : Math.min(D.ext + .9, D.ext + st.dive.after), t, { fade: 80 });
         a.g.position.x = lerp(st.x, st.dive.x - hand.x, ease(e)); a.g.position.y = Math.max(0, st.dive.y - hand.y - .1) * ease(e) * (1 - land);
-      } else a.pose(st.anim, st.time, t, { loop: !!st.loop, ip: st.ip !== false, fade: st.fade ?? 140 });
-      if (st.cheer) cheer(a, t, st.ry); else if (st.despair) despair(a, st.ry, st.despair);
+      } else if (!solo(a, st)) a.pose(st.anim, st.time, t, { loop: !!st.loop, ip: st.ip !== false, fade: st.fade ?? 140 });
+      if (st.cheer) cheer(a, t, st.ry, st.fade); else if (st.despair) despair(a, st.ry, st.despair);
       if (st.ring) { ring.position.set(st.x, .03, st.z); ring.scale.setScalar(st.ring.r || 1); ring.material.color.set(st.ring.c); ring.material.opacity = st.ring.o ?? .9; }
     }
     R.ball.visible = !!v.ball;
@@ -983,6 +987,16 @@ const Stade3D = (() => {
     const [w, h] = R.size || [W, H];
     return { x: (p.x + 1) / 2 * w, y: (1 - p.y) / 2 * h };
   }
+  // ---------- le clip de carrière (clip.js) : les mêmes scènes, image par image, hors écran ----------
+  // rien n'est chronométré : la finesse de l'image est imposée, et le réglage de qualité des mini-jeux n'y touche pas
+  function film(opts, cast, w, h, px) {
+    const v = attachAction(document.createElement("div"), opts, cast);
+    if (!v) return null;
+    R.film = true; R.size = [w, h]; R.renderer.setPixelRatio(px / w); R.renderer.setSize(w, h, false); R.camera.aspect = w / h; R.camera.updateProjectionMatrix();
+    R.lastBall = null; R.jumped = false; R.fxT = R.rainT = 0;
+    return { cv: R.renderer.domElement, draw: drawAction, puff: R.fx.puff, end() { if (R.film) { R.film = false; R.size = null; R.fx.calm(); detach(); } } };
+  }
+
   // ---------- portraits : le footballeur 3D en buste, rendu une fois en image pour les avatars du jeu ----------
   // o : { skin, hair (couleurs #rrggbb), bald, shirt } ; renvoie une image (data URL) ou null si la 3D n'est pas prête
   let PR = null;
@@ -1005,5 +1019,5 @@ const Stade3D = (() => {
     PR.rd.render(PR.sc, PR.cam); mat.dispose();
     try { const u = PR.rd.domElement.toDataURL("image/webp", .86); return u.startsWith("data:image/webp") ? u : PR.rd.domElement.toDataURL("image/png"); } catch (e) { return null; }
   }
-  return { load, whenReady, ok, off: () => state === "off", attachDuel, attachAction, portrait, debug: () => ({ M, R, T, SU }) };
+  return { load, whenReady, ok, off: () => state === "off", attachDuel, attachAction, film, portrait, debug: () => ({ M, R, T, SU }) };
 })();

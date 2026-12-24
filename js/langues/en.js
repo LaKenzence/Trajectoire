@@ -800,6 +800,13 @@ dico("en", {
 });
 
 dico("en", {
+"Ma carrière en vidéo":"My career on video","Tes buts, tes unes et tes trophées, prêts pour TikTok":"Your goals, headlines and trophies, ready for TikTok",
+"Le stade s'allume…":"The stadium lights up…","Montage de ton clip…":"Editing your clip…","Montage du clip":"Editing the clip","Enregistrer la vidéo":"Save the video","Copier un texte à coller dessous":"Copy a caption to paste below it","Texte copié":"Caption copied","Copie impossible ici":"Can't copy here",
+"Choisis TikTok, Instagram ou WhatsApp dans la liste":"Pick TikTok, Instagram or WhatsApp from the list","Enregistre-la, puis publie-la sur TikTok, Instagram ou WhatsApp":"Save it, then post it on TikTok, Instagram or WhatsApp",
+"Ce navigateur n'arrive pas à fabriquer la vidéo. Essaie avec Chrome ou Safari à jour":"This browser can't make the video. Try an up-to-date Chrome or Safari",
+"Ma carrière en vidéo sur Trajectoire. Et toi, tu ferais mieux ?":"My career on video, on Trajectoire. Think you can do better?","Et toi, tu ferais mieux ?":"Think you can do better?","De {0} à {1} ans":"Age {0} to {1}","Annuler":"Cancel",
+"Mes premiers buts":"My first goals","Mon premier but":"My first goal","Mes premiers clean sheets":"My first clean sheets","Mon premier clean sheet":"My first clean sheet","Mes derniers buts":"My last goals","Mes derniers clean sheets":"My last clean sheets",
+"Ma plus belle saison":"My best season","Ma dernière saison":"My latest season","Toujours là":"Still there","cette saison":"this season","À la une":"On the front page","BUT !":"GOAL!","ARRÊT !":"SAVE!","La suite s'écrit":"The story goes on","Le premier trophée reste à gagner":"The first trophy is still to be won",
 "Partager ce moment":"Share this moment","Écris ta légende toi aussi :":"Write your own legend:","Même joueur, à toi de faire mieux :":"Same player, your turn to beat it:",
 "Je te défie sur Trajectoire ! Même joueur, mêmes coups du sort : fais mieux que moi":"I challenge you on Trajectoire! Same player, same twists of fate: beat me",
 "Envoyer le défi à tes amis":"Send the challenge to your friends","Envoyer mon score à mes amis":"Send my score to my friends","Lien copié !":"Link copied!","Envoyé !":"Sent!",

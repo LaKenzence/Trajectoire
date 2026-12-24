@@ -52,6 +52,7 @@ Le jeu est écrit en français, la langue de référence ; l'anglais se choisit 
 | **`js/noyau/`** | |
 | `langue.js` | Langues (chargé en premier) : `t(texte, params)`, langue gardée dans `trajectoire_langue` ou devinée du navigateur, traduction au vol de tout ce qui s'affiche (écrans, fenêtres, canvas des mini-jeux). Le texte français sert de clé ; voir « Langues » plus bas |
 | `donnees.js` | Postes, profils, pays et clubs fictifs, utilitaires, sauvegardes par emplacement |
+| `mp4.js` | Fabrique un fichier MP4 dans le navigateur : compression par WebCodecs, image par image (donc fluide même sur un téléphone lent), et assemblage du fichier. Sans WebCodecs, `clip.js` se replie sur MediaRecorder |
 | `demarrage.js` | Raccourcis clavier et lancement du jeu (toujours chargé en dernier) |
 | **`js/contenu/`** | Ce qui raconte la carrière : à enrichir sans toucher aux écrans |
 | `evenements.js` | Événements de carrière, talents, objectifs, relations du vestiaire |
@@ -83,6 +84,7 @@ Le jeu est écrit en français, la langue de référence ; l'anglais se choisit 
 | `direction.js` | Le dirigeant de chaque club (président ou directeur sportif, nommé, avec son caractère) : sa voix à l'été et en négociation, et sa mémoire des refus, départs et offres retirées (`p.bosses`) |
 | `panoplie.js` | Les récompenses du Panthéon : crampons, célébration, numéro, chant du public, choisis au Panthéon et visibles en 3D et dans le stade |
 | `partage.js` | La carte de fin de carrière au format story, la une d'un grand moment à partager (« Partager ce moment », avec le lien du jeu) et le film de carrière exporté en vidéo (canvas et MediaRecorder) |
+| `clip.js` | Ma carrière en vidéo : le clip vertical d'une vingtaine de secondes (trois buts en 3D, les unes, les trophées, l'invitation à jouer). `clipPlan()` écrit le montage, `clipStage()` prépare les images, `clipSound()` compose la bande-son, `clipScreen()` ouvre la fenêtre (bilan final et album de carrière) |
 | `histoire.js` | Défi de la semaine (même classement que le défi du jour, `p.daily` porte la clé de la semaine) et mode Histoire en 5 chapitres |
 | `installation.js` | Version web seulement (page avec manifeste) : enregistre le service worker et affiche « Installer l'appli » sur l'accueil |
 | `sauvegardes.js` | Export et import de toutes les sauvegardes (code à copier ou fichier) |

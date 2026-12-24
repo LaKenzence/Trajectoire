@@ -995,6 +995,12 @@ body{overflow-x:hidden}
 .todo{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 12px}
 .todo small{flex-basis:100%;color:var(--muted)}
 .todo .hudbtn{min-height:44px;padding:8px 14px}
+.clip-go{justify-content:center;text-align:center}
+.clip-sheet h2{margin:0 0 10px}
+.clip-box{display:grid;place-items:center;margin-bottom:12px}
+.clip-box canvas,.clip-box video{display:block;height:min(56vh,620px);aspect-ratio:9/16;max-width:100%;background:#070a20;border-radius:18px;box-shadow:0 20px 60px rgba(0,0,0,.5)}
+.clip-bar{height:8px;border-radius:4px;background:rgba(255,255,255,.14);overflow:hidden}
+.clip-bar i{display:block;height:100%;width:0;border-radius:4px;background:#f7c548}
 .end-share{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));grid-auto-flow:column;gap:8px}
 .end-share .btn{flex-flow:column nowrap;justify-content:center;text-align:center;gap:6px;margin:0;padding:12px 6px;font-size:.88rem;line-height:1.2}
 .ach-more summary{cursor:pointer;padding:12px 4px;text-align:center;color:var(--gold);font-weight:600}
