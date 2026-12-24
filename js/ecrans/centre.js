@@ -693,7 +693,7 @@ function startCentre(k,R){
   if(R) relPose(R);
   save(); route();
 }
-function cfClassic(){ const k = slot; wipe(); p = null; slot = k; draft = {}; createStep(0); }
+function cfClassic(){ const k = slot; potePorte = p.pote||null; wipe(); p = null; slot = k; draft = {}; createStep(0); }
 
 /* ============ Du centre à la carrière ============ */
 const cfPro = c=>["signe","prix","double","valmont"].includes(c.out);

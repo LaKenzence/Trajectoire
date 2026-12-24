@@ -52,7 +52,7 @@ function crewYear(){
   crew(); const C = p.crew;
   if(C.year===p.year) return;
   C.year = p.year;
-  const lg = CLUBS.filter(c=>c.country===p.club.country&&c.name!==p.club.name);
+  const lg = leagueClubs(p.club).filter(c=>c.name!==p.club.name);
   for(const x of C.list.slice()){
     x.age++;
     const retire = x.age>=(x.role==="mentor"?36:35), move = !retire&&x.role!=="jeune"&&chance(x.role==="pote"?.07:.12)&&lg.length;

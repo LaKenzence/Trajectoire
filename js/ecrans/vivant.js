@@ -11,7 +11,7 @@
 // final (simSeason) part de la même dynamique, plus l'effet du match clé.
 function newRace(){
   const c = p.club;
-  return {club:c.name,teams:CLUBS.filter(x=>x.country===c.country).map(x=>({n:x.name,str:x.str,luck:R(-9,9),me:x.name===c.name})),bonus:0,seen:{}};
+  return {club:c.name,teams:leagueClubs(c).map(x=>({n:x.name,str:x.str,luck:R(-9,9),me:x.name===c.name})),bonus:0,seen:{}};
 }
 function ensureRace(){ if(!p.race||p.race.club!==p.club.name) p.race = newRace(); return p.race; }
 // ton apport estimé, sur le modèle de simSeason (note et temps de jeu)
@@ -37,6 +37,7 @@ function raceTable(J){
 // l'objectif du club, selon sa force (le même que celui du bilan)
 function clubObjective(str){
   const n = ensureRace().teams.length;
+  if(divOf(p.club.name)===2) return {t:"Finir dans les deux premiers",ok:r=>r<=2,line:2};
   return str>=85?{t:"Être champion",ok:r=>r<=1,line:1}:str>=76?{t:"Finir sur le podium",ok:r=>r<=3,line:3}:str>=64?{t:"Finir dans la première moitié",ok:r=>r<=Math.floor(n/2),line:Math.floor(n/2)}:{t:"Éviter la dernière place",ok:r=>r<n,line:n-1};
 }
 const RACE_DAYS = [7,18,28];
@@ -50,10 +51,10 @@ function raceBanner(){
   const move = prev==null?"":prev>me.pos?`<b class="up">▲ ${prev-me.pos}</b>`:prev<me.pos?`<b class="down">▼ ${me.pos-prev}</b>`:`<b class="muted">=</b>`;
   const obj = clubObjective(p.club.str), lineRow = rows[obj.line-1], okNow = obj.ok(me.pos);
   const gap = okNow?(rows[obj.line]?me.pts-rows[obj.line].pts:0):lineRow.pts-me.pts;
-  const show = rows.filter(x=>x.pos<=3||x.me);
+  const d2 = divOf(p.club.name)===2, n = rows.length, show = rows.filter(x=>x.pos<=3||x.me||(!d2&&divOn()&&me.pos>=n-3&&x.pos>=n-2));
   const status = okNow?(gap<=2?`<span class="warn">en ballottage (${gap>0?`+${gap}&nbsp;pt${gap>1?"s":""}`:"à égalité de points"})</span>`:`<span class="good">en bonne voie</span>`):`<span class="bad">${gap>0?`à&nbsp;${gap}&nbsp;pt${gap>1?"s":""}`:"à égalité de points, mais derrière"}</span>`;
-  return `<div class="card race"><div class="race-head"><span>📊 ${esc(COUNTRIES[p.club.country].league)} · journée ${J}</span>${move}</div>
-    <table class="mini race-t">${show.map(x=>`<tr class="${x.me?"me":""}"><td>${x.pos}</td><td>${esc(x.n)}</td><td>${x.pts} pts</td></tr>`).join("")}</table>
+  return `<div class="card race"><div class="race-head"><span>📊 ${esc(leagueOf(p.club))} · journée ${J}</span>${move}</div>
+    <table class="mini race-t">${show.map(x=>`<tr class="${x.me?"me ":""}${divOn()?divZone(x.pos,n,d2?2:1):""}"><td>${x.pos}</td><td>${esc(x.n)}</td><td>${x.pts} pts</td></tr>`).join("")}</table>
     <p class="race-obj">🎯 Objectif du club : <b>${obj.t}</b> · ${status}</p>${rivalLine(rows)}${coachLine()}</div>`;
 }
 // ton rival pendant la saison : où en est son club, ou ce qu'il devient
@@ -71,7 +72,7 @@ function raceStake(){
   const near = k=>rows[k-1]&&rows[k-1].n!==me.n?rows[k-1]:rows[k]||rows[k-2];
   if(me.pos<=2&&Math.abs(rows[0].pts-(rows[1]?.pts||0))<=5) return {k:"titre",opp:me.pos===1?rows[1]:rows[0],t:"Le match du titre",gap:me.pts-(me.pos===1?rows[1].pts:rows[0].pts)};
   // le maintien ne se joue que si la dernière place est vraiment à portée
-  if(me.pos>=n-2&&me.pts-rows[n-1].pts<=4) return {k:"maintien",opp:me.pos===n?rows[n-2]:rows[n-1],t:"Le match de la peur",gap:me.pts-(me.pos===n?rows[n-2].pts:rows[n-1].pts)};
+  if(divOf(p.club.name)===1&&me.pos>=n-2&&me.pts-rows[n-1].pts<=4) return {k:"maintien",opp:me.pos===n?rows[n-2]:rows[n-1],t:"Le match de la peur",gap:me.pts-(me.pos===n?rows[n-2].pts:rows[n-1].pts)};
   const obj = clubObjective(p.club.str);
   const line = rows[obj.line-1];
   if(obj.line>1&&Math.abs(me.pts-line.pts)<=4&&line.n!==me.n) return {k:"objectif",opp:line,t:obj.line===3?"Le choc pour le podium":"Le match de la saison",gap:me.pts-line.pts};

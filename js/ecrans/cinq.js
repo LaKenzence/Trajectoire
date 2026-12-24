@@ -13,7 +13,7 @@ const cinqNum = d=>Math.max(1,Math.round((cinqDayMs(d)-CINQ_J1)/864e5)+1);
 function cinqPlan(d){
   // brassage final : le bit de poids faible de hashStr suit la parité des caractères, tous les tirages iraient de pair
   const h = i=>{ let x = hashStr(`cinq:${d}:${i}`); x = Math.imul(x^x>>>16,2246822507); x = Math.imul(x^x>>>13,3266489909); return (x^x>>>16)>>>0; };
-  const big = CLUBS.filter(c=>c.str>=74);
+  const big = CLUBS.filter(c=>c.str>=74&&!c.d2);
   const us = big[h(10)%big.length], others = big.filter(c=>c.country===us.country&&c.name!==us.name), pool = others.length?others:big.filter(c=>c.name!==us.name);
   return {kinds:CINQ_POOL.map((l,i)=>l[h(i)%l.length]),us,them:pool[h(11)%pool.length],weather:["Grand soleil","Pluie battante","Nuit claire","Neige"][h(12)%4]};
 }

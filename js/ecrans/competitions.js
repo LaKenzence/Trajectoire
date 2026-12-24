@@ -26,7 +26,7 @@ function fullTable(league){
 }
 // buteurs et passeurs : des joueurs fictifs, toi, et ton rival s'il joue dans le même championnat
 function leagueLeaders(goals,assists,rival){
-  const c = p.club, clubs = CLUBS.filter(x=>x.country===c.country).sort((a,b)=>b.str-a.str), yEnd = p.year+1;
+  const c = p.club, clubs = leagueClubs(c).sort((a,b)=>b.str-a.str), yEnd = p.year+1;
   /** @type {(kind:string,top:number)=>any[]} */
   const fake = (kind,top)=>clubs.slice(0,7).map((cl,i)=>{
     const h = hashStr(kind+cl.name+yEnd+i);
@@ -35,17 +35,18 @@ function leagueLeaders(goals,assists,rival){
   const sc = fake("b",RI(19,29)), as = fake("p",RI(11,17));
   if(p.pos!=="GB"){ sc.push({n:p.name,club:c.name,v:goals,me:true}); as.push({n:p.name,club:c.name,v:assists,me:true}); }
   else as.push({n:p.name,club:c.name,v:assists,me:true});
-  if(rival&&rival.cc===c.country){ sc.push({n:p.rival.name,club:rival.club,v:rival.goals,rival:true}); as.push({n:p.rival.name,club:rival.club,v:rival.assists,rival:true}); }
+  if(rival&&rival.cc===c.country&&divOf(rival.club)===divOf(c.name)){ sc.push({n:p.rival.name,club:rival.club,v:rival.goals,rival:true}); as.push({n:p.rival.name,club:rival.club,v:rival.assists,rival:true}); }
+  if(typeof poteButeurs==="function") poteButeurs(sc,as);
   const rank = a=>a.sort((x,y)=>y.v-x.v).map((x,i)=>({...x,pos:i+1}));
   return {sc:rank(sc),as:rank(as)};
 }
 function standingsHtml(L){
   const c = p.club, top = (rows,unit)=>{ const me = rows.find(x=>x.me);
-    return `<table class="mini lead">${rows.slice(0,5).map(x=>`<tr class="${x.me?"me":x.rival?"rv":""}"><td>${x.pos}</td><td>${esc(x.n)}${x.rival?" ⚔️":""}<small>${esc(x.club)}</small></td><td><b>${x.v}</b> ${unit}</td></tr>`).join("")}
+    return `<table class="mini lead">${rows.slice(0,5).map(x=>`<tr class="${x.me?"me":x.rival?"rv":""}"><td>${x.pos}</td><td>${esc(x.n)}${x.rival?" ⚔️":x.pote?" 🤝":""}<small>${esc(x.club)}</small></td><td><b>${x.v}</b> ${unit}</td></tr>`).join("")}
       ${me&&me.pos>5?`<tr class="me"><td>${me.pos}</td><td>${esc(me.n)}<small>${esc(me.club)}</small></td><td><b>${me.v}</b> ${unit}</td></tr>`:""}</table>`; };
   return `<div class="card"><h3>📊 ${esc(L.lg)} · la saison en chiffres</h3>
     <details open><summary>Classement</summary><div class="tablewrap"><table class="mini standings"><tr><th>#</th><th>Club</th><th>J</th><th>G</th><th>N</th><th>P</th><th>Diff.</th><th>Pts</th></tr>
-      ${L.full.map(x=>`<tr class="${x.n===c.name?"me":""} ${x.pos===1?"champ":""}"><td>${x.pos}</td><td>${esc(x.n)}</td><td>${LEAGUE_GAMES}</td><td>${x.w}</td><td>${x.d}</td><td>${x.l}</td><td>${x.gf-x.ga>0?"+":""}${x.gf-x.ga}</td><td><b>${x.pts}</b></td></tr>`).join("")}</table></div></details>
+      ${L.full.map(x=>`<tr class="${x.n===c.name?"me":""} ${x.pos===1?"champ":""} ${divOn()?divZone(x.pos,L.full.length,L.d2?2:1):""}"><td>${x.pos}</td><td>${esc(x.n)}</td><td>${LEAGUE_GAMES}</td><td>${x.w}</td><td>${x.d}</td><td>${x.l}</td><td>${x.gf-x.ga>0?"+":""}${x.gf-x.ga}</td><td><b>${x.pts}</b></td></tr>`).join("")}</table></div>${divOn()?divLegend(L.d2?2:1):""}</details>
     ${L.leaders?`<details><summary>⚽ Meilleurs buteurs</summary>${top(L.leaders.sc,"buts")}</details>
     <details><summary>🅰️ Meilleurs passeurs</summary>${top(L.leaders.as,"passes")}</details>`:""}</div>`;
 }
@@ -53,7 +54,7 @@ function standingsHtml(L){
 /* ============ Coupe des Champions ============ */
 // qualifié par le classement de la saison passée (avec le même club), ou en rejoignant un grand club
 function cdcQualified(){
-  const last = p.seasons.at(-1); if(!last) return false;
+  const last = p.seasons.at(-1); if(!last||divOf(p.club.name)===2||(last.div===2&&last.club===p.club.name)) return false;
   const nat = COUNTRIES[p.club.country].nat, spots = nat>=84?3:nat>=81?2:1;
   return last.club===p.club.name?last.rank<=spots:p.club.str>=80;
 }
@@ -131,9 +132,9 @@ function ceremonyOpen(){
     <img class="trophy-img" src="img/ballon-etoile.webp" alt="Le trophée du Ballon d'Étoile, un ballon doré constellé d'étoiles" width="520" height="624">
     <p class="cer-eyebrow">🌟 Cérémonie du Ballon d'Étoile ${B.year}</p>
     <h2>Les nommés</h2>
-    <ol class="cer-list" reversed>${rev.map((x,i)=>`<li class="cer-r ${x.me?"me":""}" style="--d:${1.2+i*1.5}s"><span>${ordHtml(list.indexOf(x)+1)}</span>${flag(x.c)} <b>${esc(x.n)}</b>${x.me?" (toi)":x.rival?" ⚔️":""}<small>${esc(x.club)}</small></li>`).join("")}</ol>
+    <ol class="cer-list" reversed>${rev.map((x,i)=>`<li class="cer-r ${x.me?"me":""}" style="--d:${1.2+i*1.5}s"><span>${ordHtml(list.indexOf(x)+1)}</span>${flag(x.c)} <b>${esc(x.n)}</b>${x.me?" (toi)":x.rival?" ⚔️":x.pote?" 🤝":""}<small>${esc(x.club)}</small></li>`).join("")}</ol>
     <p class="cer-env" style="--d:${1.2+rev.length*1.5}s">✉️ « Et le Ballon d'Étoile ${B.year} est attribué à… »</p>
-    <div class="cer-win ${win.me?"me":""}" style="--d:${3.6+rev.length*1.5}s">🌟 ${flag(win.c)} <b>${esc(win.n)}</b><small>${esc(win.club)}</small>${win.me?"<p>C'est toi. Le stade de la cérémonie se lève.</p>":win.rival?"<p>Ton rival. Tu applaudis… du bout des doigts.</p>":""}</div>
+    <div class="cer-win ${win.me?"me":""}" style="--d:${3.6+rev.length*1.5}s">🌟 ${flag(win.c)} <b>${esc(win.n)}</b><small>${esc(win.club)}</small>${win.me?"<p>C'est toi. Le stade de la cérémonie se lève.</p>":win.rival?"<p>Ton rival. Tu applaudis… du bout des doigts.</p>":win.pote?"<p>Ton pote. Dans la salle, c'est toi qui applaudis le plus fort.</p>":""}</div>
     ${B.myRank>5?`<p class="muted cer-me" style="--d:${4.4+rev.length*1.5}s">Tu termines ${B.myRank}e du vote.</p>`:""}
     <button class="btn ghost" onclick="this.closest('.ceremonie').classList.add('skip')">⏩ Passer</button>
     <button class="btn primary" onclick="closeOverlay(this.closest('.overlay'))">Fermer</button></div>`,"Cérémonie du Ballon d'Étoile");

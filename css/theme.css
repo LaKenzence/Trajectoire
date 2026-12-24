@@ -995,6 +995,12 @@ body{overflow-x:hidden}
 .todo{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 12px}
 .todo small{flex-basis:100%;color:var(--muted)}
 .todo .hudbtn{min-height:44px;padding:8px 14px}
+.clip-go{justify-content:center;text-align:center}
+.clip-sheet h2{margin:0 0 10px}
+.clip-box{display:grid;place-items:center;margin-bottom:12px}
+.clip-box canvas,.clip-box video{display:block;height:min(56vh,620px);aspect-ratio:9/16;max-width:100%;background:#070a20;border-radius:18px;box-shadow:0 20px 60px rgba(0,0,0,.5)}
+.clip-bar{height:8px;border-radius:4px;background:rgba(255,255,255,.14);overflow:hidden}
+.clip-bar i{display:block;height:100%;width:0;border-radius:4px;background:#f7c548}
 .end-share{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));grid-auto-flow:column;gap:8px}
 .end-share .btn{flex-flow:column nowrap;justify-content:center;text-align:center;gap:6px;margin:0;padding:12px 6px;font-size:.88rem;line-height:1.2}
 .ach-more summary{cursor:pointer;padding:12px 4px;text-align:center;color:var(--gold);font-weight:600}
@@ -1081,3 +1087,61 @@ body{overflow-x:hidden}
 @keyframes adWalk{from{transform:translateX(18px)}to{transform:translateX(302px)}}
 @keyframes adClap{to{transform:translateY(-2.5px)}}
 @keyframes adFlash{0%,12%,100%{opacity:.2;transform:none}4%{opacity:1;transform:scale(2.4)}}
+
+/* ============ Deux divisions, la liste, le président (divisions.js, liste.js, proprio.js) ============ */
+.divk h3{margin:0 0 6px;font:800 1.35rem/1.1 var(--display);font-style:italic;text-transform:uppercase}
+.divk p{margin:0}
+.divk.descente{border-color:var(--bad)}.divk.descente h3{color:var(--bad)}
+.divk.montee{border-color:var(--good)}.divk.montee h3{color:var(--good)}
+.divk.barrage{border-color:#ff9f5a}.divk.barrage h3{color:#ff9f5a}
+tr.z-up td:first-child{box-shadow:inset 3px 0 0 var(--good)}
+tr.z-bar td:first-child{box-shadow:inset 3px 0 0 #ff9f5a}
+tr.z-down td:first-child{box-shadow:inset 3px 0 0 var(--bad)}
+.z-key{margin:8px 0 0;font-size:.85rem}
+.z-key i{display:inline-block;width:10px;height:10px;border-radius:3px;margin:0 2px 0 8px;background:var(--bad)}
+.z-key i:first-child{margin-left:0}
+.z-key i.z-up{background:var(--good)}.z-key i.z-bar{background:#ff9f5a}
+.names-d2{margin:12px 0 4px}
+.liste h3{margin:14px 0 4px;font:700 .9rem var(--display);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.liste-g{columns:2;column-gap:14px}
+.liste-g .l-MIL{break-before:column}
+.liste .l-GB h3,.liste .l-MIL h3{margin-top:0}
+.liste ul{list-style:none;margin:0;padding:0}
+.liste li{padding:3px 0;font-size:.98rem;overflow-wrap:anywhere}
+.liste li.me{margin:2px -8px;padding:4px 8px;border-radius:8px;background:rgba(247,197,72,.16);color:var(--gold);font-weight:700}
+.liste li.rv{color:#ff9f5a}
+.liste .btn{margin-top:12px}
+.own-t{height:10px;border-radius:99px;overflow:hidden;background:var(--line2);margin:0 0 14px}
+.own-t .f{height:100%;background:var(--gold)}
+.own.slim h3{margin-top:0}
+@media (prefers-reduced-motion:reduce){.liste .btn{display:none}}
+@media (prefers-reduced-motion:no-preference){
+  .liste li{animation:lsLire .35s ease-out var(--d) both}
+  .decide.tard{animation:lsLire .4s ease-out 10.4s both}
+  .vite .liste li,.vite .decide.tard{animation-delay:0s}
+}
+@keyframes lsLire{from{opacity:0;transform:translateX(-8px);visibility:hidden}to{opacity:1;transform:none;visibility:visible}}
+/* ============ La carrière d'un pote (js/ecrans/pote.js) ============ */
+.pote h3{margin-top:0}
+.pote .vs>.avatar-svg{justify-self:center}
+.pote .vs>b,.pote-hero h1,.pote-card b{min-width:0;overflow-wrap:anywhere}
+.pote-fait{margin:12px 0 0;padding:10px 12px;border-radius:var(--radius-s);background:rgba(247,197,72,.09)}
+.pote-card,.pote-hero{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:4px 14px}
+.pote-card small{display:block;color:var(--gold);font-weight:700}
+.pote-card b{font:800 1.35rem/1.1 var(--display)}
+.pote-card p{margin:2px 0 0;font-size:.95rem}
+.pote-hero h1{margin:0;font-size:2.1rem;line-height:1}
+.pote-hero p{margin:6px 0 0}
+.pote-hero .stats,.pote-hero .timeline,.pote-clubs{grid-column:1/-1}
+.pote-hero .timeline{height:90px}
+.pote-ecran .btn.sel{border-color:var(--gold);background:rgba(247,197,72,.12)}
+.pote-ecran .btn:disabled{opacity:.5;cursor:default}
+.pote-la{display:grid;grid-template-columns:40px 1fr auto;align-items:center;gap:12px;margin-top:10px}
+.pote-la b,.pote-la small{display:block;overflow-wrap:anywhere}
+.pote-la small{color:var(--muted)}
+.pote-la small span{display:inline}
+.pote-la .btn{width:auto;margin:0;padding:10px 14px}
+.pote-ecran .btn.primary{position:static}
+.pote-hero .stats{grid-template-columns:repeat(4,1fr)}
+.pote-hero .stat{padding-inline:4px}
+.pote-hero p .fl,.pote .muted .fl{margin-right:.35em}

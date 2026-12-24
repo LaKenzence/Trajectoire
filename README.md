@@ -33,7 +33,7 @@ Les carrières d'une série s'enchaînent comme chez un même joueur (Panthéon 
 
 ## Langues
 
-Le jeu est écrit en français, la langue de référence ; l'anglais se choisit dans Options (la langue du navigateur est prise au premier lancement). Les écrans continuent d'écrire en français : `js/noyau/langue.js` traduit chaque texte affiché avant qu'il soit peint, grâce aux dictionnaires `js/langues/en.js` (interface) et `js/langues/en-recit.js` (récits), où la clé est le texte français. Ce qui manque reste en français.
+Le jeu est écrit en français, la langue de référence ; l'anglais se choisit dans Options (la langue du navigateur est prise au premier lancement). Les écrans continuent d'écrire en français : `js/noyau/langue.js` traduit chaque texte affiché avant qu'il soit peint, grâce aux dictionnaires `js/langues/en.js` (interface), `js/langues/en-recit.js` (récits) et `js/langues/en-suites.js` (divisions, liste, rachat du club), où la clé est le texte français. Ce qui manque reste en français.
 
 - Clé à trous : `"Saison {n:0}"` (un nombre), `"Signer {au:0}"` (un nom précédé de son article français, « au Racing », « à l'Olympique » : la traduction ne garde que le nom), `{du:0}`, `{de:0}`, `{le:0}`, `{Le:0}`, `{en:0}`, ou `{0}` pour n'importe quel texte, traduit à son tour s'il est connu.
 - Les morceaux séparés par « · » et les phrases d'un paragraphe se traduisent aussi un par un ; un paragraphe n'est traduit que si toutes ses phrases le sont.
@@ -52,6 +52,8 @@ Le jeu est écrit en français, la langue de référence ; l'anglais se choisit 
 | **`js/noyau/`** | |
 | `langue.js` | Langues (chargé en premier) : `t(texte, params)`, langue gardée dans `trajectoire_langue` ou devinée du navigateur, traduction au vol de tout ce qui s'affiche (écrans, fenêtres, canvas des mini-jeux). Le texte français sert de clé ; voir « Langues » plus bas |
 | `donnees.js` | Postes, profils, pays et clubs fictifs, utilitaires, sauvegardes par emplacement |
+| `clubs-d2.js` | Les clubs fictifs de deuxième division, dix par pays (chargé juste après `donnees.js`) |
+| `mp4.js` | Fabrique un fichier MP4 dans le navigateur : compression par WebCodecs, image par image (donc fluide même sur un téléphone lent), et assemblage du fichier. Sans WebCodecs, `clip.js` se replie sur MediaRecorder |
 | `demarrage.js` | Raccourcis clavier et lancement du jeu (toujours chargé en dernier) |
 | **`js/contenu/`** | Ce qui raconte la carrière : à enrichir sans toucher aux écrans |
 | `evenements.js` | Événements de carrière, talents, objectifs, relations du vestiaire |
@@ -80,9 +82,14 @@ Le jeu est écrit en français, la langue de référence ; l'anglais se choisit 
 | `coequipiers.js` | Les coéquipiers qui comptent : capitaine, meilleur pote, vétéran ou gamin, qui vieillissent, se souviennent de tes choix (`p.crew`), partent, reviennent en face au match clé, t'écrivent et apparaissent dans le film de carrière |
 | `concurrent.js` | Le concurrent : un joueur nommé, avec son caractère, se bat pour ta place (`p.conc`) sur une ou plusieurs saisons. Ses scènes, la barre « La place », le banc au match clé, le verdict au bilan, et la relève (un gamin du centre) après trente et un ans |
 | `adieu.js` | Le match d'adieu : quand la carrière s'arrête, un dernier match à jouer contre « Les anciens » (`p.adieu`), de l'invitation au stade vide, avec les gens de ta carrière en tribune ; on peut le refuser |
+| `suites.js` | Le moteur des petites histoires à choix entre le bilan et l'été (`SUITES`, `p.suite`) : barrage, descente, montée, liste, rachat |
+| `divisions.js` | Deux divisions par pays : le dernier descend, le premier de D2 monte, l'avant-dernier joue un barrage. Classement, scènes de deuxième division, promesse au club. Absent du défi du jour, du défi entre amis et du mode Histoire |
+| `liste.js` | La liste de la sélection : un sélectionneur nommé, avec son caractère (`p.natc`), lit vingt-trois noms avant un grand tournoi ; absence possible, rappel de dernière minute |
+| `proprio.js` | Le rachat du premier club (`p.own`) : l'onglet « Président » de l'été, une décision par an, les scènes de président, la revente et l'après-carrière |
 | `direction.js` | Le dirigeant de chaque club (président ou directeur sportif, nommé, avec son caractère) : sa voix à l'été et en négociation, et sa mémoire des refus, départs et offres retirées (`p.bosses`) |
 | `panoplie.js` | Les récompenses du Panthéon : crampons, célébration, numéro, chant du public, choisis au Panthéon et visibles en 3D et dans le stade |
 | `partage.js` | La carte de fin de carrière au format story, la une d'un grand moment à partager (« Partager ce moment », avec le lien du jeu) et le film de carrière exporté en vidéo (canvas et MediaRecorder) |
+| `clip.js` | Ma carrière en vidéo : le clip vertical d'une vingtaine de secondes (trois buts en 3D, les unes, les trophées, l'invitation à jouer). `clipPlan()` écrit le montage, `clipStage()` prépare les images, `clipSound()` compose la bande-son, `clipScreen()` ouvre la fenêtre (bilan final et album de carrière) |
 | `histoire.js` | Défi de la semaine (même classement que le défi du jour, `p.daily` porte la clé de la semaine) et mode Histoire en 5 chapitres |
 | `installation.js` | Version web seulement (page avec manifeste) : enregistre le service worker et affiche « Installer l'appli » sur l'accueil |
 | `sauvegardes.js` | Export et import de toutes les sauvegardes (code à copier ou fichier) |
@@ -96,6 +103,7 @@ Le jeu est écrit en français, la langue de référence ; l'anglais se choisit 
 | `defi-amis.js` | Défi entre amis : un code AMI-XXXXXX pour rejouer le même départ, envoyé comme lien (`?defi=AMI-XXXXXX` ouvre directement le défi) |
 | `cinq.js` | Les 5 du jour : cinq mini-jeux tirés de la date, les mêmes pour tous, un seul essai ; série de jours, résultat à partager en carrés, lien `?cinq=1` (`trajectoire_cinq`) |
 | `ligue.js` | La ligue entre potes : un groupe qui joue les mêmes 5 du jour, classement du lundi au dimanche, champion de la semaine, lien d'invitation `?ligue=CODE` (`trajectoire_ligue`). Les scores passent par le service en ligne décrit dans « La ligue entre potes » plus bas |
+| `pote.js` | Croiser vos carrières : la vraie carrière d'un pote entre dans la tienne (`p.pote`), en rival ou en coéquipier. Elle tient tout entière dans un lien `?pote=CODE` (saisons, clubs, niveaux, titres), sans serveur ; une carrière pas finie continue toute seule jusqu'au lien suivant. Scènes, matchs, bilan de saison, comparaison finale |
 | `hiver.js` | Mercato d'hiver jouable et rééducation après une blessure |
 | `vestiaire.js` | Le vestiaire visible : coéquipiers, humeurs, pote, jaloux, capitaine |
 | **`js/match/`** | |

@@ -33,7 +33,7 @@ function actuItems(){
       if(top.me) out.push({k:"table",i:"📊",t:actuPick([`Vous êtes en tête après ${J} journées. Les journaux commencent à parler ${duC(p.club.name)} comme d'un champion possible.`,`Premiers à la ${J}e journée. Dans les tribunes, plus personne n'ose prononcer le mot « titre ».`],"tb")});
       else if(gap>=6) out.push({k:"table",i:"📊",t:`${LeC(top.n)} caracole en tête avec ${nPl(gap,"point")} d'avance après ${J} journées.`});
       else out.push({k:"table",i:"📊",t:gap?`Bataille en tête : ${leC(top.n)} et ${leC(snd.n)} se tiennent en ${nPl(gap,"point")}.`:`Bataille en tête : ${leC(top.n)} et ${leC(snd.n)} sont à égalité de points.`});
-      if(me.pos>=rows.length-2&&J>=18) out.push({k:"bas",i:"📰",t:actuPick([`La presse classe ${leC(p.club.name)} parmi les candidats à la relégation. Le vestiaire a lu l'article.`,`${LeC(p.club.name)} est dans la zone rouge. Le président a parlé aux joueurs, porte fermée.`],"bas")});
+      if(me.pos>=rows.length-2&&J>=18&&divOf(p.club.name)===1) out.push({k:"bas",i:"📰",t:actuPick([`La presse classe ${leC(p.club.name)} parmi les candidats à la relégation. Le vestiaire a lu l'article.`,`${LeC(p.club.name)} est dans la zone rouge. Le président a parlé aux joueurs, porte fermée.`],"bas")});
     }
   }catch(e){}
   // ton ancien club
@@ -99,6 +99,7 @@ function albumScreen(){
   const tro = T.length?`<ul class="alb-tro">${T.map(t=>`<li>🏆 ${esc(t.t)}</li>`).join("")}</ul>`:`<p class="muted">L'armoire à trophées attend son premier locataire.</p>`;
   const mom = M.length?`<ul class="alb-mom">${M.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:"";
   openOverlay(`<div class="album"><h2>📖 Album de carrière</h2>
+    ${clipBtn()}
     <h3>Les unes</h3>${unes}
     <h3>L'armoire à trophées · ${nPl(T.length,"trophée")}</h3>${tro}
     ${mom?`<h3>Les derniers grands moments</h3>${mom}`:""}

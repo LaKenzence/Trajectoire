@@ -28,6 +28,7 @@ function makeOffers(){
   return offers.sort((a,b)=>b.club.str-a.club.str);
 }
 function toOffseason(){
+  divClose(); p.liste = null; // montées et descentes prennent effet
   p.phase="offseason"; p.age++; p.year++; p.contract--;
   ui.confettiShown = false;
   if(p.loanFrom && p.contract<=0){ // fin de prêt : retour au club d'origine
@@ -57,6 +58,7 @@ function fallbackOffer(){
   return {club:c,years:p.age>=31?1:2,salary:Math.round(Math.pow(Math.max(c.str-35,5),2)*.6),loan:false};
 }
 function offseasonScreen(){
+  if(ownDue()&&!p.own&&!p.ownSeen){ p.ownSeen = true; ui.ownNew = p.year; msg("agent",`Tu es assis ? ${LeC(firstClub().name)} est à vendre. Ton premier club. Regarde l'onglet Président, avant que quelqu'un d'autre le fasse.`); }
   if(p.contract<=0&&!p.renew&&!(p.offers||[]).length&&!defiOn("fidele")) p.offers = [fallbackOffer()];
   const free = p.contract<=0;
   const o = p.offers||[];
@@ -73,7 +75,7 @@ function offseasonScreen(){
       const hint = d>=4?"Titulaire assuré":d>=-2?"Place à prendre":d>=-7?"Forte concurrence":"Rôle de remplaçant probable";
       const rv = rivalActive()&&p.rival.club.name===x.club.name?" · ⚔️ club de ton rival":"";
       h += `<button class="btn offer" onclick="sign(${i})">${crest(x.club,40)}<span class="of-main"><b>${x.loan?"🔁 Prêt · ":""}${esc(x.club.name)}</b>
-        <small>${flag(x.club.country)} ${COUNTRIES[x.club.country].league} · force ${x.club.str}${rv}</small>
+        <small>${flag(x.club.country)} ${esc(leagueOf(x.club))} · force ${x.club.str}${rv}</small>
         <span class="of-tags">${x.home?`<span class="tag ok">❤️ Retour aux sources</span>`:""}<span class="tag">${x.loan?"1 saison":nPl(x.years,"an")}</span>${x.loan?"":`<span class="tag">${money(x.salary)}/an</span>`}<span class="tag ${d>=-2?"ok":"warn"}">${hint}</span></span></span></button>`;
     });
     const bigOffers = o.filter(x=>!x.loan);
@@ -85,14 +87,15 @@ function offseasonScreen(){
   render(`${tip("summer")}<div class="mercato-banner" aria-hidden="true"></div><div class="muted">Été ${p.year}</div>${tabsHtml("summer","Intersaison",[
     ["contrat","Contrat",h],
     ["ete","Ton été",rehabCard()+summerCard(),!p.summer||rehabDue()],
-    ["talents","Talents",talentsCard(),talentDue()]
+    ["talents","Talents",talentsCard(),talentDue()],
+    ["president","Président",ownTab(),ownDue()]
   ])}`);
 }
 // ce qui reste à faire dans les autres onglets avant de signer ou de rester : après, l'été est fini
 const rehabDue = ()=>!!p.rehab&&!p.rehab.done;
 const talentDue = ()=>(p.tp||0)>=talentCost()&&Object.entries(TALENTS).some(([k,t])=>!has(k)&&t.pos.includes(p.pos));
 function summerTodo(){
-  const due = [rehabDue()&&["ete","🩹 Ta rééducation"],!p.summer&&["ete","☀️ Ton été"],talentDue()&&["talents","🧩 Un talent"]].filter(Boolean);
+  const due = [rehabDue()&&["ete","🩹 Ta rééducation"],!p.summer&&["ete","☀️ Ton été"],talentDue()&&["talents","🧩 Un talent"],(p.own?ownDue():ui.ownNew===p.year&&ownOpen())&&["president",p.own?"🔑 Ton club":"🔑 Ton premier club est à vendre"]].filter(Boolean);
   return due.length?`<div class="todo"><small>À choisir avant de signer ou de rester</small>${due.map(([k,n])=>`<button class="hudbtn" onclick="tabGo('summer','${k}',true)">${n}</button>`).join("")}</div>`:"";
 }
 const talentCost = ()=>1+Math.floor((p.talents||[]).length/3);
@@ -176,6 +179,7 @@ function goalScreen(){
     <p class="story">Atteint, il rapporte de la réputation, du moral et un point de talent. Le choisir lance la saison.</p>
     ${p.goalOpts.map((g,i)=>`<button class="btn" onclick="setGoal(${i})">${choiceLead(g.t,i,"target")}<span class="ctext">${esc(g.t)}</span></button>`).join("")}</div>
     ${typeof concCard==="function"?concCard():""}
+    ${typeof poteCard==="function"?poteCard():""}
     <details class="card focus-fold"${ui.focusOpen?" open":""} ontoggle="ui.focusOpen=this.open"><summary><span>🏋️ Préparation : <b>${qualName(p.focus||"sig")}</b> · intensité ${INTENS[p.intens||"normal"].n.toLowerCase()}</span><span class="ff-ch">changer</span></summary>${focusHtml()}</details>
     ${seasonFold()}
     ${dreamProgress()?`<div class="card">${dreamProgress()}</div>`:""}${quickBtn()}`);

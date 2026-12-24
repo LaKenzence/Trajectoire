@@ -800,6 +800,13 @@ dico("en", {
 });
 
 dico("en", {
+"Ma carrière en vidéo":"My career on video","Tes buts, tes unes et tes trophées, prêts pour TikTok":"Your goals, headlines and trophies, ready for TikTok",
+"Le stade s'allume…":"The stadium lights up…","Montage de ton clip…":"Editing your clip…","Montage du clip":"Editing the clip","Enregistrer la vidéo":"Save the video","Copier un texte à coller dessous":"Copy a caption to paste below it","Texte copié":"Caption copied","Copie impossible ici":"Can't copy here",
+"Choisis TikTok, Instagram ou WhatsApp dans la liste":"Pick TikTok, Instagram or WhatsApp from the list","Enregistre-la, puis publie-la sur TikTok, Instagram ou WhatsApp":"Save it, then post it on TikTok, Instagram or WhatsApp",
+"Ce navigateur n'arrive pas à fabriquer la vidéo. Essaie avec Chrome ou Safari à jour":"This browser can't make the video. Try an up-to-date Chrome or Safari",
+"Ma carrière en vidéo sur Trajectoire. Et toi, tu ferais mieux ?":"My career on video, on Trajectoire. Think you can do better?","Et toi, tu ferais mieux ?":"Think you can do better?","De {0} à {1} ans":"Age {0} to {1}","Annuler":"Cancel",
+"Mes premiers buts":"My first goals","Mon premier but":"My first goal","Mes premiers clean sheets":"My first clean sheets","Mon premier clean sheet":"My first clean sheet","Mes derniers buts":"My last goals","Mes derniers clean sheets":"My last clean sheets",
+"Ma plus belle saison":"My best season","Ma dernière saison":"My latest season","Toujours là":"Still there","cette saison":"this season","À la une":"On the front page","BUT !":"GOAL!","ARRÊT !":"SAVE!","La suite s'écrit":"The story goes on","Le premier trophée reste à gagner":"The first trophy is still to be won",
 "Partager ce moment":"Share this moment","Écris ta légende toi aussi :":"Write your own legend:","Même joueur, à toi de faire mieux :":"Same player, your turn to beat it:",
 "Je te défie sur Trajectoire ! Même joueur, mêmes coups du sort : fais mieux que moi":"I challenge you on Trajectoire! Same player, same twists of fate: beat me",
 "Envoyer le défi à tes amis":"Send the challenge to your friends","Envoyer mon score à mes amis":"Send my score to my friends","Lien copié !":"Link copied!","Envoyé !":"Sent!",
@@ -1033,4 +1040,35 @@ dico("en", {
 "Pluie d'or":"Raining gold",
 "Décrocher 5 médailles d'or à l'entraînement":"Win 5 gold medals in training",
 "{0} sur {1}":"{0} out of {1}"
+});
+
+/* ============ Croiser sa carrière avec celle d'un pote ============ */
+dico("en", {
+"Croiser vos carrières":"Cross your careers","La carrière d'un pote entre dans la tienne":"A friend's career enters yours",
+"Ton pote, ton coéquipier":"Your friend, your teammate","Ton pote, ton rival":"Your friend, your rival","Ton pote de toujours":"Your lifelong friend","ton pote":"your friend","Ton pote":"Your friend",
+"clean sheet":"clean sheet","{n:0} clean sheet":"{0} clean sheet","{n:0} clean sheets":"{0} clean sheets",
+"Dans ton vestiaire":"In your dressing room","Ses débuts chez les pros dans {0}":"Turns pro in {0}","Retraite prise, place en tribune à tous tes matchs":"Retired, with a seat at all your matches","Face à face : {0}-{1}-{2}":"Head to head: {0}-{1}-{2}",
+", ton pote, joue à tes côtés":", your friend, plays alongside you",", ton pote, joue {au:0}":", your friend, plays for {0}","ton pote, joue à tes côtés":"your friend, plays alongside you","ton pote, joue {au:0}":"your friend, plays for {0}",
+"Ton pote et toi, à {0} ans":"You and your friend, at {0}","dans ton équipe":"in your team",
+"À ton âge, ton pote avait gagné ce titre dans sa vraie carrière":"At your age, your friend won this title in their real career","Ici, tu le lui as pris":"Here, you took it from them","Vous l'avez gagné ensemble":"You won it together",
+"Son palmarès de la saison":"Their honours this season","Le pari, en matchs joués":"The bet, in matches played","Le pari, en buts et passes":"The bet, in goals and assists",
+"Pari gagné. La photo est sur la façade du stade, avec ton maillot sur le dos":"Bet won. The photo is up on the front of the stadium, wearing your shirt","Pari gagné. La photo est déjà partout, avec ton maillot sur le dos":"Bet won. The photo is already everywhere, wearing your shirt",
+"Pari perdu. Tu poses avec le mauvais maillot, en quatre mètres sur trois, sur la façade du stade. Il te va bien, en plus":"Bet lost. You pose in the wrong shirt, four metres by three, on the front of the stadium. It even suits you","Pari perdu. Tu poses avec le mauvais maillot. Il te va bien, en plus":"Bet lost. You pose in the wrong shirt. It even suits you",
+"Égalité parfaite. Personne ne pose, tout le monde râle":"Dead level. Nobody poses, everybody grumbles","C'était sa dernière saison. La prochaine, sa place sera en tribune":"That was their last season. Next year, their seat will be in the stand",
+"Vos deux carrières":"Your two careers","Lui envoyer ma carrière":"Send them my career","Sa carrière n'était pas finie quand le lien est parti : demande-lui le nouveau":"Their career wasn't over when the link was sent: ask them for the new one",
+"Les titres que tu lui as pris":"Titles you took from them","Gagnés ensemble":"Won together","confrontations gagnées":"head-to-heads won",
+"La plus belle trajectoire, c'est la tienne. Envoie-lui la preuve":"The finest trajectory is yours. Send them the proof","La plus belle trajectoire, c'est la sienne. Pour cette fois":"The finest trajectory is theirs. This time","Impossible de vous départager. Il va falloir rejouer":"Too close to call. You'll have to play again",
+"Fais entrer ma carrière dans la tienne sur Trajectoire : je deviens ton rival ou ton coéquipier, avec mon vrai palmarès":"Bring my career into yours on Trajectoire: I become your rival or your teammate, with my real honours",
+"Envoyer ma carrière à un pote":"Send my career to a friend","Elle entre dans son histoire, en rival ou en coéquipier":"It enters their story, as a rival or a teammate",
+"Ce lien est incomplet ou abîmé. Demande à ton pote de te le renvoyer en entier":"This link is incomplete or damaged. Ask your friend to send you the whole thing again",
+"Ton pote dans ton histoire":"Your friend in your story",
+"Ton pote a joué sa carrière, toi la tienne. Un lien suffit pour que l'une entre dans l'autre : même âge, vrais clubs, vrai palmarès, face à toi ou à tes côtés":"Your friend played their career, you played yours. One link is enough for one to enter the other: same age, real clubs, real honours, against you or alongside you",
+"Faire entrer un pote":"Bring in a friend","Le lien de sa carrière":"The link to their career","Colle le message qu'il t'a envoyé, en entier":"Paste the whole message they sent you","Voir sa carrière":"See their career",
+"Envoyer ma carrière":"Send my career","Joue au moins une saison chez les pros, puis reviens ici : ta carrière tiendra dans un lien":"Play at least one professional season, then come back: your career will fit in a link",
+"Déjà dans tes histoires":"Already in your stories","Enlever":"Remove","Sûr":"Sure",
+"La carrière de ton pote":"Your friend's career","retraite à {0} ans":"retired at {0}","{0} ans, toujours en activité":"{0} years old, still playing",
+"Sa place dans ton histoire":"Their place in your story","Dans quelle carrière":"In which career","Ton coéquipier":"Your teammate",
+"Refait sa vraie carrière, en face de toi":"Relives their real career, against you","Signe dans ton club et joue à tes côtés":"Signs for your club and plays alongside you",
+"Une nouvelle carrière":"A new career","Vous débutez au même âge":"You both start at the same age","À cet âge, ton pote a déjà pris sa retraite":"By that age, your friend has already retired","Mettre à jour sa carrière":"Update their career","Prend la place de {0}":"Takes {0}'s place","Entre dans cette carrière":"Enters this career",
+"Tes trois emplacements sont pris par des carrières terminées. Libère-en un depuis l'accueil, puis rouvre le lien":"Your three slots are taken by finished careers. Free one up from the home screen, then open the link again"
 });

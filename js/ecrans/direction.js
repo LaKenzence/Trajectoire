@@ -9,7 +9,7 @@ const BOSS_KINDS = {
   paternel:{n:"le paternel",d:"Il connaît le prénom de chaque gamin du centre."}
 };
 function boss(club){
-  const name = typeof club==="string"?club:club.name, c = CLUBS.find(x=>x.name===name)||{str:70};
+  const name = typeof club==="string"?club:club.name, c = allClubs().find(x=>x.name===name)||{str:70};
   const h = hashStr("dir:"+name);
   return {n:FIRST[h%FIRST.length]+" "+LAST[(h>>>7)%LAST.length],role:c.str<72?"président":"directeur sportif",
     kind:Object.keys(BOSS_KINDS)[(h>>>12)%4],club:name};
@@ -45,6 +45,7 @@ function bossLine(club,sit,x){
 }
 // la bulle du dirigeant, avec son portrait
 function bossSay(club,sit,x){
+  const mine = ownBossSay(club); if(mine) return mine; // c'est ton club : le président, c'est toi
   const B = boss(club), k = clubColors(club);
   return `<div class="cf-say boss-say">${npcAvatar("dirigeant",B.n,46,k.a)}<div><b>${esc(B.n)}<small>${cap1(B.role)} ${esc(duC(club))} · ${BOSS_KINDS[B.kind].n}</small></b><p>${esc(bossLine(club,sit,x))}</p></div></div>`;
 }

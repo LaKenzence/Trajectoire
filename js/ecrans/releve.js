@@ -75,7 +75,7 @@ function relDe(){
 function startReleve(){ if(relPeut()) relLance(slot,relDe()); }
 function relLance(k,R){ startCentre(k,R); }
 // recommencer depuis l'essai : la même histoire, avec le même homme dans la tribune s'il y en avait un
-function cfRestart(){ const R = relR(); return R?relLance(slot,R):startCentre(slot); }
+function cfRestart(){ const R = relR(); potePorte = p.pote||null; return R?relLance(slot,R):startCentre(slot); }
 // appelé par startCentre, une fois le joueur créé
 function relPose(R){
   p.name = R.gamin; p.year = R.an; p.centre.releve = R;

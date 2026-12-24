@@ -276,7 +276,7 @@ const EMOJI_IC = {
   "💰":"coins","💸":"coins","💼":"coins","🏦":"coins","🔊":"vol","🔇":"volx","⚙":"gear","🟥":"card","🟩":"check","🟨":"card","🔓":"lock","🔒":"lock","📖":"book","🔎":"target",
   
   "🪨":"shield","🦁":"fire","🎒":"plane","👁":"eye","👀":"eye","🗿":"shield","🧊":"snow","❄":"snow","🌙":"moon","⚪":"ball","😱":"warning","🌪":"bolt","🙌":"users","🌳":"tree","🎈":"star","🧓":"elder","💔":"broken","🐈":"shield","⬇":"down","📂":"save","🤦":"meh","😘":"smile","😭":"sad","😂":"smile","😅":"smile","😏":"smile","😉":"smile","😴":"bed","😈":"fire","🙏":"handshake","😢":"sad","👏":"handshake","🥺":"sad","🤡":"meh","🌧":"cloud","🪑":"bench","🛷":"run","🤫":"chat","🤸":"run","🕺":"run","☝":"target","🏴":"flag",
-  "🗳":"check","🪖":"shield","⚡":"bolt","❔":"target","😰":"warning",
+  "🗳":"check","🪖":"shield","⚡":"bolt","❔":"target","😰":"warning","📉":"chart","🔑":"lock","📻":"vol",
   "🙂":"smile","😄":"smile","😎":"smile","😐":"meh","😬":"meh","😠":"angry","😤":"angry","🤬":"angry","😒":"angry"
 };
 const EMO_RE = /(?:[\u{1F1E6}-\u{1F1FF}]{2}|\p{Extended_Pictographic}(?:️|[\u{1F3FB}-\u{1F3FF}]|‍\p{Extended_Pictographic}️?)*|[#*0-9]️?⃣)/u;

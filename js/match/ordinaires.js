@@ -12,7 +12,7 @@ function ordinaryWanted(){
 }
 function startOrdinary(){
   const night = cdcNightWanted(); if(night) return startCdcNight(night);
-  const c = p.club, lg = CLUBS.filter(x=>x.country===c.country&&x.name!==c.name);
+  const c = p.club, lg = leagueClubs(c).filter(x=>x.name!==c.name);
   const cup = chance(.25), small = lg.filter(x=>x.str<c.str-6);
   // ton ancien protégé joue dans un club du même championnat : il arrive qu'il soit en face
   const pc = protegeClub(), meet = !!pc&&chance(.45);
@@ -26,6 +26,7 @@ function startOrdinary(){
   m.tpl = [freshOrder(matchActions().length)[0]];
   if(typeof crewMatchMood==="function") crewMatchMood(m);
   if(typeof concMatchSetup==="function") concMatchSetup(m);
+  if(typeof poteMatchSetup==="function") poteMatchSetup(m);
   simGap(0,min);
   if(meet||chance(.35)) m.talk = pickTalk(m);
   p.phase = "ordinaire";
@@ -59,6 +60,7 @@ function finishOrdinary(){
   const score = `${m.us}-${m.them}`;
   if(m.cdcNight) cdcNightAfter(m,res,score+tab);
   if(typeof concMatchAfter==="function") concMatchAfter(m);
+  if(typeof poteMatchAfter==="function") poteMatchAfter(m,res);
   p.tmp.play += m.perf*2;
   p.tmp.rating = (p.tmp.rating||0)+m.perf*.02;
   p.tmp.ordG = (p.tmp.ordG||0)+m.myG; p.tmp.ordA = (p.tmp.ordA||0)+m.myA;
@@ -125,6 +127,7 @@ function startCdcNight(kind){
   m.tpl = [freshOrder(matchActions().length)[0]];
   if(typeof crewMatchMood==="function") crewMatchMood(m);
   if(typeof concMatchSetup==="function") concMatchSetup(m);
+  if(typeof poteMatchSetup==="function") poteMatchSetup(m);
   simGap(0,min);
   if(chance(.3)) m.talk = pickTalk(m);
   p.phase = "ordinaire";
