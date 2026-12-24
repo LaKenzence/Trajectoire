@@ -990,6 +990,7 @@ dico("en", {
 "Aucune ligue avec ce code. Vérifie-le avec ton pote":"No league with this code. Check it with your friend","Choisis un pseudo de 2 à 16 caractères":"Pick a nickname of 2 to 16 characters","Choisis un nom de ligue de 2 à 24 caractères":"Pick a league name of 2 to 24 characters",
 "Tu joues déjà dans 5 ligues, c'est le maximum":"You already play in 5 leagues, that's the maximum","Cette ligue est complète : 30 joueurs maximum":"This league is full: 30 players at most","Le capitaine de cette ligue t'en a retiré":"The captain of this league removed you",
 "Trop d'inscriptions en ce moment. Réessaie dans une heure":"Too many sign-ups right now. Try again in an hour","Pas de connexion au classement. Vérifie ton réseau et réessaie":"Can't reach the table. Check your connection and try again"
+});
 
 /* ============ Niveau de l'adversaire, records et médailles ============ */
 dico("en", {
