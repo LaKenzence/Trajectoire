@@ -33,7 +33,7 @@ C'est ce lien qu'il faut partager en priorité : il s'installe, marche hors conn
    - **Pricing** : No payments (ou « paie ce que tu veux », minimum 0).
    - **Visibility** : d'abord **Draft** pour vérifier, puis **Public**.
 4. Ajouter 3 à 5 captures d'écran (voir plus bas) et une image de couverture 630 × 500.
-5. Sur itch.io, les classements et records partagés ne fonctionnent pas (ils dépendent de claude.ai) : tout le reste marche, sauvegardes comprises. Le dire dans la description, avec le lien claude.ai pour ceux qui veulent les classements.
+5. Sur itch.io, les classements et records partagés ne fonctionnent pas (ils dépendent de claude.ai) : tout le reste marche, sauvegardes comprises. La ligue entre potes marche partout sauf sur claude.ai. Le dire dans la description, avec le lien claude.ai pour ceux qui veulent les classements.
 
 **Captures à faire** (sur téléphone ou fenêtre étroite) :
 - une une de journal après un grand moment ;

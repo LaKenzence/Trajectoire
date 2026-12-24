@@ -145,6 +145,8 @@ Les scripts sont des scripts classiques qui partagent le même espace global : l
 
 Les scores de la ligue vivent dans une base [Supabase](https://supabase.com) (le plan gratuit suffit). `serveur/ligue.sql` contient tout le service : les tables, dans un schéma privé que l'API n'expose pas, et les six fonctions que le jeu appelle.
 
+Le projet s'appelle « trajectoire » dans l'organisation LaKenzence. Pour repartir d'un autre projet :
+
 1. Dans Supabase, *SQL Editor* : coller `serveur/ligue.sql` et l'exécuter. Le relancer après une modification met les fonctions à jour sans toucher aux scores.
 2. Dans `js/ecrans/ligue.js`, remplir `LIGUE` avec l'adresse du projet et sa clé publique (*publishable*, jamais la clé *secret*). Tant que l'adresse est vide, la ligue n'apparaît pas dans le jeu.
 3. Pour vérifier le service sur une base Postgres : `psql -v ON_ERROR_STOP=1 -f serveur/ligue-test.sql` (tout est annulé à la fin).

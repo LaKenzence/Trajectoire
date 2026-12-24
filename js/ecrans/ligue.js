@@ -2,7 +2,7 @@
 // Les scores passent par un petit service en ligne (serveur/ligue.sql). Pas de compte : le navigateur tire une clé secrète, gardée
 // dans « trajectoire_ligue » avec le pseudo et le dernier classement reçu, pour l'afficher aussi hors connexion.
 // La clé publique du service peut figurer ici : elle ne donne accès qu'aux fonctions ligue_*. Sans adresse, la ligue reste cachée.
-const LIGUE = {url:"",cle:""};
+const LIGUE = {url:"https://agladurbuqttkvdzmsok.supabase.co",cle:"sb_publishable_x1Msw--BEay3JrXWPsd3wg_wNxwEO4w"};
 // sur claude.ai, la page n'a pas le droit d'appeler un autre site : la ligue n'existe que sur la version web
 const ligueOn = ()=>!!LIGUE.url&&!window.claude&&typeof fetch==="function";
 const LIGUE_RE = /^[A-Z0-9]{6}$/;
