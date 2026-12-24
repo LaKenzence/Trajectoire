@@ -139,6 +139,7 @@ function simSeason(){
   const proj = typeof projectEnd==="function"?projectEnd():null;
   p.last = {proj,coachNews,full,leaders,cdc,cal,apps,starts,goals,assists,clean,rating:rating.toFixed(2),rank,tr,obj,caps,ig,intl,injury,match:M,rival,table,lg,star,ballon,news:worldShift().concat(worldNews()).slice(0,4),goal:p.goal?{t:p.goal.t,ok:goalOk}:null,
     d:{lvl:p.lvl-old.lvl,form:Math.round(p.form-old.form),moral:Math.round(p.moral-old.moral),rep:Math.round(p.rep-old.rep)},earn:Math.round(earn),inv};
+  p.last.pote = typeof poteSeason==="function"?poteSeason(p.last,vote):null;
   p.last.conc = typeof concVerdict==="function"?concVerdict(p.last):null;
   p.seasons.push({y:`${p.year}-${String(yEnd).slice(2)}`,age:p.age,club:c.name,cc:c.country,apps,goals,assists,clean,rating:rating.toFixed(2),rank,lvl:p.lvl,tr:tr.length});
   clubSeason(c,tr.length,rating);
@@ -157,6 +158,7 @@ function seasonScreen(){
   ["resume","Résumé",`${L.calm?`<div class="card pace calm"><span class="pace-k">⏩ Saison de transition</span><p>${L.match?`Match clé : ${esc(L.match.title)} · <b>${L.match.score}${L.match.tab||""}</b>, ${{w:"une victoire",d:"un match nul",l:"une défaite"}[L.match.res]}${L.match.myG?`, avec ${L.match.myG} but${L.match.myG>1?"s":""} de toi`:""}.`:"Une saison sans histoires."}</p></div>`:""}
   ${typeof cfSeasonCard==="function"?cfSeasonCard(L):""}
   ${typeof concSeasonCard==="function"?concSeasonCard(L):""}
+  ${typeof poteSeasonCard==="function"?poteSeasonCard(L,"resume"):""}
   ${storyCard()}
   ${L.tr.length?`<div class="card celebrate"><div class="tr-anim" aria-hidden="true"></div>${L.tr.map(t=>`<div class="trophy" style="font-size:1.1rem">🏆 ${t}</div>`).join("")}</div>`:""}
   <div class="card"><div class="recap-hero">${crest(c,50)}<div class="rh-name"><span class="muted">${esc(L.lg)}</span><h2>${esc(c.name)}</h2></div><div class="rank"><b>${ordHtml(L.rank)}</b><span>au classement</span></div></div>
@@ -184,6 +186,7 @@ function seasonScreen(){
     ${p.pos==="GB"?`<b class="${L.clean>=r.clean?"w":""}">${L.clean}</b><span class="lbl">clean sheets</span><b class="${r.clean>L.clean?"w":""}">${r.clean}</b>`:`<b class="${L.goals>=r.goals?"w":""}">${L.goals}</b><span class="lbl">buts</span><b class="${r.goals>L.goals?"w":""}">${r.goals}</b>`}
     <b>${L.assists}</b><span class="lbl">passes</span><b>${r.assists}</b></div>
     <p class="muted" style="margin:8px 0 0">${flag(r.cc)} ${esc(r.club)}${r.note?` · <b style="color:var(--text)">Il ${r.note}.</b>`:""}</p></div>`:""}
+  ${typeof poteSeasonCard==="function"?poteSeasonCard(L,"monde"):""}
   ${L.ballon?ballonHtml(L.ballon):""}
   ${L.ballon&&L.ballon.myRank<=5?`<button class="btn" style="text-align:center" onclick="ceremonyOpen()">🎬 Revoir la cérémonie du Ballon d'Étoile</button>`:""}
   ${L.news?newsHtml(L.news):""}`,!!(r?.note||L.ballon)]
@@ -230,6 +233,7 @@ function ballonVote(s){
   const cands = [{n:p.name,c:p.country,club:p.club.name,me:true,s:mine}];
   const r = p.rival;
   if(r&&!r.retired&&s.rival) cands.push({n:r.name,c:r.country,club:r.club.name,rival:true,s:r.lvl+(r.club.str-80)*.25+R(-3,6)});
+  const pt = typeof poteVote==="function"?poteVote():null; if(pt) cands.push(pt);
   for(let i=0;i<4;i++){
     const h = hashStr("etoile"+yEnd+i), big = CLUBS.filter(c=>c.str>=82);
     cands.push({n:FIRST[h%FIRST.length]+" "+LAST[(h>>>7)%LAST.length],c:codes[(h>>>3)%codes.length],club:big[(h>>>11)%big.length].name,pos:POSN[(h>>>5)%4],s:95+(h%100)/9+R(-3,3)});
@@ -242,7 +246,7 @@ function ballonVote(s){
   // pourquoi : ce qui t'a porté, ce qui t'a manqué, et l'écart avec le vainqueur
   const meC = cands.find(x=>x.me), win = cands[0];
   const why = {parts:{saison:Math.round(parts.saison*10)/10,prod:Math.round(prod*10)/10,titres:titles,banc:parts.banc,lassitude:parts.lassitude},gap:rank===1?Math.round((meC.s-cands[1].s)*10)/10:Math.abs(Math.round((win.s-meC.s)*10)/10),lowLvl:rank!==1&&p.lvl<88,fewApps:rank!==1&&myRank===1&&p.lvl>=88};
-  return {top:cands.slice(0,5),myRank:rank,year:yEnd,rivalWon:!!cands[0].rival,show:p.lvl>=80||!!cands[0].rival,why};
+  return {top:cands.slice(0,5),myRank:rank,year:yEnd,rivalWon:!!cands[0].rival,show:p.lvl>=80||!!cands[0].rival||!!cands[0].pote,why};
 }
 // l'explication du vote, en une ligne : ce qui t'a fait gagner ou ce qui t'a manqué
 function ballonWhy(B){
@@ -259,7 +263,7 @@ function ballonWhy(B){
 function ballonHtml(B){
   const medal = ["🥇","🥈","🥉"];
   return `<div class="card podium"><h3>🌟 Ballon d'Étoile ${B.year}</h3>
-    ${[2,1,0].map((i,j)=>{ const x = B.top[i]; return `<div class="pl ${x.me?"me":""}" style="animation-delay:${.4+j*.8}s"><span class="md">${medal[i]}</span>${flag(x.c)} <b>${esc(x.n)}</b>${x.me?" (toi)":x.rival?" ⚔️ ton rival":""}<small>${esc(x.club)}</small></div>`; }).join("")}
+    ${[2,1,0].map((i,j)=>{ const x = B.top[i]; return `<div class="pl ${x.me?"me":""}" style="animation-delay:${.4+j*.8}s"><span class="md">${medal[i]}</span>${flag(x.c)} <b>${esc(x.n)}</b>${x.me?" (toi)":x.rival?" ⚔️ ton rival":x.pote?" 🤝 ton pote":""}<small>${esc(x.club)}</small></div>`; }).join("")}
     ${B.myRank>3?`<p class="muted" style="margin:8px 0 0">Tu termines ${B.myRank}e du vote.</p>`:""}${ballonWhy(B)}</div>`;
 }
 

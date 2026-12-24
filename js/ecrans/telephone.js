@@ -169,6 +169,7 @@ function contactFace(k,sz){
   if(k==="vasseur"&&p.cf?.releve) return `<span class="ph-face" style="width:${sz}px;height:${sz}px">${relVisage("vasseur",sz)}</span>`;
   if(k==="vasseur"){ const s = pic("vasseur"); return s?img(s):ico("📋"); }
   if(k==="rival"){ const s = p.rival?.cf?pic("sacha"):null; return s?img(s):p.rival?drawn(p.rival.name):ico("⚔️"); }
+  if(k==="lien"&&p.pote) return `<span class="ph-face" style="width:${sz}px;height:${sz}px">${ppFace(sz)}</span>`;
   if(k==="agent"){ const s = p.agent==="requin"&&p.cf?.mem?.agent==="oui"?pic("kessler"):null; return s?img(s):p.agent==="aucun"?ico("🙋"):drawn(agentOf().n+"·"+p.name,"agent"); }
   if(k==="coach") return p.rel?.coach?drawn(p.rel.coach.name,"coach"):ico("📋");
   if(k==="pote") return p.rel?.mate?drawn(p.rel.mate):ico("🤜");

@@ -1081,3 +1081,28 @@ body{overflow-x:hidden}
 @keyframes adWalk{from{transform:translateX(18px)}to{transform:translateX(302px)}}
 @keyframes adClap{to{transform:translateY(-2.5px)}}
 @keyframes adFlash{0%,12%,100%{opacity:.2;transform:none}4%{opacity:1;transform:scale(2.4)}}
+
+/* ============ La carrière d'un pote (js/ecrans/pote.js) ============ */
+.pote h3{margin-top:0}
+.pote .vs>.avatar-svg{justify-self:center}
+.pote .vs>b,.pote-hero h1,.pote-card b{min-width:0;overflow-wrap:anywhere}
+.pote-fait{margin:12px 0 0;padding:10px 12px;border-radius:var(--radius-s);background:rgba(247,197,72,.09)}
+.pote-card,.pote-hero{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:4px 14px}
+.pote-card small{display:block;color:var(--gold);font-weight:700}
+.pote-card b{font:800 1.35rem/1.1 var(--display)}
+.pote-card p{margin:2px 0 0;font-size:.95rem}
+.pote-hero h1{margin:0;font-size:2.1rem;line-height:1}
+.pote-hero p{margin:6px 0 0}
+.pote-hero .stats,.pote-hero .timeline,.pote-clubs{grid-column:1/-1}
+.pote-hero .timeline{height:90px}
+.pote-ecran .btn.sel{border-color:var(--gold);background:rgba(247,197,72,.12)}
+.pote-ecran .btn:disabled{opacity:.5;cursor:default}
+.pote-la{display:grid;grid-template-columns:40px 1fr auto;align-items:center;gap:12px;margin-top:10px}
+.pote-la b,.pote-la small{display:block;overflow-wrap:anywhere}
+.pote-la small{color:var(--muted)}
+.pote-la small span{display:inline}
+.pote-la .btn{width:auto;margin:0;padding:10px 14px}
+.pote-ecran .btn.primary{position:static}
+.pote-hero .stats{grid-template-columns:repeat(4,1fr)}
+.pote-hero .stat{padding-inline:4px}
+.pote-hero p .fl,.pote .muted .fl{margin-right:.35em}

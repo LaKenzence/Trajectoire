@@ -6,10 +6,11 @@ function setupMatch(){
   const nat = COUNTRIES[p.country].nat;
   if((p.year+1)%4===2&&p.age>=19&&p.caps>0&&p.lvl>=nat-6&&chance(clamp((nat-74)*.02+.04,.04,.2))){ type="monde"; const oc = pick(Object.keys(COUNTRIES).filter(k=>k!==p.country&&COUNTRIES[k].nat>=80)); opp = {name:COUNTRIES[oc].name,country:oc,str:COUNTRIES[oc].nat}; }
   else if(p.cdc&&!p.tmp?.cdcOut&&chance(clamp((c.str-78)*.014,.03,.14))){ type="cdc"; opp = pick(CLUBS.filter(x=>x.country!==c.country&&x.str>=80)); }
+  else if(typeof poteMatch==="function"&&(opp=poteMatch())) type = "pote";
   else if(rivalActive()&&p.rival.club.name!==c.name&&p.age>=17&&chance(.35)){ type="rival"; opp=p.rival.club; }
   else if(chance(cupFinalChance(c))){ type="final"; opp=pick(lg.filter(x=>x.str>=c.str-8))||pick(lg); }
   else { type="derby"; opp=lg.sort((a,b)=>Math.abs(a.str-c.str)-Math.abs(b.str-c.str))[RI(0,2)]; }
-  const title = {cdc:"Finale de la Coupe des Champions",monde:`Finale du Championnat du Monde face à ${opp.name}`,final:"Finale de la Coupe nationale",derby:`Derby face ${auC(opp.name)}`,rival:`Le choc face à ${p.rival?.name}`}[type];
+  const title = {cdc:"Finale de la Coupe des Champions",monde:`Finale du Championnat du Monde face à ${opp.name}`,final:"Finale de la Coupe nationale",derby:`Derby face ${auC(opp.name)}`,rival:`Le choc face à ${p.rival?.name}`,pote:`Le choc face à ${p.pote?.name}`}[type];
   const mins = [RI(8,25),RI(30,44),RI(55,70),RI(78,90)];
   const m = p.match = {type,title,usStr:type==="monde"?nat:c.str,weather:pick(WEATHER),crowd:Math.round((type==="monde"?82000:type==="cdc"?70000:c.str*720)*R(.72,1)),opp:{...opp},us:0,them:0,step:0,mins,tpl:[],log:[],myG:0,myA:0,perf:0,pending:null,calm:false,stake:null,underdog:false,chap:null,exMate:null,live:null};
   const st = type==="derby"?raceStake():null;
@@ -18,11 +19,12 @@ function setupMatch(){
   // un petit club en finale : l'épopée que personne n'attendait
   if(type==="final"&&cupRank(c)>=6){ m.underdog = true; m.log.push(`✨ Personne ne vous attendait là : ${leC(esc(c.name))} a sorti ${cupRank(c)>=8?"trois":"deux"} favoris pour s'offrir cette finale. Tout le pays s'est pris d'affection pour le petit poucet.`); }
   // le centre ne te quitte jamais tout à fait : une finale, et tu repenses au dimanche de pluie
-  if(type!=="derby"&&type!=="rival"&&p.cf&&p.cf.mem&&chance(.6)){ const e = p.cf.mem.essai; m.log.push(e==="but"?"💭 Dans le tunnel, l'odeur de la pelouse mouillée te ramène à Port-Marée. Seize ans, un penalty, le filet qui tremble. Tout a commencé là.":e==="rate"?"💭 Dans le tunnel, tu repenses au penalty raté sous la pluie, à seize ans. Ce jour-là, tu croyais que tout était fini. Ce soir, tu joues une finale.":"💭 Dans le tunnel, tu repenses au ballon que tu n'as pas tiré, un dimanche de pluie. Ce soir, s'il le faut, tu le prendras."); }
+  if(type!=="derby"&&type!=="rival"&&type!=="pote"&&p.cf&&p.cf.mem&&chance(.6)){ const e = p.cf.mem.essai; m.log.push(e==="but"?"💭 Dans le tunnel, l'odeur de la pelouse mouillée te ramène à Port-Marée. Seize ans, un penalty, le filet qui tremble. Tout a commencé là.":e==="rate"?"💭 Dans le tunnel, tu repenses au penalty raté sous la pluie, à seize ans. Ce jour-là, tu croyais que tout était fini. Ce soir, tu joues une finale.":"💭 Dans le tunnel, tu repenses au ballon que tu n'as pas tiré, un dimanche de pluie. Ce soir, s'il le faut, tu le prendras."); }
   m.tpl = freshOrder(matchActions().length); // les situations les moins récemment vues d'abord
   if(p.lvl<c.str-9&&p.age>=18){ m.step=2; m.log.push("🪑 Tu commences sur le banc. Le coach te lance à l'heure de jeu."); }
   if(typeof crewMatchSetup==="function") crewMatchSetup(m);
   if(typeof concMatchSetup==="function") concMatchSetup(m);
+  if(typeof poteMatchSetup==="function") poteMatchSetup(m);
   simGap(0,m.mins[m.step]);
 }
 // un titre de match dans une phrase, sans perdre ses majuscules (« Coupe des Champions »)
@@ -45,8 +47,8 @@ function simGap(from,to){
   evs.sort((a,b)=>a.min-b.min).forEach(e=>{
     if(e.min>45) half();
     if(e.red) m.log.push(`🟥 ${e.min}' Carton rouge ${e.mine?"pour un de tes coéquipiers":`pour un joueur ${duC(m.opp.name)}`} !`);
-    else if(e.us){ m.us++; m.log.push(`⚽ ${e.min}' But de ton équipe ! (${pick(GOAL_US)})`); }
-    else { m.them++; m.log.push(`🔴 ${e.min}' But ${duC(m.opp.name)} (${pick(GOAL_THEM)}).`); }
+    else if(e.us){ m.us++; const b = m.poteAvec?poteMarque(m,true):null; m.log.push(b?`⚽ ${e.min}' But ${deN(b)} !`:`⚽ ${e.min}' But de ton équipe ! (${pick(GOAL_US)})`); }
+    else { m.them++; const b = m.poteFace?poteMarque(m,false):null; m.log.push(b?`🔴 ${e.min}' But ${deN(b)}. En te regardant.`:`🔴 ${e.min}' But ${duC(m.opp.name)} (${pick(GOAL_THEM)}).`); }
   });
   if(to>45) half();
 }
@@ -248,6 +250,7 @@ function finishMatch(){
   if(typeof chapterMatchAfter==="function") chapterMatchAfter(m,res);
   if(typeof crewAfterMatch==="function") crewAfterMatch(m,res);
   if(typeof concMatchAfter==="function") concMatchAfter(m);
+  if(typeof poteMatchAfter==="function") poteMatchAfter(m,res);
   const fx = {w:{rep:3+(m.type==="final"?3:["cdc","monde"].includes(m.type)?7:0),moral:7},d:{moral:1},l:{moral:-5,rep:-1}}[res];
   p.rep = clamp(p.rep+(fx.rep||0)+(m.myG>=2?3:0),0,100);
   p.moral = clamp(p.moral+fx.moral,0,100);

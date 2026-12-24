@@ -73,6 +73,8 @@ function seasonThreads(){
   if(rivalActive()){ const h = p.rival.h2h||{w:0,d:0,l:0}; out.push(`⚔️ <b>${esc(p.rival.name)}</b> · face à face ${h.w}-${h.d}-${h.l}${p.rival.club.name===p.club.name?" · dans ton propre vestiaire":""}`); }
   const cn = typeof concNow==="function"?concNow():null;
   if(cn) out.push(`🪑 <b>${esc(cn.n)}</b> veut ta place. ${concState(cn.adv)}.`);
+  const pt = typeof poteNow==="function"?poteNow():null;
+  if(pt) out.unshift(pt.here?`🤝 <b>${ppN()}</b>, ton pote, joue à tes côtés.`:`🤝 <b>${ppN()}</b>, ton pote, joue ${esc(auC(pt.club.name))}.`);
   const cw = typeof crew==="function"?crew():[];
   for(const x of cw){
     const n = `<b>${esc(x.n)}</b>`;
