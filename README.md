@@ -65,6 +65,7 @@ Le jeu est écrit en français, la langue de référence ; l'anglais se choisit 
 | `dilemmes.js` | Dilemmes de la carrière vivante : souvenirs qui citent un choix fait des saisons plus tôt, course au titre (jouer blessé, crise, maintien), style du coach, vrais choix où tout coûte |
 | `defis.js` | Défis de départ (Parti de rien, Un club une vie, Corps de verre, Sans filet) |
 | **`js/ecrans/`** | |
+| `progres.js` | Le potentiel se gagne : le bilan du centre, les choix (jugés face aux autres réponses possibles) et les gestes réussis en match remplissent l'élan de la saison (`p.elan`), qui déplace le potentiel jusqu'à 28 ans, puis freine ou accélère le déclin |
 | `interface.js` | Création du joueur, rendu, écrans en onglets (`tabsHtml`), fenêtres accessibles, sons, écussons, conseils, taille du texte |
 | `saison.js` | Simulation de la saison, calendrier match par match, journal, distinctions, Ballon d'Étoile, saison rapide |
 | `vivant.js` | La carrière vivante : classement qui avance à chaque moment de la saison et match clé à enjeu, qualités et axe de travail, entraîneurs à style, réputation construite par les choix (`p.persona`, `p.memo`), rêve de carrière et note finale, récap de saison en cartes |

@@ -80,7 +80,8 @@ function simSeason(){
 
   // évolution : âge, entourage, mode de vie
   const old = {lvl:p.lvl,form:p.form,moral:p.moral,rep:p.rep};
-  let g = ageGrowth(p.age);
+  const elan = elanSeason();
+  let g = ageGrowth(p.age)+elan.g;
   if(p.trait==="athl"&&g<0) g*=.7;
   if(p.pos==="GB"&&g<0&&p.age<=36) g*=.8; // les gardiens déclinent plus tard
   if(has("acier")&&g<0) g*=.75;
@@ -89,7 +90,7 @@ function simSeason(){
   p.lvl = clamp(Math.round(p.lvl+g),20,99);
   // une saison de très haut niveau fait mentir les pronostics : le potentiel grimpe
   qualsSeason(p.lvl-old.lvl,apps);
-  if(rating>=7.55&&apps>=20&&p.age<=29&&p.pot<99) p.pot = Math.min(99,p.pot+(rating>=7.9?2:1));
+  if(rating>=7.55&&apps>=20&&p.age<=29&&p.pot<99) p.pot = Math.min(99,p.pot+1);
   p.form = clamp(p.form+(78-p.form)*.5-(p.age>30?(p.age-30)*2:0)-(injury?8:0)-(p.life==="fete"?5:0)-(p.life==="star"?2:0)+(p.life==="pro"?3:0),10,100);
   // l'euphorie retombe : le moral se rapproche de l'humeur de la saison écoulée, pour que chaque choix qui le fait
   // bouger se sente encore (sans ça, il reste collé à 100 dès 20 ans)
@@ -143,7 +144,7 @@ function simSeason(){
   const cal = seasonCalendar(full.find(x=>x.n===c.name),apps,goals+clean,injury);
   const coachNews = coachSeasonEnd(obj.ok);
   const proj = typeof projectEnd==="function"?projectEnd():null;
-  p.last = {proj,coachNews,full,leaders,cdc,cal,apps,starts,goals,assists,clean,rating:rating.toFixed(2),rank,tr,obj,caps,ig,intl,injury,match:M,rival,table,lg,star,ballon,d2,own,news:dNews.concat(worldShift(),worldNews()).slice(0,4),goal:p.goal?{t:p.goal.t,ok:goalOk}:null,
+  p.last = {elan,proj,coachNews,full,leaders,cdc,cal,apps,starts,goals,assists,clean,rating:rating.toFixed(2),rank,tr,obj,caps,ig,intl,injury,match:M,rival,table,lg,star,ballon,d2,own,news:dNews.concat(worldShift(),worldNews()).slice(0,4),goal:p.goal?{t:p.goal.t,ok:goalOk}:null,
     d:{lvl:p.lvl-old.lvl,form:Math.round(p.form-old.form),moral:Math.round(p.moral-old.moral),rep:Math.round(p.rep-old.rep)},earn:Math.round(earn),inv};
   p.last.pote = typeof poteSeason==="function"?poteSeason(p.last,vote):null;
   p.last.conc = typeof concVerdict==="function"?concVerdict(p.last):null;
@@ -166,6 +167,7 @@ function seasonScreen(){
   ${typeof concSeasonCard==="function"?concSeasonCard(L):""}
   ${divSeasonCard()}${ownSeasonCard(L.own)}
   ${typeof poteSeasonCard==="function"?poteSeasonCard(L,"resume"):""}
+  ${elanCard(L)}
   ${storyCard()}
   ${L.tr.length?`<div class="card celebrate"><div class="tr-anim" aria-hidden="true"></div>${L.tr.map(t=>`<div class="trophy" style="font-size:1.1rem">🏆 ${t}</div>`).join("")}</div>`:""}
   <div class="card"><div class="recap-hero">${crest(c,50)}<div class="rh-name"><span class="muted">${esc(L.lg)}</span><h2>${esc(c.name)}</h2></div><div class="rank"><b>${ordHtml(L.rank)}</b><span>au classement</span></div></div>

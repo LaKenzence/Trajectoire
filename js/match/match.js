@@ -137,11 +137,11 @@ function matchScreen(){
   } else if(m.pending){
     body = `<p class="story">${m.pending}</p><button class="btn primary" onclick="matchNext()">${m.step>=m.mins.length-1?"Fin du match →":"Continuer →"}</button>`;
   } else if(!done){
-    const a = matchActions()[m.tpl[m.step]], best = bestOpt(a.o);
+    const a = matchActions()[m.tpl[m.step]];
     if(m.sitStep!==m.step){ m.sit = situ(m,m.mins[m.step]); m.sitStep = m.step; }
     body = `<p><span class="minute">${m.mins[m.step]}'</span></p><p class="story">${m.sit||""}${a.txt}</p>
       ${a.o.map((o,i)=>{ const q = o.p+talentBonus(o.t), tb = (p.talents||[]).filter(t=>TALENTS[t].re&&TALENTS[t].re.test(o.t)).map(t=>TALENTS[t].i).join("");
-        return `<button class="btn" onclick="matchPick(${i})">${choiceLead(o.t,i)}<span class="ctext">${o.t}</span>${miniChip(o)}<small>${riskHtml(q)}${bestTag(i,best)}${tb?` · ${tb} talent`:""}</small></button>`; }).join("")}`;
+        return `<button class="btn" onclick="matchPick(${i})">${choiceLead(o.t,i)}<span class="ctext">${o.t}</span>${miniChip(o)}<small>${riskHtml(q)}${stakeTag(o)}${tb?` · ${tb} talent`:""}</small></button>`; }).join("")}`;
   }
   render(`${tip("match")||tip("minis")}<div class="muted">Match clé · saison ${p.year}-${String(p.year+1).slice(2)}</div>
   <div class="card">${matchTitleHtml(m.title)}${m.weather?`<p class="muted" style="text-align:center;margin:-4px 0 6px;font-size:.85rem">🏟️ ${m.crowd.toLocaleString("fr-FR")} spectateurs · ${m.weather}</p>`:""}
@@ -188,6 +188,7 @@ function matchPick(i){
   let txt;
   const okRoll = ui.penOk!=null?ui.penOk:chance(clamp(o.p+talentBonus(o.t),.05,.95)), penRes = ui.penRes;
   ui.penOk = ui.penRes = null;
+  elanMatch(penRes!=null?penRes:okRoll,clamp(o.p+talentBonus(o.t),.05,.95));
   if(okRoll){
     const r = o.ok; txt = r.txt; m.perf++;
     if(r.rep) p.rep = clamp(p.rep+r.rep,0,100);

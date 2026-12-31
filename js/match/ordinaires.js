@@ -40,7 +40,7 @@ function ordinaryScreen(){
     const a = matchActions()[m.tpl[0]];
     if(m.sitStep!==0){ m.sit = situ(m,m.mins[0]); m.sitStep = 0; }
     body = `<p><span class="minute">${m.mins[0]}'</span></p><p class="story">${m.sit||""}${a.txt}</p>
-      ${(()=>{ const best = bestOpt(a.o); return a.o.map((o,i)=>{ const q = o.p+talentBonus(o.t); return `<button class="btn" onclick="matchPick(${i})">${choiceLead(o.t,i)}<span class="ctext">${o.t}</span>${miniChip(o)}<small>${riskHtml(q)}${bestTag(i,best)}</small></button>`; }).join(""); })()}`;
+      ${(()=>{ return a.o.map((o,i)=>{ const q = o.p+talentBonus(o.t); return `<button class="btn" onclick="matchPick(${i})">${choiceLead(o.t,i)}<span class="ctext">${o.t}</span>${miniChip(o)}<small>${riskHtml(q)}${stakeTag(o)}</small></button>`; }).join(""); })()}`;
   }
   const clock = m.pending?"FIN":`${m.mins[0]}'`;
   render(`<div class="muted">${m.cdcNight?"🏆 Soirée de Coupe des Champions":"⚽ Match de saison"} · ${p.year}-${String(p.year+1).slice(2)} · une action décisive</div>

@@ -19,7 +19,7 @@ dico("en", {
 "Ligue des Polders":"Polder League","Ligue du Bosphore":"Bosphorus League","Ligue Baobab":"Baobab League","Ligue Lagune":"Lagoon League","Pro Ligue Nord":"Pro League North",
 "Accueil":"Home",
 "Premier contrat pro {au:0}":"First pro contract at {0}","Défi de départ : {0}":"Starting challenge: {0}",
-"meilleur pari":"best bet","Plutôt sûr":"Fairly safe","Risqué":"Risky","Très risqué":"Very risky",
+"pour marquer":"to score","pour faire marquer":"to set up a goal","pour une occasion":"to create a chance","Plutôt sûr":"Fairly safe","Risqué":"Risky","Très risqué":"Very risky",
 "Voir ma carte de joueur":"View my player card","Fortune":"Wealth","Niveau":"Level","Saison {n:0}":"Season {0}",
 "Forme":"Fitness","Moral":"Morale","Réputation":"Reputation","Coach":"Coach","Objectif":"Goal","Moment {n:0}":"Moment {0}","Moment":"Moment",
 "Match clé":"Key match","Bilan":"Review","Été":"Summer","Étape de la saison : {0}":"Season stage: {0}","Fenêtre":"Window",

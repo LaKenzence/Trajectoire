@@ -50,7 +50,7 @@ function tourneyScreen(){
   const body = C.post
     ? `<p class="story">${C.post}</p><button class="btn primary" onclick="tourneyNext()">Suite →</button>`
     : `<p class="story">${T.role==="remplaçant"&&T.stage<3?`Tu entres en jeu à la ${C.min-10}e minute. `:""}${a.txt}</p>
-      ${(()=>{ const best = bestOpt(a.o); return a.o.map((o,i)=>{ const q = o.p+talentBonus(o.t); return `<button class="btn" onclick="tourneyPick(${i})">${choiceLead(o.t,i)}<span class="ctext">${o.t}</span><small>${riskHtml(q)}${bestTag(i,best)}${miniChip(o)?" · 🎮 à jouer":""}</small></button>`; }).join(""); })()}`;
+      ${(()=>{ return a.o.map((o,i)=>{ const q = o.p+talentBonus(o.t); return `<button class="btn" onclick="tourneyPick(${i})">${choiceLead(o.t,i)}<span class="ctext">${o.t}</span><small>${riskHtml(q)}${stakeTag(o)}${miniChip(o)?" · 🎮 à jouer":""}</small></button>`; }).join(""); })()}`;
   render(`<div class="world-banner" aria-hidden="true"></div><div class="muted">${flag(p.country)} ${esc(T.name)} · ${STAGES[T.stage]}${T.stage<3?` · ${T.pts} pt${T.pts>1?"s":""}`:""}</div>
     <div class="card"><h2 style="text-align:center">${esc(COUNTRIES[p.country].name)} – ${esc(opp.name)}</h2>${board}
     ${T.res.length?`<ul class="mlog">${T.res.map(r=>`<li>${r}</li>`).join("")}</ul>`:""}${body}</div>
@@ -70,6 +70,7 @@ function tourneyPick(i){
   }
   const okRoll = ui.penOk!=null?ui.penOk:chance(clamp(o.p+talentBonus(o.t),.05,.95)), penRes = ui.penRes;
   ui.penOk = ui.penRes = null;
+  elanMatch(penRes!=null?penRes:okRoll,clamp(o.p+talentBonus(o.t),.05,.95));
   let txt;
   if(okRoll){
     const r = o.ok; txt = r.txt;

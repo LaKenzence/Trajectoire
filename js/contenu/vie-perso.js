@@ -45,7 +45,7 @@ const INVESTS = {
 function investIn(k,amount){
   amount = Math.round(clamp(amount,0,p.money));
   if(!INVESTS[k]||amount<=0) return;
-  p.vie.invest[k] = (p.vie.invest[k]||0)+amount; p.money -= amount;
+  p.vie.invest[k] = (p.vie.invest[k]||0)+amount; p.money = Math.max(0,p.money-amount);
 }
 function withdraw(k){ const v = p.vie.invest[k]||0; p.money += v; p.vie.invest[k] = 0; }
 // appelé une fois par saison : fait fructifier (ou fondre) les placements, renvoie le gain total

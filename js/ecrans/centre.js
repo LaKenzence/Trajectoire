@@ -711,6 +711,7 @@ function cfToCareer(){
   p.year = an0+p.age-16;
   p.club = {...club}; p.clubsHist = [club.name]; p.contract = pro?3:2; p.salary = pro?40:18;
   if(pro) p.lvl = clamp(p.lvl+3,20,99);
+  const dPot = centrePot(c);
   // ce que les trois ans ont révélé de toi
   p.trait = c.mem.cel==="show"?"inst":c.mem.cel==="redemande"||c.mem.accueil==="main"?"lead":p.pos==="MIL"?"tech":c.mem.poste==="oui"?"athl":"tech";
   p.ent = "parent"; p.agent = c.mem.agent==="oui"?"requin":"famille";
@@ -728,7 +729,7 @@ function cfToCareer(){
   p.cf = c; delete p.centre;
   p.phase = "goal"; p.evIdx = 0; p.tmp = {play:0}; p.goalOpts = null; p.match = null; p.rel = newRel();
   ui = {};
-  ui.toast = `<div class="tchoice">Saison ${p.year}-${String(p.year+1).slice(2)} · ${esc(club.name)}</div><div>${pro?"Le vestiaire des pros. Ton nom est sur un casier, à côté de joueurs que tu regardais à la télé.":"Un petit stade, des vestiaires qui sentent la peinture fraîche. Personne ne te connaît ici. Tout est à refaire."}</div>`;
+  ui.toast = `<div class="tchoice">Saison ${p.year}-${String(p.year+1).slice(2)} · ${esc(club.name)}</div><div>${pro?"Le vestiaire des pros. Ton nom est sur un casier, à côté de joueurs que tu regardais à la télé.":"Un petit stade, des vestiaires qui sentent la peinture fraîche. Personne ne te connaît ici. Tout est à refaire."}</div>${centrePotHtml(dPot)}`;
   if(pro&&typeof setUne==="function") setUne("Formation",c.out==="valmont"?`VALMONT RAFLE LA PÉPITE DU RACING`:`${esc(club.name.toUpperCase())} : ${uneName()}, ${p.age} ANS, SIGNE PRO`,c.out==="valmont"?`À ${p.age} ans, il quitte le centre de formation du Racing avant même le match du contrat. Rémi Vasseur refuse de commenter.`:`Trois ans de centre de formation, et un premier contrat professionnel. Interrogé, le directeur du centre, Rémi Vasseur, n'a dit qu'un mot : « Bon. »`,c.out==="valmont"?"capot":"vestiaire");
   save(); route();
 }
