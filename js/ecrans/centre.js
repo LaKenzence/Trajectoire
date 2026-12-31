@@ -411,6 +411,7 @@ function centreRender(html,label){
   // le jour de l'essai, il pleut aussi sur les écrans de texte
   const rain = label==="Le jour de l'essai"||label==="Un dimanche de pluie";
   $("#app").innerHTML = `<div class="cf${rain?" cf-rain":""}"><div class="cf-top"><button class="linkbtn" onclick="home()">← Accueil</button><span>${label||"Le centre de formation"}</span></div><div class="fade" tabindex="-1">${typeof takeToast==="function"?takeToast():""}${html}</div></div>`;
+  $("#app").classList.remove("scene-mode"); decorSync();
   window.scrollTo(0,0);
   /** @type {HTMLElement} */ (document.querySelector("#app .fade"))?.focus?.({preventScroll:true});
   if(typeof storyReveal==="function") storyReveal();

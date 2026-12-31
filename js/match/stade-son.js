@@ -37,6 +37,7 @@ function ambient(on){
     return;
   }
   if(STADE.bed) return;
+  decor(null);
   const a = ac(), bus = stadeBus(); if(!a||!bus) return;
   const master = a.createGain(); master.gain.value = 0; master.gain.setTargetAtTime(.5,a.currentTime,1.2); master.connect(bus);
   const shelf = a.createBiquadFilter(); shelf.type = "highshelf"; shelf.frequency.value = 1800; shelf.gain.value = 0; shelf.connect(master);

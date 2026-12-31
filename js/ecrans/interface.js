@@ -75,9 +75,10 @@ if(typeof document!=="undefined"&&document.addEventListener) document.addEventLi
 const screenHead = ()=>document.querySelector("#app .fade h1, #app .fade h2")?.textContent||null;
 // la « signature » d'un écran : son titre et le début de son texte (le centre de formation garde la même phase d'un écran à l'autre)
 const screenSig = ()=>{ const f = document.querySelector("#app .fade"); if(!f) return ""; const h = f.querySelector("h1,h2"), q = f.querySelector(":scope>p,.cf-nar,.story p"); return (h?h.textContent:"")+"|"+(q?q.textContent.slice(0,80):""); };
-function render(html){
+function render(html,mode){
   const sig0 = screenSig();
-  const app = $("#app"), content = takeToast()+`<div class="fade" tabindex="-1">${html}</div>`;
+  const app = $("#app"); app.classList.toggle("scene-mode",mode==="scene");
+  const content = takeToast()+`<div class="fade" tabindex="-1">${html}</div>`;
   const hudEl = document.getElementById("hudBox"), scr = document.getElementById("screen"), navEl = document.getElementById("navBox");
   const phase = p?p.phase:null, still = !!phase&&phase===lastPhase;
   const head = hudEl?screenHead():null, y = window.scrollY||0, tap = lastTap;
@@ -90,6 +91,7 @@ function render(html){
     if(!sameUi(n,shownNav)){ navEl.innerHTML = n; shownNav = n; }
     scr.innerHTML = content;
   }
+  decorSync();
   if(still) app.querySelector(".fade")?.classList.add("still");
   if(still&&head&&head===screenHead()&&!document.querySelector("#app .decide")) keepView(y,tap); else placeView();
   focusScreen();
@@ -300,6 +302,7 @@ function home(){
       <p class="muted" style="font-size:.82rem;margin:10px 0 0">Au clavier : touches 1 à 4 pour choisir, Entrée pour continuer. <button class="linkbtn" onclick="resetTips()">Revoir les conseils de première partie</button></p>
     </details>
   </div>`;
+  $("#app").classList.remove("scene-mode"); decorSync();
 }
 function resume(k){
   if(k) slot = k;
@@ -432,8 +435,8 @@ function eventScreen(){
   if(!p.curEv){ const e = drawEvent(); p.curEv = e.id; ui.seenThisSeason = (ui.seenThisSeason||[]).concat(e.id); save(); }
   const e = EVENTS.find(x=>x.id===p.curEv);
   const opts = e.ch.map((c,i)=>({c,i})).filter(o=>!o.c.cond||o.c.cond());
-  render(`${tip("event")}${e.seedOnly?"":raceBanner()}<div class="card event-card">${sceneHtml(e)}<div class="bubble"><p class="story">${evText(e)}</p></div>${e.rare?'<span class="chip rare">⭐ Histoire rare</span>':""}${isNewStory(e)?'<span class="chip new">✨ Nouvelle histoire</span>':""}<div class="decide"><h3 class="ask">Que fais-tu ?</h3>
-    ${opts.map((o,n)=>`<button class="btn" onclick="choose(${o.i})">${choiceLead(o.c.t,n)}<span class="ctext">${o.c.t}</span>${o.c.mini&&minisOn("pen")?'<span class="chip">🎮 À jouer</span>':o.c.risk?'<span class="chip">🎲 Risqué</span>':""}${tagChip(o.c,e)}</button>`).join("")}</div></div>${e.seedOnly||typeof concStrip!=="function"?"":concStrip()}${e.seedOnly||typeof actuHtml!=="function"?"":actuHtml()}${e.seedOnly?"":quickBtn()}`);
+  render(`${tip("event")}<div class="card event-card">${sceneHtml(e)}<div class="bubble"><p class="story">${evText(e)}</p></div>${e.rare?'<span class="chip rare">⭐ Histoire rare</span>':""}${isNewStory(e)?'<span class="chip new">✨ Nouvelle histoire</span>':""}<div class="decide"><h3 class="ask">Que fais-tu ?</h3>
+    ${opts.map((o,n)=>`<button class="btn" onclick="choose(${o.i})">${choiceLead(o.c.t,n)}<span class="ctext">${o.c.t}</span>${o.c.mini&&minisOn("pen")?'<span class="chip">🎮 À jouer</span>':o.c.risk?'<span class="chip">🎲 Risqué</span>':""}${tagChip(o.c,e)}</button>`).join("")}</div></div>${e.seedOnly?"":autourHtml(raceBanner()+(typeof concStrip==="function"?concStrip():"")+(typeof actuHtml==="function"?actuHtml():""))+quickBtn()}`,"scene");
 }
 // scène illustrée en tête de chaque événement : une catégorie, sa couleur et son pictogramme
 const SCENES = {
@@ -455,7 +458,7 @@ function sceneOf(e){
   return "terrain";
 }
 function sceneHtml(e){
-  const s = SCENES[sceneOf(e)], own = typeof e.img==="function"?e.img():e.img; // une photo propre à l'événement, sinon celle de sa catégorie
+  const s = SCENES[sceneOf(e)], own = (typeof e.img==="function"?e.img():e.img)||lieuImg(e.id); // une photo propre à l'événement, sinon celle de sa catégorie
   return `<div class="scene-pic">${own?`<img class="scene-photo" src="${own}" alt="" decoding="async">`:sceneArt(sceneOf(e))}</div><div class="scene" style="--sc:${s.c}"><span class="scene-i" aria-hidden="true">${ic(SCENE_IC[sceneOf(e)]||"bolt")}</span><span class="scene-l">${ic(SCENE_IC[sceneOf(e)]||"bolt")} ${s.n}</span><span class="scene-m">Saison ${p.year}-${String(p.year+1).slice(2)} · moment ${p.evIdx+1}/${p.evCount}</span></div>`;
 }
 const LABELS = {lvl:"Niveau",pot:"Potentiel",form:"Forme",moral:"Moral",rep:"Réputation",money:"Argent",play:"Temps de jeu",nat:"Chances en sélection",trust:"Confiance du coach"};
@@ -575,6 +578,7 @@ function toggleSound(btn){
   try{ localStorage.setItem("trajectoire_sound",soundOn?"1":"0"); }catch(e){}
   if(btn) btn.textContent = soundOn?"🔊":"🔇";
   if(soundOn) sfx("click"); else ambient(false);
+  decorSync();
 }
 // suit le score du match en cours pour jouer les bons sons
 function matchSounds(m){
