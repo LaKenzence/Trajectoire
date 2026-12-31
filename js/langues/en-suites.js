@@ -384,3 +384,16 @@ dico("en",{
 "Le remplacer par l'entraîneur des petits":"Replace him with the kids' coach",
 "avec d'anciens coéquipiers":"with old teammates"
 });
+// Le potentiel se gagne (progres.js)
+dico("en",{
+"Progression":"Progress",
+"Ton potentiel monte":"Your potential is rising","Ton potentiel recule":"Your potential is slipping","Ton potentiel ne bouge pas":"Your potential hasn't moved",
+"Tu retiens le temps":"You are holding back time","Le temps te rattrape plus vite":"Time is catching up with you faster","Le temps passe, à son rythme":"Time goes by, at its own pace",
+"Tes choix":"Your choices","Tes matchs":"Your matches",
+"une vraie poussée":"a real push","un plus":"a plus","ni bien ni mal":"neither good nor bad","un frein":"a drag","un gros frein":"a heavy drag",
+"Forme, moral, confiance du coach, temps de jeu et gestes réussis font grandir un joueur. L'argent et la gloire, non.":"Fitness, morale, the coach's trust, playing time and good plays make a player grow. Money and fame don't.",
+"Après 28 ans, tes choix et tes gestes ne font plus grandir ton potentiel, mais ils ralentissent le déclin.":"After 28, your choices and your plays no longer raise your potential, but they slow the decline.",
+"Trois ans de travail : potentiel +{n:0}":"Three years of work: potential +{0}","Trois ans difficiles : potentiel −{n:0}":"Three hard years: potential −{0}",
+"Trois ans au centre : ton potentiel reste le même":"Three years at the academy: your potential stays the same",
+"Les jauges en haut de l'écran bougent avec chacun de tes choix : niveau, forme, moral, réputation et confiance du coach. Les choix risqués peuvent rapporter gros… ou coûter cher. « Progression » : ce choix fait grandir (ou freine) ton potentiel.":"The bars at the top move with each of your choices: level, fitness, morale, reputation and the coach's trust. Risky choices can pay off big… or cost you. “Progress”: this choice raises (or holds back) your potential."
+});

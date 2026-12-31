@@ -99,7 +99,7 @@ function ownYear(){
   const div = divOf(c.name), order = div===2?S.o2:S.o1, rank = order.indexOf(c.name)+1, n = order.length;
   const full = Math.round((c.str-42)*26*(.4+o.fans/100)*(div===2?.6:1)+(rank<=3?1200:rank<=5?400:rank>=n-1?-700:0)+o.stade*500-o.centre*150+R(-500,500));
   const res = Math.round(full*o.part), mv = S.down[0]===c.name?-1:S.up[0]===c.name?1:0;
-  const paid = Math.max(res,-Math.round(p.money)); p.money += paid;
+  const paid = Math.max(res,-Math.round(p.money)); p.money = Math.max(0,p.money+paid);
   o.fans = Math.round(clamp(o.fans+(rank<=3?7:rank<=5?2:rank>=n-1?-9:-2)+(mv>0?14:mv<0?-10:0)+(50-o.fans)*.08,0,100));
   // un recrutement s'use, un centre de formation travaille tous les ans
   o.force = clamp(o.force-(o.force>0?1:0)+o.centre,-10,24);

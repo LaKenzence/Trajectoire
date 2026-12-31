@@ -738,7 +738,13 @@ body{overflow-x:hidden}
 /* titre d'un match : la compétition en petit, l'adversaire en grand */
 .m-kick{margin:0 0 2px;text-align:center;font:700 .78rem var(--display);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
 .m-title{margin:0 0 8px;text-align:center;font-size:1.35rem;line-height:1.15}
-.best-opt{color:var(--gold);font-weight:700;white-space:nowrap}
+.stake{margin-left:8px;color:var(--muted);white-space:nowrap}
+.elan h3{margin:0 0 10px}.elan h3 .up{color:var(--good)}.elan h3 .down{color:var(--bad)}
+.elan-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.elan-row>span{padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.05)}
+.elan-row small{display:block;color:var(--muted)}.elan-row .up{color:var(--good)}.elan-row .down{color:var(--bad)}
+.elan .up,.elan .down{background:none;padding:0}
+.elan p{margin:10px 0 0;font-size:.85rem}
 .mlog li.rc .emo{color:var(--bad)}
 /* la carte du joueur a un fond clair : le radar passe en encre sombre pour rester lisible */
 .pcard .card-quals text{fill:#1b1b1b;font-weight:700}

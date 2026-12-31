@@ -107,7 +107,7 @@ function urgentScreen(){
 }
 function urgentAnswer(j){
   const u = urgentDef(); if(!u) return;
-  const o = urgentOpts()[j], d = p.urgent.d;
+  const all = urgentOpts(), o = all[j], d = p.urgent.d;
   if(o.next) p.urgentSeeds = [...(p.urgentSeeds||[]),{id:o.next.id,y:p.year+RI(o.next.d[0],o.next.d[1])}];
   p.urgent = null; p.urgentsN = (p.urgentsN||0)+1;
   document.querySelector(".overlay")?.remove();
@@ -117,6 +117,7 @@ function urgentAnswer(j){
   let fx = o.fx, txt = o.r, trend = o.trend;
   if(o.risk){ fx = chance(o.risk.p)?o.risk.good:o.risk.bad; txt = fx.txt; trend = fx.trend; }
   const deltas = applyFx(Object.fromEntries(Object.entries(fx).filter(([k])=>k!=="trend")));
+  const gain = elanChoice(all.filter(x=>x.fx||x.risk),fx); if(gain) deltas.push(gain);
   if(trend==="bad") setTrend({tag:`#${tag()}Out`,good:false});
   ui.toast = `<div class="tchoice">📞 ${esc(o.t)}</div><div>${esc(txt)}</div><div class="delta">${deltaHtml(deltas)}</div>`;
   save(); route();

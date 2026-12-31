@@ -11,11 +11,11 @@ function makeRival(){
 }
 function newPlayer(o){
   if(!o.daily&&!o.friend) unseed();
-  const pot = o.hard?RI(60,90):RI(68,94);
+  const pot = o.hard?RI(65,79):RI(70,85); // un point de départ : la suite se gagne (progres.js)
   p = {hard:!!o.hard, daily:o.daily||null, friend:o.friend||null, name:o.name, country:o.country, pos:o.pos, trait:o.trait, origin:o.origin, ent:o.ent, life:o.life,
     age:16, year:o.heir?o.heir.year:2026, lvl:RI(42,50), pot, form:75, moral:60, rep:2, money:0, dream:o.dream||null,
     club:null, contract:0, salary:0, seasons:[], trophies:[], moments:[], flags:{}, seeds:[],
-    caps:0, intlGoals:0, used:{}, tmp:{play:0}, phase:"goal", evIdx:0, evCount:3, retired:null, talents:[], tp:1,
+    caps:0, intlGoals:0, used:{}, elan:newElan(), tmp:{play:0}, phase:"goal", evIdx:0, evCount:3, retired:null, talents:[], tp:1,
     look:o.look||randomLook(), agent:o.ent==="parent"?"famille":"aucun", vie:newVie(), pens:newPens(), phone:newPhone(), defi:DEFIS[o.defi]?o.defi:null, start:DEPARTS[o.start]&&!o.heir?o.start:null, world:{}, clubRep:{}};
   if(!o.daily&&!o.friend&&potePorte){ p.pote = potePorte; potePorte = null; }
   applyWorld();
@@ -42,13 +42,6 @@ function newPlayer(o){
 
 /* ============ Rendu ============ */
 // risque d'un choix : une jauge de trois crans, de vert à rouge, et le mot pour les lecteurs d'écran
-// quand toutes les options portent la même étiquette (tout « Très risqué » face à plus fort), on signale la moins risquée
-function bestOpt(os){
-  const qs = os.map(o=>o.p+talentBonus(o.t)), lv = q=>q>=.6?1:q>=.4?2:3;
-  if(qs.length<2||new Set(qs.map(lv)).size>1) return -1;
-  const mx = Math.max(...qs); return qs.filter(q=>q===mx).length>1?-1:qs.indexOf(mx);
-}
-const bestTag = (i,b)=>i===b?' · <span class="best-opt">meilleur pari</span>':"";
 function riskHtml(q){ const r = q>=.6?1:q>=.4?2:3; return `<span class="risk r${r}"><i aria-hidden="true"><b></b><b></b><b></b></i>${["Plutôt sûr","Risqué","Très risqué"][r-1]}</span>`; }
 function bar(label,v,col){return `<div class="bar" data-bar="${esc(label)}" data-v="${Math.round(v)}">${label} <b style="color:var(--text)">${Math.round(v)}</b><div class="t"><div class="f" style="width:${clamp(v,0,100)}%;background:${col}"></div></div></div>`}
 function hud(){
@@ -510,20 +503,22 @@ function applyFx(fx){
 function deltaHtml(deltas){ return deltas.map(d=>d.cap?`<span class="muted">${d.k}</span>`:`<span class="${d.v>0?"up":"down"}">${d.k} ${d.v>0?"+":""}${d.money?money(d.v):d.v}</span>`).join("")||'<span class="muted">Aucun changement immédiat</span>'; }
 function choose(i){
   const e = EVENTS.find(x=>x.id===p.curEv), c = e.ch[i];
-  let txt, deltas;
+  let txt, deltas, got;
   if(c.mini&&ui.forced==null&&!ui.quick&&typeof Penalty!=="undefined"&&minisOn("pen")){
     const opp = c.opp?c.opp():pick(leagueClubs(p.club).filter(x=>x.name!==p.club.name));
     playMini(c.mini,MINI_TITLES[c.mini],opp).then(ok=>{ ui.forced = ok; choose(i); });
     return;
   }
   ui.seeded = false;
+  const alts = e.ch.filter(o=>!o.cond||o.cond()); // avant les effets, qui peuvent changer les conditions
   if(c.risk){
     const pr = (typeof c.risk.p==="function"?c.risk.p():c.risk.p)*(p.hard?.85:1)+(has(EVENT_TALENT[e.id])?.15:0);
     const res = (ui.forced!=null?ui.forced:chance(pr))?c.risk.good:c.risk.bad; ui.forced = null;
-    txt = res.txt; deltas = applyFx(res);
+    txt = res.txt; got = res; deltas = applyFx(res);
     // pari réussi ou raté : le résultat s'affiche en or ou en rouge (voir sensations.js)
     ui.toastMood = res===c.risk.good?"win":"lose";
-  } else { txt = c.why; deltas = applyFx(c.fx); ui.toastMood = null; }
+  } else { txt = c.why; got = c.fx; deltas = applyFx(c.fx); ui.toastMood = null; }
+  const gain = elanChoice(alts,got); if(gain) deltas.push(gain);
   const nMoments = p.moments.length;
   markSeen(e,evText(e));
   p.used[e.id] = (p.used[e.id]||0)+1;
@@ -645,7 +640,7 @@ function progressChart(){
 /* ============ Conseils de première partie ============ */
 const TIPS = {
   goal:"🎯 Avant chaque saison, choisis un objectif personnel. Réussi, il rapporte de la réputation, du moral et un point de talent.",
-  event:"Les jauges en haut de l'écran bougent avec chacun de tes choix : niveau, forme, moral, réputation et confiance du coach. Les choix risqués peuvent rapporter gros… ou coûter cher.",
+  event:"Les jauges en haut de l'écran bougent avec chacun de tes choix : niveau, forme, moral, réputation et confiance du coach. Les choix risqués peuvent rapporter gros… ou coûter cher. « Progression » : ce choix fait grandir (ou freine) ton potentiel.",
   match:"⚽ Le match clé se joue en quatre actions. « Plutôt sûr », « Risqué » et « Très risqué » indiquent tes chances. À la mi-temps, tu donnes la consigne.",
   season:"📰 Le bilan montre tes stats, le classement, ton objectif et ton rival. « Ma carte », en haut, résume toute ta carrière.",
   minis:"🎮 Les actions marquées « À jouer » lancent un mini-jeu. Tu peux t'y entraîner au calme depuis l'accueil (Centre d'entraînement), ou les désactiver.",
