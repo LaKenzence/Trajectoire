@@ -387,6 +387,7 @@ dico("en",{
 // Le potentiel se gagne (progres.js)
 dico("en",{
 "Progression":"Progress",
+"Autour de toi cette semaine":"Around you this week",
 "Ton potentiel monte":"Your potential is rising","Ton potentiel recule":"Your potential is slipping","Ton potentiel ne bouge pas":"Your potential hasn't moved",
 "Tu retiens le temps":"You are holding back time","Le temps te rattrape plus vite":"Time is catching up with you faster","Le temps passe, à son rythme":"Time goes by, at its own pace",
 "Tes choix":"Your choices","Tes matchs":"Your matches",

@@ -1151,3 +1151,24 @@ tr.z-down td:first-child{box-shadow:inset 3px 0 0 var(--bad)}
 .pote-hero .stats{grid-template-columns:repeat(4,1fr)}
 .pote-hero .stat{padding-inline:4px}
 .pote-hero p .fl,.pote .muted .fl{margin-right:.35em}
+
+/* === une histoire de la carrière se joue comme une scène : la photo prend l'écran, le tableau de bord s'efface === */
+.scene-mode .hud .bars,.scene-mode .hud-kpi{display:none}
+.scene-mode .hud{background:rgba(8,10,34,.72);border-bottom:0;box-shadow:none;margin-bottom:0}
+.scene-mode .hud-id .avatar-svg{width:28px;height:28px}
+.scene-mode .card.event-card{margin-top:0;padding:0 0 18px;background:none;border:0;box-shadow:none;border-radius:0;overflow:visible}
+.scene-mode .scene-pic{margin:0 calc(50% - 50vw);height:min(44vh,400px);-webkit-mask-image:linear-gradient(180deg,#000 52%,transparent);mask-image:linear-gradient(180deg,#000 52%,transparent)}
+.scene-mode .scene-pic::after{display:none}
+.scene-mode .bubble{margin:-46px 0 0;padding:0;background:none;box-shadow:none;border-radius:0;color:#f0f1ff}
+.scene-mode .bubble .story{color:#f0f1ff;font-size:1.2rem;line-height:1.6;font-weight:400;text-shadow:0 2px 14px rgba(8,10,34,.95),0 0 3px rgba(8,10,34,.8)}
+.scene-mode .bubble .story b{color:#fff}
+.scene-mode .bubble .echo{background:rgba(154,123,255,.2);color:#d9ccff}
+.scene-mode .event-card>.chip{margin-top:12px}
+.scene-mode .ask{margin-top:18px}
+.autour{margin:4px 0 12px;border:1px solid var(--line);border-radius:var(--radius-s);background:rgba(20,26,74,.5)}
+.autour>summary{display:flex;align-items:center;gap:10px;min-height:48px;padding:0 16px;cursor:pointer;list-style:none;color:var(--muted);font-weight:600}
+.autour>summary::-webkit-details-marker{display:none}
+.autour>summary>span{flex:1}
+.autour[open]>summary .chev{transform:rotate(90deg)}
+.autour>:not(summary){margin-inline:10px}
+@media (min-width:700px){.scene-mode .scene-pic{margin:0;border-radius:var(--radius) var(--radius) 0 0}}
